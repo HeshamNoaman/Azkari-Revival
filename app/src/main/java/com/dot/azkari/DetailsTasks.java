@@ -22,7 +22,9 @@ public class DetailsTasks extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == 1) {
             super.onActivityResult(requestCode, resultCode, data);
-            this.mTasksDetailsDBAdapter.onActivityResult(requestCode, resultCode, data, this.lv);
+            if (this.mTasksDetailsDBAdapter != null && this.lv != null) {
+                this.mTasksDetailsDBAdapter.onActivityResult(requestCode, resultCode, data, this.lv);
+            }
         }
     }
 
@@ -34,7 +36,14 @@ public class DetailsTasks extends Activity {
         setContentView(R.layout.activity_details_tasks);
         this.lv = (ListView) findViewById(R.id.list);
         TasksDBAdapter mTasksDBAdapter = TasksDBAdapter.getInstance(this);
-        ArrayList<DailyTask> listTasksTypes = mTasksDBAdapter.getDailyTasks(Integer.parseInt(bundle.getString(RamadanPreferences.ExtrasSelectedType)), Integer.parseInt(bundle.getString(RamadanPreferences.ExtrasSelectedDay)));
+        ArrayList<DailyTask> listTasksTypes = new ArrayList<>();
+        if (bundle != null) {
+            String typeExtra = bundle.getString(RamadanPreferences.ExtrasSelectedType);
+            String dayExtra = bundle.getString(RamadanPreferences.ExtrasSelectedDay);
+            if (typeExtra != null && dayExtra != null) {
+                listTasksTypes = mTasksDBAdapter.getDailyTasks(Integer.parseInt(typeExtra), Integer.parseInt(dayExtra));
+            }
+        }
         ListView listView = this.lv;
         TasksDetailsAdapter tasksDetailsAdapter = new TasksDetailsAdapter(this, listTasksTypes);
         this.mTasksDetailsDBAdapter = tasksDetailsAdapter;

@@ -3,69 +3,105 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
     <TextView
-        android:textSize="20dp"
-        android:textStyle="bold"
-        android:gravity="right"
         android:id="@+id/tvHeaderSep"
-        android:background="@color/headers_color"
-        android:paddingRight="10dp"
+        android:textSize="16sp"
+        android:textColor="@color/azkari_text_primary"
+        android:textStyle="bold"
+        android:gravity="right|center_vertical"
+        android:background="@color/azkari_section_header_bg"
+        android:paddingLeft="14dp"
+        android:paddingTop="8dp"
+        android:paddingRight="14dp"
+        android:paddingBottom="8dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="HEADER"
+        android:text=""
         android:layout_alignParentTop="true"/>
     <ImageView
         android:id="@+id/imgResest"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="2dp"
-        android:layout_marginTop="2dp"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:padding="4dp"
+        android:layout_marginLeft="10dp"
+        android:layout_marginTop="10dp"
+        android:scaleType="centerInside"
         android:src="@drawable/icon_reset"
         android:layout_below="@+id/tvHeaderSep"
         android:layout_alignParentLeft="true"/>
     <TextView
-        android:textSize="20dp"
-        android:textStyle="bold"
-        android:gravity="right"
         android:id="@+id/tvTitle"
-        android:paddingRight="10dp"
+        android:textSize="16sp"
+        android:textColor="@color/azkari_text_primary"
+        android:textStyle="bold"
+        android:gravity="right|center_vertical"
+        android:paddingLeft="8dp"
+        android:paddingTop="10dp"
+        android:paddingRight="14dp"
+        android:paddingBottom="4dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="2dp"
-        android:text="Azkar Counts"
+        android:text=""
         android:layout_toRightOf="@+id/imgResest"
+        android:layout_alignParentRight="true"
         android:layout_below="@+id/tvHeaderSep"/>
-    <TextView
-        android:textStyle="bold"
-        android:id="@+id/tvCountLabel"
-        android:paddingRight="10dp"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Counts"
+        android:paddingLeft="12dp"
+        android:paddingTop="4dp"
+        android:paddingRight="14dp"
+        android:paddingBottom="12dp"
         android:layout_below="@+id/tvTitle"
-        android:layout_alignParentRight="true"/>
-    <TextView
-        android:textStyle="bold"
-        android:id="@+id/tvCount"
-        android:tag="false"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="14"
-        android:layout_toLeftOf="@+id/tvCountLabel"
-        android:layout_alignTop="@+id/tvCountLabel"/>
-    <TextView
-        android:textStyle="bold"
-        android:id="@+id/tvPeriodLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="period"
-        android:layout_alignTop="@+id/tvCountLabel"
-        android:layout_centerInParent="true"/>
-    <TextView
-        android:textStyle="bold"
-        android:id="@+id/tvPeriod"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="19:33"
-        android:layout_toLeftOf="@+id/tvPeriodLabel"
-        android:layout_alignTop="@+id/tvCountLabel"/>
+        android:layout_toRightOf="@+id/imgResest"
+        android:layout_alignParentRight="true">
+        <LinearLayout
+            android:orientation="horizontal"
+            android:gravity="right|center_vertical"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingRight="8dp">
+            <TextView
+                android:id="@+id/tvPeriod"
+                android:textSize="14sp"
+                android:textColor="@color/azkari_gold"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="6dp"
+                android:text="00:00:00"/>
+            <TextView
+                android:id="@+id/tvPeriodLabel"
+                android:textSize="14sp"
+                android:textColor="@color/azkari_text_secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""/>
+        </LinearLayout>
+        <LinearLayout
+            android:orientation="horizontal"
+            android:gravity="right|center_vertical"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+            <TextView
+                android:id="@+id/tvCount"
+                android:tag="false"
+                android:textSize="14sp"
+                android:textColor="@color/azkari_gold"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="6dp"
+                android:text="0"/>
+            <TextView
+                android:id="@+id/tvCountLabel"
+                android:textSize="14sp"
+                android:textColor="@color/azkari_text_secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""/>
+        </LinearLayout>
+    </LinearLayout>
 </RelativeLayout>

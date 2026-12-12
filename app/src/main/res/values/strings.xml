@@ -64,25 +64,25 @@
     <string name="tasabeh_title_dialog">نص التسبيحه</string>
     <string name="succesfullyAdded">تم اضافه تسبيحه</string>
     <string name="requiered">يجب تعبئه نص التسبيحه</string>
-    <string name="reachLimit">نص النسبيحه يزيد عن 50 حرف</string>
+    <string name="reachLimit">نص التسبيحة يزيد عن 50 حرف</string>
     <string name="pleaseWait">الرجاء الانتظار قليلا</string>
     <string name="failed_To_Go_Back">لايمكنك الرجوع</string>
     <string name="failed_To_Post">خطأ في اجراء العمليه الرجاء المحاوله مره ثانيه</string>
     <string name="successfully_Posted">تمت العمليه بنجاح</string>
     <string name="no_internet_Access">لايوجد اتصال بالانترنت</string>
     <string name="help_menu_log">السجل</string>
-    <string name="rseset_dialog_title">تصفير العدادات </string>
-    <string name="reset_dialog_body"> هل أنت متأكد من رغبتك في تصفبر العدادات ؟</string>
-    <string name="app_version">Version 1.1.0</string>
+    <string name="rseset_dialog_title">تصفير العدادات</string>
+    <string name="reset_dialog_body">هل أنت متأكد من رغبتك في تصفير العدادات؟</string>
+    <string name="app_version">الإصدار 1.7</string>
     <string name="clear">تسجيل الخروج</string>
     <string name="log_Option_Item">السجل</string>
     <string name="settings_Option_Item">الإعدادات</string>
-    <string name="help_Option_Item">مساعده</string>
+    <string name="help_Option_Item">مساعدة</string>
     <string name="azkar_title">الأذكار</string>
     <string name="tasabeh_title">التسبيحات</string>
     <string name="ok">موافق</string>
     <string name="cancel">إلغاء</string>
-    <string name="back">رجوع</string>
+    <string name="back">إغلاق</string>
     <string name="english_language">English</string>
     <string name="arabic_Language">العربية</string>
     <string name="app_name">Azkari</string>
@@ -101,7 +101,7 @@
     <string name="info_title">تنبيه</string>
     <string name="info_msg">تحديث المهام الرمضانية: هو عبارة عن دليلك الشخصي في رمضان، والذي سيساعدك على مواظبة العبادات، ويحفزك على تحسين وزيادة عباداتك اليومية ويبعدك عن الفتور الذى يمكن ان يصيب الانسان في رمضان و ذلك من خلال اقتراح مهمات عبادة يومية و متابعتها. ولذالك وجب التنويه بأن المؤشرات و الأرقام التي تظهر على المهام لاتعبر عن الأجر أو الثواب ولا عن عدد معين من الحسنات، وإنما استخدمت لتعطى مؤشر ليساعدك على المواظبة و الزيادة في العبادات وتحسين ادائك. نسأل الله الاخلاص في القول والعمل لنا ولكم.</string>
     <string name="purchase_btn_ok">موافق</string>
-    <string name="purchase_btn_cancel">الفاء</string>
+    <string name="purchase_btn_cancel">إلغاء</string>
     <string name="purchase_msg_info">تحديث المهام الرمضانية: هو عبارة عن دليلك الشخصي في رمضان، والذي سيساعدك على مواظبة العبادات، ويحفزك على تحسين وزيادة عباداتك اليومية ويبعدك عن الفتور الذى يمكن ان يصيب الانسان في رمضان و ذلك من خلال اقتراح مهمات عبادة يومية و متابعتها.</string>
     <string name="purchase_dialog_title">المهام الرمضانية</string>
     <string name="count">العدد :</string>
@@ -111,14 +111,14 @@
     <string name="about_us_Link">http://azkari.arttech.ps</string>
     <string name="about_developer">تم تطوير هذا البرنامج بواسطة : شركة ارت تكنولوجيز .</string>
     <string name="about_developer_Link">http://www.arttech.ps</string>
-    <string name="shahedShown">تم اظهار الشاهد</string>
+    <string name="shahedShown">تم إظهار الشاهد</string>
     <string name="startAutoPlay">بدء التشغيل التلقائي</string>
     <string name="stopAutoPlay">ايقاف التشغيل التلقائي</string>
     <string name="help_menu_item_main">الصفحة الرئيسية</string>
-    <string name="help_main">يظهر لك في هذه الشاشة علامتا تبويب : الأذكار و التسبيحات . عند النقر على الأذكار يتم عرض قائمة بالأذكار منها أذكار الصباح , أذكار المساء ... الخ . اختر واحدة من هذه الخيارات و ابدأ بقراءة الأذكار الواحد تلو الآخر . عند النقر على التسبيحات تظهر لك قائمة بالتسبيحات منها سبحان الله , الحمدلله ... الخ . اختر احدى هذه التسبيحات و ابدأ باستخدام المسبحة . تحتوي هذه الشاشة على شريط المشاركة والموجود في اسفل الشاشة . يمكنك هذا الشريط من مشاركة الافكار الاسلامية ورايك الخاص حول التطبيق من خلال ثلاث خيارات : الخيار الاول يتيح لك المشاركه عن طريق البلوتوث والايميل والجي ميل وسكايب ... الخ . الخيار الثاني يتيح لك المشاركة عن طريق الفيس بوك على الصفحة الخاصة بتطبيق أذكاري . الخيار الاخير يتيح لك المشاركة عن طريق تويتر على الصفحة الخاصة بتطبيق أذكاري . تحتوي هذه الشاشة أيضا على القائمة الخاصة بأذكاري , اضغط زر القائمة الموجود على جهازك فتظهر لك قائمة فيها الخيارات التالية : المساعدة , السجل , الإعدادات , التنبيهات اليوميه وعن أذكاري .</string>
+    <string name="help_main">يظهر لك في هذه الشاشة علامتا تبويب : الأذكار و التسبيحات . عند النقر على الأذكار يتم عرض قائمة بالأذكار منها أذكار الصباح , أذكار المساء ... الخ . اختر واحدة من هذه الخيارات و ابدأ بقراءة الأذكار الواحد تلو الآخر . عند النقر على التسبيحات تظهر لك قائمة بالتسبيحات منها سبحان الله , الحمدلله ... الخ . اختر احدى هذه التسبيحات و ابدأ باستخدام المسبحة . تحتوي هذه الشاشة على شريط المشاركة والموجود في اسفل الشاشة . كما تحتوي على قائمة الخيارات للوصول إلى المساعدة، السجل، الإعدادات، التنبيهات اليومية، وعن أذكاري.</string>
     <string name="help_menu_item_widget">الويدجت</string>
-    <string name="help_widget">الويدجت عبارة تطبيق مصغر يتم عرضه في الشاشة الرئيسية و هي تعرض لك اسم التسبيحة و الوقت بالاضافة الى زر التسبيح .بحيث يمكنك التسبيح و اختيار اسم التسبيحة دون فتح التطبيق . \n ملاحظة : بعد 5 ثواني من عدم التفاعل يتم تعديل القيم الجديدة للعداد و المؤقت و البدء من جديد .</string>
-    <string name="copy_rights">محتوى هذا البرنامج لايخضع لقوانين حقوق الطبع والنشر. \n بإمكان أي شخص أستخدام محتوى أذكاري . \n لا تنسونا من صالح دعائكم .</string>
+    <string name="help_widget">الويدجت عبارة عن أداة مصغرة تُعرض في الشاشة الرئيسية وتظهر اسم التسبيحة والعداد والمؤقت مع زر للتسبيح مباشرة دون فتح التطبيق.\nملاحظة: بعد 5 ثوانٍ من عدم التفاعل تُحفظ القيم الجديدة تلقائياً في السجل.</string>
+    <string name="copy_rights">محتوى هذا البرنامج لايخضع لقوانين حقوق الطبع والنشر. \n بإمكان أي شخص استخدام محتوى أذكاري . \n لا تنسونا من صالح دعائكم .</string>
     <string name="title_activity_tasks_master">TasksMaster</string>
     <string name="action_settings">Settings</string>
     <string name="hello_world">Hello world!</string>
@@ -132,4 +132,14 @@
     <string name="font7">روزماري</string>
     <string name="font8">تهوما</string>
     <string name="font9">ياقوت</string>
+
+    <!-- Modern UI labels -->
+    <string name="tasbeeh_tap_hint">انقر أو اسحب الخرز للتسبيح</string>
+    <string name="pause_dialog_title">إيقاف مؤقت</string>
+    <string name="pause_dialog_resume">متابعة</string>
+    <string name="options_menu_title">القائمة</string>
+    <string name="setting_on">مفعّل</string>
+    <string name="setting_off">متوقف</string>
+    <string name="widget_tap_add">+1 تسبيح</string>
+    <string name="tasbeeh_input_hint">أدخل نص التسبيحة الجديدة...</string>
 </resources>

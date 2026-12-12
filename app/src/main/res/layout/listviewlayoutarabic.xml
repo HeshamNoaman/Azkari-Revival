@@ -1,23 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:padding="5dp"
-    android:layout_width="wrap_content"
-    android:layout_height="match_parent">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:padding="12dp">
+
     <RadioButton
         android:id="@+id/radiobutton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentRight="true"
+        android:layout_centerVertical="true"
+        android:buttonTint="@color/azkari_gold"
         android:focusable="false"
-        android:focusableInTouchMode="false"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentRight="true"/>
+        android:focusableInTouchMode="false" />
+
     <TextView
-        android:textSize="16dp"
-        android:textColor="#000000"
         android:id="@+id/label"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@+id/label"
+        android:layout_centerVertical="true"
+        android:layout_marginRight="10dp"
         android:layout_toLeftOf="@+id/radiobutton"
-        android:layout_alignBaseline="@+id/radiobutton"
-        android:layout_centerVertical="true"/>
+        android:gravity="right"
+        android:text=""
+        android:textColor="@color/azkari_text_primary"
+        android:textSize="16sp" />
 </RelativeLayout>

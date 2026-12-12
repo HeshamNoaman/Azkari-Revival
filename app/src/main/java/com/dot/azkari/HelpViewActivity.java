@@ -2,6 +2,8 @@ package com.dot.azkari;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import com.dot.constants.ApplicationConstants;
@@ -28,18 +30,24 @@ public class HelpViewActivity extends Activity {
 
     private void initializeHeader() {
         TextView txv = (TextView) findViewById(R.id.txv_helpViewHeader);
-        Utils.setText(txv, helpTopic);
+        if (helpTopic != null) {
+            Utils.setText(txv, helpTopic);
+        }
     }
 
     private void initializeHelpText() {
         TextView txv = (TextView) findViewById(R.id.txv_helpViewText);
-        txv.setTextSize(15.0f);
         ImageView img1 = (ImageView) findViewById(R.id.imv_helpViewSnap1);
         ImageView img2 = (ImageView) findViewById(R.id.imv_helpViewSnap2);
         if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.RTL) {
-            txv.setGravity(5);
+            txv.setGravity(Gravity.RIGHT);
         } else if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
-            txv.setGravity(3);
+            txv.setGravity(Gravity.LEFT);
+        }
+        if (helpTopic == null) {
+            img1.setVisibility(View.GONE);
+            img2.setVisibility(View.GONE);
+            return;
         }
         if (helpTopic.equals(getResources().getString(R.string.help_menu_item_main))) {
             Utils.setText(txv, getResources().getString(R.string.help_main));
@@ -57,11 +65,11 @@ public class HelpViewActivity extends Activity {
             Utils.setText(txv, getResources().getString(R.string.help_widget));
             if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
                 img1.setImageDrawable(getResources().getDrawable(R.drawable.widget_1_arabic));
-                img2.setVisibility(8);
+                img2.setVisibility(View.GONE);
                 return;
             } else {
                 img1.setImageDrawable(getResources().getDrawable(R.drawable.widget_1_english));
-                img2.setVisibility(8);
+                img2.setVisibility(View.GONE);
                 return;
             }
         }
@@ -93,11 +101,11 @@ public class HelpViewActivity extends Activity {
             Utils.setText(txv, getResources().getString(R.string.help_setting));
             if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
                 img1.setImageDrawable(getResources().getDrawable(R.drawable.setting_1_arabic));
-                img2.setVisibility(8);
+                img2.setVisibility(View.GONE);
                 return;
             } else {
                 img1.setImageDrawable(getResources().getDrawable(R.drawable.setting_1_english));
-                img2.setVisibility(8);
+                img2.setVisibility(View.GONE);
                 return;
             }
         }
@@ -105,11 +113,11 @@ public class HelpViewActivity extends Activity {
             Utils.setText(txv, getResources().getString(R.string.help_addTasbeeha));
             if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
                 img1.setImageDrawable(getResources().getDrawable(R.drawable.add_tsbeha_1_arabic));
-                img2.setVisibility(8);
+                img2.setVisibility(View.GONE);
                 return;
             } else {
                 img1.setImageDrawable(getResources().getDrawable(R.drawable.add_tsbeha_1_eglish));
-                img2.setVisibility(8);
+                img2.setVisibility(View.GONE);
                 return;
             }
         }
@@ -117,11 +125,11 @@ public class HelpViewActivity extends Activity {
             Utils.setText(txv, getResources().getString(R.string.help_deleteTasbeeha));
             if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
                 img1.setImageDrawable(getResources().getDrawable(R.drawable.hzf_tsbeha_1_arabic));
-                img2.setVisibility(8);
+                img2.setVisibility(View.GONE);
                 return;
             } else {
                 img1.setImageDrawable(getResources().getDrawable(R.drawable.hzf_tsbeha_1_english));
-                img2.setVisibility(8);
+                img2.setVisibility(View.GONE);
                 return;
             }
         }

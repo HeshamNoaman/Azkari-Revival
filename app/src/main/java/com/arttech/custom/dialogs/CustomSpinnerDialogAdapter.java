@@ -30,7 +30,7 @@ public class CustomSpinnerDialogAdapter extends ArrayAdapter<String> {
         this.fontOriginalName = ApplicationConstants.SYSTEM_FONTS;
         this.context = context;
         this.language = language;
-        this.items = items;
+        this.items = items != null ? items : new String[0];
         this.selected_item = selected_item;
         this.dialog_type = dialog_type;
         this.Item_Position = Item_Position;
@@ -38,49 +38,73 @@ public class CustomSpinnerDialogAdapter extends ArrayAdapter<String> {
 
     @Override // android.widget.ArrayAdapter, android.widget.Adapter
     public int getCount() {
-        return this.items.length;
+        return this.items != null ? this.items.length : 0;
     }
 
     @Override // android.widget.ArrayAdapter, android.widget.Adapter
-    public View getView(int position, View View, ViewGroup parent) {
+    public View getView(int position, View convertView, ViewGroup parent) {
         View row_view;
         LayoutInflater inflater = (LayoutInflater) this.context.getSystemService("layout_inflater");
-        if (this.language.equals("english")) {
+        if ("english".equals(this.language)) {
             row_view = inflater.inflate(R.layout.listviewlayoutenglish, (ViewGroup) null);
         } else {
             row_view = inflater.inflate(R.layout.listviewlayoutarabic, (ViewGroup) null);
         }
         TextView tv_data = (TextView) row_view.findViewById(R.id.label);
-        if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1 && this.dialog_type.equals("Fonts_Type")) {
-            Typeface tf = ApplicationConstants.SYSTEM_TYPE_FACES.get(position);
-            tv_data.setTypeface(tf);
+        if (ApplicationConstants.SYSTEM_TYPE_FACES.isEmpty()) {
+            ApplicationConstants.initTypeFaces(this.context);
+        }
+        if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1 && "Fonts_Type".equals(this.dialog_type)) {
+            if (position >= 0 && position < ApplicationConstants.SYSTEM_TYPE_FACES.size()) {
+                Typeface tf = ApplicationConstants.SYSTEM_TYPE_FACES.get(position);
+                if (tf != null) {
+                    tv_data.setTypeface(tf);
+                }
+            }
             tv_data.setText(ArabicUtilities.reshape(this.items[position]));
         } else {
-            Typeface tf2 = ApplicationConstants.SYSTEM_TYPE_FACES.get(0);
-            tv_data.setTypeface(tf2);
+            if (!ApplicationConstants.SYSTEM_TYPE_FACES.isEmpty()) {
+                Typeface tf2 = ApplicationConstants.SYSTEM_TYPE_FACES.get(0);
+                if (tf2 != null) {
+                    tv_data.setTypeface(tf2);
+                }
+            }
             tv_data.setText(this.items[position]);
         }
         RadioButton radioButton = (RadioButton) row_view.findViewById(R.id.radiobutton);
         radioButton.setTag(Integer.valueOf(position));
-        if (this.items[position].equals(this.selected_item)) {
+        if (this.items[position] != null && this.items[position].equals(this.selected_item)) {
             radioButton.setChecked(true);
+            tv_data.setTextColor(this.context.getColor(R.color.azkari_gold));
+        } else {
+            tv_data.setTextColor(this.context.getColor(R.color.azkari_text_primary));
         }
         radioButton.setOnClickListener(new View.OnClickListener() { // from class: com.arttech.custom.dialogs.CustomSpinnerDialogAdapter.1
             @Override // android.view.View.OnClickListener
             public void onClick(View v) {
-                ListView lv = (ListView) ((Activity) CustomSpinnerDialogAdapter.this.context).findViewById(R.id.lv_items);
-                for (int i = 0; i < lv.getChildCount(); i++) {
-                    RadioButton radiobutton = (RadioButton) lv.getChildAt(i).findViewById(R.id.radiobutton);
-                    radiobutton.setChecked(false);
+                if (CustomSpinnerDialogAdapter.this.context instanceof Activity) {
+                    Activity act = (Activity) CustomSpinnerDialogAdapter.this.context;
+                    ListView lv = (ListView) act.findViewById(R.id.lv_items);
+                    if (lv != null) {
+                        for (int i = 0; i < lv.getChildCount(); i++) {
+                            View child = lv.getChildAt(i);
+                            if (child != null) {
+                                RadioButton rb = (RadioButton) child.findViewById(R.id.radiobutton);
+                                if (rb != null) {
+                                    rb.setChecked(false);
+                                }
+                            }
+                        }
+                    }
+                    RadioButton rbn = (RadioButton) v;
+                    rbn.setChecked(true);
+                    Intent intent = new Intent();
+                    intent.putExtra(CustomSpinnerDialogExtras.CHECKED_INDEX, v.getTag().toString());
+                    intent.putExtra(CustomSpinnerDialogExtras.DIALOG_TYPE, CustomSpinnerDialogAdapter.this.dialog_type);
+                    intent.putExtra(CustomSpinnerDialogExtras.ITEM_POSITION, CustomSpinnerDialogAdapter.this.Item_Position);
+                    act.setResult(-1, intent);
+                    act.finish();
                 }
-                RadioButton rbn = (RadioButton) v;
-                rbn.setChecked(true);
-                Intent intent = new Intent();
-                intent.putExtra(CustomSpinnerDialogExtras.CHECKED_INDEX, v.getTag().toString());
-                intent.putExtra(CustomSpinnerDialogExtras.DIALOG_TYPE, CustomSpinnerDialogAdapter.this.dialog_type);
-                intent.putExtra(CustomSpinnerDialogExtras.ITEM_POSITION, CustomSpinnerDialogAdapter.this.Item_Position);
-                ((Activity) CustomSpinnerDialogAdapter.this.context).setResult(-1, intent);
-                ((Activity) CustomSpinnerDialogAdapter.this.context).finish();
             }
         });
         return row_view;

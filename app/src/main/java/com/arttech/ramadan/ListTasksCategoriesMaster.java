@@ -25,7 +25,7 @@ public class ListTasksCategoriesMaster extends BaseAdapter {
 
     @Override // android.widget.Adapter
     public int getCount() {
-        return this.list.size();
+        return this.list != null ? this.list.size() : 0;
     }
 
     @Override // android.widget.Adapter
@@ -35,23 +35,23 @@ public class ListTasksCategoriesMaster extends BaseAdapter {
 
     @Override // android.widget.Adapter
     public long getItemId(int position) {
-        return 0L;
+        return position;
     }
 
     @Override // android.widget.Adapter
     public View getView(int position, View view, ViewGroup parent) {
-        LayoutInflater mInflater = LayoutInflater.from(this.ctx);
         TaskType type = this.list.get(position);
         if (view == null) {
-            view = mInflater.inflate(R.layout.tasks_master_details_item_ar, parent, false);
-            view.setTag(Integer.valueOf(type.getID()));
+            view = LayoutInflater.from(this.ctx).inflate(R.layout.tasks_master_details_item_ar, parent, false);
         }
         TextView tv = (TextView) view.findViewById(R.id.tvMaster);
         view.setTag(Integer.valueOf(type.getID()));
         Utils.setText(tv, type.getText());
-        int resId = this.ctx.getResources().getIdentifier(String.valueOf(this.list.get(position).getIconName()), "drawable", this.ctx.getPackageName());
+        int resId = this.ctx.getResources().getIdentifier(String.valueOf(type.getIconName()), "drawable", this.ctx.getPackageName());
         ImageView img = (ImageView) view.findViewById(R.id.img_icon);
-        img.setBackgroundResource(resId);
+        if (resId != 0) {
+            img.setImageResource(resId);
+        }
         return view;
     }
 }

@@ -2,12 +2,12 @@ package com.dot.azkari;
 
 import android.content.Context;
 import android.database.Cursor;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CursorAdapter;
 import android.widget.TextView;
-import com.dot.arabic.ArabicUtilities;
 import com.dot.constants.ApplicationConstants;
 
 /* JADX INFO: loaded from: classes.dex */
@@ -17,10 +17,41 @@ public class LogItemCursorAdapter extends CursorAdapter {
     private final LayoutInflater mInflater;
 
     public LogItemCursorAdapter(Context context, Cursor c) {
-        super(context, c, true);
+        super(context, c, 0);
         this.firstTsabeehId = -1;
         this.firstAzkarId = -1;
         this.mInflater = LayoutInflater.from(context);
+        computeSectionHeaders(c);
+    }
+
+    private void computeSectionHeaders(Cursor c) {
+        this.firstAzkarId = -1;
+        this.firstTsabeehId = -1;
+        if (c == null || c.isClosed()) {
+            return;
+        }
+        int savedPos = c.getPosition();
+        if (c.moveToFirst()) {
+            int typeCol = c.getColumnIndex("CAT_TYPE");
+            do {
+                int catId = Integer.parseInt(c.getString(0));
+                String catType = typeCol >= 0 ? c.getString(typeCol) : "";
+                if ("T".equals(catType)) {
+                    if (this.firstTsabeehId == -1) {
+                        this.firstTsabeehId = catId;
+                    }
+                } else if (this.firstAzkarId == -1) {
+                    this.firstAzkarId = catId;
+                }
+            } while (c.moveToNext());
+        }
+        c.moveToPosition(savedPos);
+    }
+
+    @Override // android.widget.CursorAdapter
+    public Cursor swapCursor(Cursor newCursor) {
+        computeSectionHeaders(newCursor);
+        return super.swapCursor(newCursor);
     }
 
     @Override // android.widget.CursorAdapter
@@ -28,79 +59,65 @@ public class LogItemCursorAdapter extends CursorAdapter {
         rowView.setTag(cursor.getString(0));
         TextView tvT = (TextView) rowView.findViewById(R.id.tvHeaderSep);
         int catId = Integer.parseInt(cursor.getString(0));
-        if (cursor.getString(cursor.getColumnIndex("CAT_TYPE")).equals("T")) {
-            if (this.firstTsabeehId == -1) {
-                this.firstTsabeehId = catId;
-            }
-        } else if (this.firstAzkarId == -1) {
-            this.firstAzkarId = catId;
-        }
         if (catId == this.firstAzkarId) {
-            tvT.setVisibility(0);
+            tvT.setVisibility(View.VISIBLE);
             Utils.setText(tvT, context.getResources().getString(R.string.azkar_title));
             tvT.setLines(1);
         } else if (catId == this.firstTsabeehId) {
-            tvT.setVisibility(0);
+            tvT.setVisibility(View.VISIBLE);
             Utils.setText(tvT, context.getResources().getString(R.string.tasabeh_title));
             tvT.setLines(1);
         } else {
-            tvT.setVisibility(8);
+            tvT.setVisibility(View.GONE);
         }
         if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
-            tvT.setGravity(3);
-        } else if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.RTL) {
-            tvT.setGravity(5);
+            tvT.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        } else {
+            tvT.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
         }
         TextView tvTitle = (TextView) rowView.findViewById(R.id.tvTitle);
         TextView tvCountLabel = (TextView) rowView.findViewById(R.id.tvCountLabel);
         TextView tvCount = (TextView) rowView.findViewById(R.id.tvCount);
         TextView tvPeriodLabel = (TextView) rowView.findViewById(R.id.tvPeriodLabel);
         TextView tvPeriod = (TextView) rowView.findViewById(R.id.tvPeriod);
-        long periodInSeconds = Long.parseLong(cursor.getString(3));
+
+        long periodInSeconds = 0L;
+        try {
+            periodInSeconds = Long.parseLong(cursor.getString(3));
+        } catch (Exception ignored) {
+        }
         int hours = 0;
         int minute = 0;
         int seconds = 0;
         if (periodInSeconds > 0) {
             hours = (int) (periodInSeconds / 3600);
-            long periodInSeconds2 = periodInSeconds % 3600;
-            minute = (int) (periodInSeconds2 / 60);
-            seconds = (int) (periodInSeconds2 % 60);
+            long rem = periodInSeconds % 3600;
+            minute = (int) (rem / 60);
+            seconds = (int) (rem % 60);
         }
+
         Utils.setText(tvTitle, cursor.getString(1));
         tvTitle.setLines(1);
         Utils.setText(tvCountLabel, context.getResources().getString(R.string.count));
         tvCountLabel.setLines(1);
         Utils.setText(tvPeriodLabel, context.getResources().getString(R.string.period));
         tvPeriodLabel.setLines(1);
-        if (!Boolean.parseBoolean(tvCount.getTag().toString())) {
-            String sec = ApplicationConstants.WrapTwoDigits(seconds);
-            String min = ApplicationConstants.WrapTwoDigits(minute);
-            String hour = ApplicationConstants.WrapTwoDigits(hours);
-            String prd = String.valueOf(hour) + ":" + min + ":" + sec;
-            Utils.setText(tvPeriod, prd);
-            tvPeriod.setLines(1);
-            tvCount.setLines(1);
-            Utils.setText(tvCount, cursor.getString(2));
-            return;
-        }
-        tvPeriod.setTypeface(ApplicationConstants.ARABIC_TYPE_FACE);
-        tvPeriod.setText("00:00:00");
+
+        String sec = ApplicationConstants.WrapTwoDigits(seconds);
+        String min = ApplicationConstants.WrapTwoDigits(minute);
+        String hour = ApplicationConstants.WrapTwoDigits(hours);
+        String prd = hour + ":" + min + ":" + sec;
+        Utils.setText(tvPeriod, prd);
         tvPeriod.setLines(1);
-        tvCount.setTypeface(ApplicationConstants.ARABIC_TYPE_FACE);
-        tvCount.setText(ArabicUtilities.reshape("0"));
+        Utils.setText(tvCount, cursor.getString(2));
         tvCount.setLines(1);
     }
 
     @Override // android.widget.CursorAdapter
     public View newView(Context context, Cursor cursor, ViewGroup parent) {
         if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
-            View view = this.mInflater.inflate(R.layout.english_tsbeeh_item_count, parent, false);
-            return view;
+            return this.mInflater.inflate(R.layout.english_tsbeeh_item_count, parent, false);
         }
-        if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION != ApplicationConstants.Direction.RTL) {
-            return null;
-        }
-        View view2 = this.mInflater.inflate(R.layout.tsbeeh_item_count, parent, false);
-        return view2;
+        return this.mInflater.inflate(R.layout.tsbeeh_item_count, parent, false);
     }
 }
