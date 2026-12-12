@@ -1,27 +1,30 @@
 # Azkari Revival (أذكاري — النسخة الأصلية المطوّرة)
 
+[![Website](https://img.shields.io/badge/Website-Azkari%20Official%20Site-0f3a6d?logo=githubpages)](https://heshamnoaman.github.io/Azkari-Revival/)
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026%E2%80%9336)-brightgreen.svg)](https://developer.android.com)
 [![Target SDK](https://img.shields.io/badge/Target%20SDK-36%20(Android%2016)-blue.svg)](https://developer.android.com)
 [![Build Tool](https://img.shields.io/badge/AGP-8.8.2-blueviolet.svg)](https://developer.android.com/studio/releases/gradle-plugin)
 [![Java](https://img.shields.io/badge/Java-17-orange.svg)](https://www.oracle.com/java/)
-[![Privacy](https://img.shields.io/badge/Privacy-100%25%20Offline-success.svg)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-success.svg)](LICENSE)
 [![GitHub Release](https://img.shields.io/github/v/release/HeshamNoaman/Azkari-Revival?color=blue&logo=github)](https://github.com/HeshamNoaman/Azkari-Revival/releases/latest)
 [![Download APK](https://img.shields.io/badge/Download-Release%20APK-success?logo=android)](https://github.com/HeshamNoaman/Azkari-Revival/releases/latest/download/Azkari-v1.7.apk)
 
-**Azkari Revival (أذكاري)** is an open-source, privacy-first Islamic supplication and daily prayer companion application for Android (`com.dot.azkari`). 
+**تطبيق أذكاري للأندرويد (`com.dot.azkari`)** — رفيقك اليومي الشامل لأذكار الصباح والمساء والنوم وما بعد الصلاة بتلاوة صوتية مدمجة وتشغيل تلقائي، مسبحة تفاعلية بحركة خرز واقعية، ومهام رمضان مفتوحة بالكامل مجاناً ويعمل 100% بدون إنترنت على أندرويد 8 إلى أندرويد 16.
 
-Originally developed by **Dot Information Technology** (شركة دوت لتكنولوجيا المعلومات) and last updated on **June 28, 2014**, the application remained dormant for over a decade (~10 years) and was delisted from the Google Play Store and Apple App Store. This project resurrects the beloved original Azkari companion—modernized for **Android 8.0 (API 26) through Android 16 (API 36)**, with all Ramadan features completely unlocked, zero ads, zero tracking, and a 100% offline pure native Java architecture.
+**Azkari Revival (أذكاري)** is an open-source, 100% offline Islamic supplication and daily prayer companion application for Android (`com.dot.azkari`).
+
+Originally developed by **Dot Information Technology** (شركة دوت لتكنولوجيا المعلومات) and last updated on **June 28, 2014**, the application remained dormant for over a decade (~10 years) and was delisted from the Google Play Store and Apple App Store. This project resurrects the beloved original Azkari companion—modernized for **Android 8.0 (API 26) through Android 16 (API 36)**, with all Ramadan features completely unlocked and a 100% offline pure native Java architecture.
 
 ---
 
-## 📥 Download & Install
+## 🌐 Official Website & Download (الموقع الرسمي والتحميل)
 
-You can download the production APK directly from the latest release:
-
-- 📦 **[Download Azkari v1.7 Production APK](https://github.com/HeshamNoaman/Azkari-Revival/releases/latest/download/Azkari-v1.7.apk)** *(Direct APK Download, Signed & Verified)*
+- 🌐 **[Official App Website — الموقع الرسمي لتطبيق أذكاري](https://heshamnoaman.github.io/Azkari-Revival/)** *(العربية / [English](https://heshamnoaman.github.io/Azkari-Revival/en/))*
+- 📦 **[Download Azkari v1.7 Production APK (19 MB)](https://github.com/HeshamNoaman/Azkari-Revival/releases/latest/download/Azkari-v1.7.apk)** *(Direct APK Download, Signed & Verified)*
 - 🏷️ **[View All GitHub Releases](https://github.com/HeshamNoaman/Azkari-Revival/releases)**
+- 🔐 **APK SHA-256:** `e2ce2b4025b48a5366551e83c3a87940b2754540f6cfd9623ba81bc2ce568426`
 
-> **Installation Guide:** Since this APK is installed directly (sideloaded), Android may prompt you to *"Allow from this source"* in your browser or file manager. Azkari is 100% offline, requires **zero internet permissions**, and contains no telemetry or advertisements.
+> **Installation Guide:** Since this APK is installed directly (sideloaded), Android may prompt you to *"Allow from this source"* in your browser or file manager. Azkari works 100% offline and does not require internet access.
 
 ---
 
@@ -132,11 +135,19 @@ Azkari-Revival/
 │   │       └── java/com/dot/azkari/     # Unit test suite (AzkariLogicTest.java)
 │   ├── build.gradle                     # App-level build config (compileSdk 36, Java 17)
 │   └── proguard-rules.pro               # ProGuard / R8 preservation rules
+├── .github/
+│   └── workflows/pages.yml              # Automated GitHub Pages deployment workflow
 ├── docs/
-│   └── media/                           # App showcase mockups, screenshots & video thumbnail
+│   ├── index.html                       # Official Arabic (RTL) landing site
+│   ├── en/index.html                    # Official English (LTR) landing site
+│   ├── assets/                          # Warm Pearl stylesheet, app script & icon
+│   ├── media/                           # App showcase mockups, screenshots & social preview
+│   ├── robots.txt                       # Search engine crawl rules
+│   └── sitemap.xml                      # Bilingual sitemap for Google Search Console
 ├── gradle/
 │   └── wrapper/                         # Gradle 8.10.2 wrapper binaries and configuration
 ├── .gitignore                           # Android Studio & Gradle exclusions
+├── LICENSE                              # MIT License
 ├── build.gradle                         # Root Gradle script (AGP 8.8.2)
 ├── gradle.properties                    # JVM arguments and AndroidX flags
 ├── gradlew / gradlew.bat                # Gradle wrapper launch scripts
@@ -196,3 +207,23 @@ All unit tests verify core business logic:
 - Cron alarm scheduling prediction calculations
 - Arabic typography reshaping
 - Resilient font size preference parsing
+
+---
+
+## ❓ Frequently Asked Questions (الأسئلة الشائعة)
+
+**هل يعمل تطبيق أذكاري والتلاوة الصوتية بدون إنترنت؟ / Do Azkari and its Auto-Play audio work offline?**
+نعم، جميع الأذكار وملفات التلاوة الصوتية المدمجة ووضع التشغيل التلقائي والمسبحة التفاعلية وقسم المهام الرمضانية تعمل 100% بدون إنترنت. Yes — all supplications, built-in Auto-Play recitations, interactive Masbaha beads, and 30-day Ramadan Tasks work completely offline.
+
+**لماذا لا يعمل ملف أذكاري 1.7 القديم من عام 2014 على أندرويد 14–16؟ / Why doesn't the old 2014 APK work on Android 14–16?**
+الإصدار الأصلي الصادر عام 2014 لم يعد متوافقاً مع قيود أنظمة أندرويد الحديثة. هذه النسخة المفتوحة المصدر تحافظ على معرّف الحزمة الأصلي (`com.dot.azkari`) مع توافق كامل من **أندرويد 8.0 حتى أندرويد 16 (API 26–36)**.
+
+**هل قسم المهام الرمضانية مجاني بالكامل؟ / Are all 30 days of Ramadan Tasks free?**
+نعم، جميع أيام شهر رمضان الثلاثين مفتوحة بالكامل ومجاناً لمتابعة الصلاة والقرآن والأذكار.
+
+---
+
+## 📄 License
+
+This project is released under the [MIT License](LICENSE).
+
