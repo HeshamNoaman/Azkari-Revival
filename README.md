@@ -25,6 +25,28 @@ You can download the production APK directly from the latest release:
 
 ---
 
+## 🎬 Video Showcase (فيديو تعريفي بالتطبيق)
+
+[![تطبيق أذكاري (Azkari) | أذكار صوتية بالتشغيل التلقائي، مسبحة ، ومهام رمضان مجاناً وبدون نت!](docs/media/azkari_youtube_thumbnail_ar.png)](https://www.youtube.com/watch?v=59vJJOiJ6xQ)
+
+▶️ **[Watch on YouTube — تطبيق أذكاري (Azkari) | أذكار صوتية بالتشغيل التلقائي، مسبحة ، ومهام رمضان مجاناً وبدون نت!](https://www.youtube.com/watch?v=59vJJOiJ6xQ)**
+
+---
+
+## 📸 App Showcase & Screenshots (صور ومميزات التطبيق)
+
+![Azkari App Features Showcase](docs/media/azkari_features_banner_ar.png)
+
+| الأذكار اليومية (Daily Azkar) | التشغيل التلقائي (Auto-Play Audio) | فضل الدعاء ومصدره (Virtue & Source) |
+| :---: | :---: | :---: |
+| ![Daily Azkar](docs/media/screenshots/01_daily_azkar.png) | ![Auto-Play Audio](docs/media/screenshots/02_autoplay_audio.png) | ![Fadl Duaa](docs/media/screenshots/03_fadl_duaa.png) |
+
+| المسبحة التفاعلية (Interactive Masbaha) | المهام الرمضانية (Ramadan Tasks) | تنبيهات يومية وتخصيص (Daily Reminders) |
+| :---: | :---: | :---: |
+| ![Interactive Masbaha](docs/media/screenshots/04_masbaha.png) | ![Ramadan Tasks](docs/media/screenshots/05_ramadan_tasks.png) | ![Daily Reminders](docs/media/screenshots/06_daily_reminders.png) |
+
+---
+
 ## 📜 Heritage & Revival
 
 - **Original Creator Credit:** Sincere credit and appreciation to the original creators (**Dot Information Technology** / **Art Technologies**) who initially built the Azkari app.
@@ -110,6 +132,8 @@ Azkari-Revival/
 │   │       └── java/com/dot/azkari/     # Unit test suite (AzkariLogicTest.java)
 │   ├── build.gradle                     # App-level build config (compileSdk 36, Java 17)
 │   └── proguard-rules.pro               # ProGuard / R8 preservation rules
+├── docs/
+│   └── media/                           # App showcase mockups, screenshots & video thumbnail
 ├── gradle/
 │   └── wrapper/                         # Gradle 8.10.2 wrapper binaries and configuration
 ├── .gitignore                           # Android Studio & Gradle exclusions
