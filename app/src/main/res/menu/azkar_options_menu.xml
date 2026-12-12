@@ -3,21 +3,21 @@
     <item
         android:icon="@android:drawable/ic_menu_help"
         android:id="@+id/mi_help"
-        android:title="help"/>
+        android:title="@string/help_Option_Item"/>
     <item
         android:icon="@android:drawable/ic_menu_agenda"
         android:id="@+id/mi_scores"
-        android:title="settings"/>
+        android:title="@string/log_Option_Item"/>
     <item
         android:icon="@android:drawable/ic_menu_preferences"
         android:id="@+id/mi_settings"
-        android:title="Settings"/>
+        android:title="@string/settings_Option_Item"/>
     <item
         android:icon="@android:drawable/ic_menu_recent_history"
         android:id="@+id/notifications_settings"
-        android:title="NotificationsSettings"/>
+        android:title="@string/notificationsSettings"/>
     <item
         android:icon="@android:drawable/ic_menu_info_details"
         android:id="@+id/mi_aboutUs"
-        android:title="About"/>
+        android:title="@string/about_Option_Item"/>
 </menu>

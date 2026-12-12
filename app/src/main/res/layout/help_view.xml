@@ -2,46 +2,55 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical"
     android:background="@drawable/bg"
+    android:fitsSystemWindows="true"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
     <TextView
-        android:textSize="20dp"
-        android:gravity="center"
         android:id="@+id/txv_helpViewHeader"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
+        style="@style/AzkariScreenHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="TextView"/>
+        android:text=""/>
+    <View
+        android:background="@drawable/divider_gold_subtle"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"/>
     <ScrollView
         android:id="@+id/scroll"
+        android:paddingLeft="14dp"
+        android:paddingTop="12dp"
+        android:paddingRight="14dp"
+        android:paddingBottom="20dp"
+        android:clipToPadding="false"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
         <LinearLayout
             android:orientation="vertical"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content">
             <TextView
-                android:textSize="12dp"
                 android:id="@+id/txv_helpViewText"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:paddingBottom="20dp"
+                android:background="@drawable/bg_card_surface"
+                android:textSize="16sp"
+                android:textColor="@color/azkari_text_body"
+                android:lineSpacingMultiplier="1.4"
+                android:padding="16dp"
+                android:layout_marginBottom="16dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="TextView"/>
+                android:text=""/>
             <ImageView
                 android:id="@+id/imv_helpViewSnap1"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:paddingBottom="15dp"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                android:layout_marginBottom="14dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"/>
             <ImageView
                 android:id="@+id/imv_helpViewSnap2"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:paddingBottom="15dp"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                android:layout_marginBottom="14dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"/>
         </LinearLayout>

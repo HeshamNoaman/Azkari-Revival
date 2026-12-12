@@ -34,10 +34,16 @@ public class MasterCategories extends Activity {
         this.lv.setOnItemClickListener(new AdapterView.OnItemClickListener() { // from class: com.dot.azkari.MasterCategories.1
             @Override // android.widget.AdapterView.OnItemClickListener
             public void onItemClick(AdapterView<?> arg0, View arg1, int idx, long arg3) {
+                Object tag = arg1 != null ? arg1.getTag() : null;
+                if (tag == null) {
+                    return;
+                }
                 Intent i = new Intent(MasterCategories.this, (Class<?>) DetailsTasks.class);
-                i.putExtra(RamadanPreferences.ExtrasSelectedDay, bundle.getString(RamadanPreferences.ExtrasSelectedDay));
-                i.putExtra(RamadanPreferences.ExtrasSelectedType, MasterCategories.this.lv.getChildAt(idx).getTag().toString());
-                Log.i(MasterCategories.this.TAG, MasterCategories.this.lv.getChildAt(idx).getTag().toString());
+                if (bundle != null) {
+                    i.putExtra(RamadanPreferences.ExtrasSelectedDay, bundle.getString(RamadanPreferences.ExtrasSelectedDay));
+                }
+                i.putExtra(RamadanPreferences.ExtrasSelectedType, tag.toString());
+                Log.i(MasterCategories.this.TAG, tag.toString());
                 MasterCategories.this.startActivity(i);
             }
         });

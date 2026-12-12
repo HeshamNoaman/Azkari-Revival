@@ -24,6 +24,6 @@ public class StartupActivity extends Activity {
 
     @Override // android.app.Activity, android.content.ComponentCallbacks
     public void onConfigurationChanged(Configuration newConfig) {
-        super.onConfigurationChanged(null);
+        super.onConfigurationChanged(newConfig);
     }
 }

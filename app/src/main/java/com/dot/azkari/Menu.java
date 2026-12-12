@@ -12,6 +12,7 @@ import android.database.Cursor;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.ContextMenu;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -40,6 +41,7 @@ import org.xmlpull.v1.XmlPullParser;
 public class Menu extends Activity {
     private static final int ADD_DIALOG_ID = 0;
     private static final int CONFIRM_DELETE_DIALOGE_ID = 1;
+    private Dialog activeDialog;
     private Cursor azkarCursor;
     ImageButton btnAdd;
     private Locale currentLocale;
@@ -141,25 +143,91 @@ public class Menu extends Activity {
         this.btnAdd.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Menu.7
             @Override // android.view.View.OnClickListener
             public void onClick(View v) {
-                Menu.this.showDialog(0);
+                Menu.this.showAddTasbeehDialog();
             }
         });
         ImageView img_menu = (ImageView) findViewById(R.id.imgMenu1);
-        registerForContextMenu(img_menu);
         img_menu.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Menu.8
             @Override // android.view.View.OnClickListener
             public void onClick(View arg0) {
-                arg0.showContextMenu();
+                Menu.this.showOptionsMenuDialog();
             }
         });
         ImageView img_menu2 = (ImageView) findViewById(R.id.imgMenu2);
-        registerForContextMenu(img_menu2);
         img_menu2.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Menu.9
             @Override // android.view.View.OnClickListener
             public void onClick(View arg0) {
-                arg0.showContextMenu();
+                Menu.this.showOptionsMenuDialog();
             }
         });
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void showOptionsMenuDialog() {
+        dismissActiveDialog();
+        String[] labels = new String[]{
+            getString(R.string.log_Option_Item),
+            getString(R.string.settings_Option_Item),
+            getString(R.string.notificationsSettings),
+            getString(R.string.help_Option_Item),
+            getString(R.string.about_Option_Item)
+        };
+        int[] icons = new int[]{
+            android.R.drawable.ic_menu_agenda,
+            android.R.drawable.ic_menu_preferences,
+            android.R.drawable.ic_menu_recent_history,
+            android.R.drawable.ic_menu_help,
+            android.R.drawable.ic_menu_info_details
+        };
+        this.activeDialog = DialogHelper.showActionMenuDialog(
+                this,
+                getString(R.string.options_menu_title),
+                labels,
+                icons,
+                DialogHelper.isRtlLanguage(),
+                new DialogHelper.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(int index) {
+                        switch (index) {
+                            case 0:
+                                Menu.this.startActivity(new Intent(Menu.this, (Class<?>) LogActivity.class));
+                                break;
+                            case 1:
+                                Menu.this.startActivity(new Intent(Menu.this, (Class<?>) SettingsActivity.class));
+                                break;
+                            case 2:
+                                Menu.this.startActivity(new Intent(Menu.this, (Class<?>) NotificationSettingsActivity.class));
+                                break;
+                            case 3:
+                                Menu.this.startActivity(new Intent(Menu.this, (Class<?>) HelpActivity.class));
+                                break;
+                            case 4:
+                                Menu.this.startActivity(new Intent(Menu.this, (Class<?>) AboutActivity.class));
+                                break;
+                            default:
+                                break;
+                        }
+                    }
+                });
+    }
+
+    private void dismissActiveDialog() {
+        if (this.activeDialog != null && this.activeDialog.isShowing()) {
+            try {
+                this.activeDialog.dismiss();
+            } catch (Exception ignored) {
+            }
+        }
+        this.activeDialog = null;
+    }
+
+    private static void closeCursor(Cursor cursor) {
+        if (cursor != null && !cursor.isClosed()) {
+            try {
+                cursor.close();
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     private void initializeFacebookIconHandler() {
@@ -191,18 +259,42 @@ public class Menu extends Activity {
         });
     }
 
-    private void fillTasabeehGridView() {
+    private void refreshTasabeehAdapter() {
         Azkar_DB_Adapter.Init(this);
-        this.tasabeehCursor = Azkar_DB_Adapter.selectAll_Tasabeeh_Categories();
+        Cursor newCursor = Azkar_DB_Adapter.selectAll_Tasabeeh_Categories();
+        Cursor oldCursor = this.tasabeehCursor;
+        this.tasabeehCursor = newCursor;
+        if (this.gvTasabeh != null) {
+            this.gvTasabeh.setAdapter((ListAdapter) new CategoryItem(this, this.tasabeehCursor, CategoryItem.type.TASABEEH));
+        }
+        if (oldCursor != newCursor) {
+            closeCursor(oldCursor);
+        }
+    }
+
+    private void refreshPrayersAdapter() {
+        Azkar_DB_Adapter.Init(this);
+        Cursor newCursor = Azkar_DB_Adapter.select_categories();
+        Cursor oldCursor = this.azkarCursor;
+        this.azkarCursor = newCursor;
+        if (this.gvPrayers != null) {
+            this.gvPrayers.setAdapter((ListAdapter) new CategoryItem(this, this.azkarCursor, CategoryItem.type.PRAYERS));
+        }
+        if (oldCursor != newCursor) {
+            closeCursor(oldCursor);
+        }
+    }
+
+    private void fillTasabeehGridView() {
         this.gvTasabeh = (GridView) findViewById(R.id.gvTasabeh);
-        this.gvTasabeh.setAdapter((ListAdapter) new CategoryItem(this, this.tasabeehCursor, CategoryItem.type.TASABEEH));
+        refreshTasabeehAdapter();
         this.gvTasabeh.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() { // from class: com.dot.azkari.Menu.11
             @Override // android.widget.AdapterView.OnItemLongClickListener
             public boolean onItemLongClick(AdapterView<?> arg0, View view, int arg2, long arg3) {
                 TextView txvItemText = (TextView) view.findViewById(R.id.tvTxt);
                 if (!txvItemText.getTag().toString().equals("0")) {
                     Menu.this.selectedTasbeha = view;
-                    Menu.this.showDialog(1);
+                    Menu.this.showDeleteConfirmDialog(view);
                 } else {
                     Utils.getToast(Menu.this, Menu.this.getString(R.string.failedToDeleteTasbeeha), R.drawable.failed, 0).show();
                 }
@@ -219,22 +311,23 @@ public class Menu extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void deleteTasbeeha(View view) {
+        if (view == null || view.getTag() == null) {
+            return;
+        }
         String catId = view.getTag().toString();
         TextView txvItemText = (TextView) view.findViewById(R.id.tvTxt);
-        if (txvItemText.getTag().toString().equals("1")) {
+        if (txvItemText != null && txvItemText.getTag() != null && txvItemText.getTag().toString().equals("1")) {
             Azkar_DB_Adapter.open();
             Azkar_DB_Adapter.delete_Tasbeeh_Categories(Integer.parseInt(catId));
             Azkar_DB_Adapter.close();
-            this.gvTasabeh.setAdapter((ListAdapter) new CategoryItem(this, Azkar_DB_Adapter.selectAll_Tasabeeh_Categories(), CategoryItem.type.TASABEEH));
+            refreshTasabeehAdapter();
             Utils.getToast(this, getString(R.string.succesfullyDeleted), R.drawable.success, 0).show();
         }
     }
 
     private void fillPrayersGridView() {
-        Azkar_DB_Adapter.Init(this);
-        this.azkarCursor = Azkar_DB_Adapter.select_categories();
         this.gvPrayers = (GridView) findViewById(R.id.gvPrayers);
-        this.gvPrayers.setAdapter((ListAdapter) new CategoryItem(this, this.azkarCursor, CategoryItem.type.PRAYERS));
+        refreshPrayersAdapter();
         this.gvPrayers.setOnItemClickListener(new AdapterView.OnItemClickListener() { // from class: com.dot.azkari.Menu.13
             @Override // android.widget.AdapterView.OnItemClickListener
             public void onItemClick(AdapterView<?> arg0, View view, int arg2, long arg3) {
@@ -255,7 +348,7 @@ public class Menu extends Activity {
         TabHost.TabSpec tasabehTab = this.host.newTabSpec("TasabehTab");
         this.host.setup();
         prayersTab.setIndicator(getString(R.string.azkar), getResources().getDrawable(R.drawable.prayers));
-        prayersTab.setContent(R.id.gvPrayers);
+        prayersTab.setContent(R.id.rl1);
         this.host.addTab(prayersTab);
         tasabehTab.setIndicator(getString(R.string.tasbeeh), getResources().getDrawable(R.drawable.tasabeeh));
         tasabehTab.setContent(R.id.rl);
@@ -300,134 +393,100 @@ public class Menu extends Activity {
         startActivity(intent);
     }
 
-    private Dialog getDialog(int dialogId) {
-        TableRow.LayoutParams pars = new TableRow.LayoutParams(-2, -2);
-        pars.weight = 50.0f;
-        pars.gravity = 17;
+    /* JADX INFO: Access modifiers changed from: private */
+    public void showAddTasbeehDialog() {
+        dismissActiveDialog();
         LayoutInflater layoutInflater = (LayoutInflater) getSystemService("layout_inflater");
-        switch (dialogId) {
-            case 0:
-                final View layout = layoutInflater.inflate(R.layout.add_new_tasbeeh_dialog, (ViewGroup) findViewById(R.id.root));
-                TextView txvTasbeeha = (TextView) layout.findViewById(R.id.tv_newTasbeeh);
-                final EditText edt = (EditText) layout.findViewById(R.id.EditText_newTasbeeh);
-                Utils.setText(txvTasbeeha, getString(R.string.tasabeh_title_dialog));
-                AlertDialog.Builder builder = new AlertDialog.Builder(this);
-                builder.setView(layout);
-                builder.setTitle(XmlPullParser.NO_NAMESPACE);
-                Button btnOk = new Button(this);
-                Utils.setText(btnOk, getString(R.string.ok));
-                btnOk.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Menu.18
-                    @Override // android.view.View.OnClickListener
-                    public void onClick(View v) {
-                        String tasbehaTxt = edt.getText().toString();
-                        if (tasbehaTxt.trim().length() <= 0 || tasbehaTxt.trim().length() > 100) {
-                            if (tasbehaTxt.trim().length() >= 50) {
-                                TextView txvRequiered = (TextView) layout.findViewById(R.id.txvRequiered);
-                                txvRequiered.setGravity(17);
-                                Utils.setText(txvRequiered, Menu.this.getString(R.string.reachLimit));
-                                txvRequiered.setVisibility(0);
-                                return;
-                            }
-                            TextView txvRequiered2 = (TextView) layout.findViewById(R.id.txvRequiered);
-                            txvRequiered2.setGravity(17);
-                            Utils.setText(txvRequiered2, Menu.this.getString(R.string.requiered));
-                            txvRequiered2.setVisibility(0);
-                            return;
-                        }
-                        Menu.this.insertTasbeha(tasbehaTxt);
-                        Menu.this.removeDialog(0);
-                        Utils.getToast(Menu.this, Menu.this.getString(R.string.succesfullyAdded), R.drawable.success, 0).show();
-                    }
-                });
-                TableRow tblrowAddTasbeeha = (TableRow) layout.findViewById(R.id.tblrowAddTasbeeha);
-                Button btnCancelAdd = new Button(this);
-                Utils.setText(btnCancelAdd, getString(R.string.cancel));
-                btnCancelAdd.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Menu.19
-                    @Override // android.view.View.OnClickListener
-                    public void onClick(View v) {
-                        Menu.this.removeDialog(0);
-                    }
-                });
-                if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
-                    tblrowAddTasbeeha.addView(btnOk, pars);
-                    tblrowAddTasbeeha.addView(btnCancelAdd, pars);
-                    txvTasbeeha.setGravity(3);
-                } else {
-                    tblrowAddTasbeeha.addView(btnCancelAdd, pars);
-                    tblrowAddTasbeeha.addView(btnOk, pars);
-                    txvTasbeeha.setGravity(5);
-                }
-                AlertDialog addDialog = builder.create();
-                addDialog.setCancelable(true);
-                addDialog.setCanceledOnTouchOutside(false);
-                addDialog.setOnCancelListener(new DialogInterface.OnCancelListener() { // from class: com.dot.azkari.Menu.20
-                    @Override // android.content.DialogInterface.OnCancelListener
-                    public void onCancel(DialogInterface dialog) {
-                        Menu.this.removeDialog(0);
-                    }
-                });
-                return addDialog;
-            case 1:
-                View confirmLayout = layoutInflater.inflate(R.layout.delete_confirm_dialog, (ViewGroup) findViewById(R.id.deleteConfirmRoot));
-                TextView txvConfirm = (TextView) confirmLayout.findViewById(R.id.tvConfirm);
-                Utils.setText(txvConfirm, getString(R.string.confirmDeletion));
-                AlertDialog.Builder confirmBuilder = new AlertDialog.Builder(this);
-                confirmBuilder.setView(confirmLayout);
-                confirmBuilder.setTitle(XmlPullParser.NO_NAMESPACE);
-                confirmBuilder.setCancelable(true);
-                TableRow tableRow = (TableRow) confirmLayout.findViewById(R.id.tableRow1);
-                Button btnOk2 = new Button(this);
-                Utils.setText(btnOk2, getString(R.string.ok));
-                btnOk2.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Menu.15
-                    @Override // android.view.View.OnClickListener
-                    public void onClick(View v) {
-                        Menu.this.deleteTasbeeha(Menu.this.selectedTasbeha);
-                        Menu.this.removeDialog(1);
-                    }
-                });
-                Button btnCancel = new Button(this);
-                Utils.setText(btnCancel, getString(R.string.cancel));
-                if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
-                    tableRow.addView(btnOk2, pars);
-                    tableRow.addView(btnCancel, pars);
-                    txvConfirm.setGravity(3);
-                } else {
-                    tableRow.addView(btnCancel, pars);
-                    tableRow.addView(btnOk2, pars);
-                    txvConfirm.setGravity(5);
-                }
-                btnCancel.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Menu.16
-                    @Override // android.view.View.OnClickListener
-                    public void onClick(View v) {
-                        Menu.this.removeDialog(1);
-                    }
-                });
-                AlertDialog confirmDialog = confirmBuilder.create();
-                confirmDialog.setCancelable(true);
-                confirmDialog.setCanceledOnTouchOutside(false);
-                confirmDialog.setOnCancelListener(new DialogInterface.OnCancelListener() { // from class: com.dot.azkari.Menu.17
-                    @Override // android.content.DialogInterface.OnCancelListener
-                    public void onCancel(DialogInterface dialog) {
-                        Menu.this.removeDialog(1);
-                    }
-                });
-                return confirmDialog;
-            default:
-                return null;
+        final View layout = layoutInflater.inflate(R.layout.add_new_tasbeeh_dialog, (ViewGroup) null);
+        TextView txvTasbeeha = (TextView) layout.findViewById(R.id.tv_newTasbeeh);
+        final EditText edt = (EditText) layout.findViewById(R.id.EditText_newTasbeeh);
+        final TextView txvRequiered = (TextView) layout.findViewById(R.id.txvRequiered);
+        Utils.setText(txvTasbeeha, getString(R.string.tasabeh_title_dialog));
+        boolean isRtl = DialogHelper.isRtlLanguage();
+        edt.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+
+        final Dialog dialog = DialogHelper.createDialog(this, layout, false);
+        dialog.setCancelable(true);
+
+        Button btnCancel = DialogHelper.createSecondaryButton(this, getString(R.string.cancel));
+        Button btnOk = DialogHelper.createPrimaryButton(this, getString(R.string.ok));
+
+        TableRow tblrowAddTasbeeha = (TableRow) layout.findViewById(R.id.tblrowAddTasbeeha);
+        int gap = DialogHelper.dp(this, 8);
+        TableRow.LayoutParams leftLp = new TableRow.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        leftLp.rightMargin = gap;
+        TableRow.LayoutParams rightLp = new TableRow.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        rightLp.leftMargin = gap;
+
+        if (isRtl) {
+            tblrowAddTasbeeha.addView(btnCancel, leftLp);
+            tblrowAddTasbeeha.addView(btnOk, rightLp);
+        } else {
+            tblrowAddTasbeeha.addView(btnCancel, leftLp);
+            tblrowAddTasbeeha.addView(btnOk, rightLp);
         }
+
+        btnCancel.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Menu.19
+            @Override // android.view.View.OnClickListener
+            public void onClick(View v) {
+                dialog.dismiss();
+                Menu.this.activeDialog = null;
+            }
+        });
+
+        btnOk.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Menu.18
+            @Override // android.view.View.OnClickListener
+            public void onClick(View v) {
+                String tasbehaTxt = edt.getText().toString().trim();
+                if (tasbehaTxt.isEmpty()) {
+                    txvRequiered.setGravity(Gravity.CENTER);
+                    Utils.setText(txvRequiered, Menu.this.getString(R.string.requiered));
+                    txvRequiered.setVisibility(View.VISIBLE);
+                    return;
+                }
+                if (tasbehaTxt.length() > 50) {
+                    txvRequiered.setGravity(Gravity.CENTER);
+                    Utils.setText(txvRequiered, Menu.this.getString(R.string.reachLimit));
+                    txvRequiered.setVisibility(View.VISIBLE);
+                    return;
+                }
+                Menu.this.insertTasbeha(tasbehaTxt);
+                dialog.dismiss();
+                Menu.this.activeDialog = null;
+                Utils.getToast(Menu.this, Menu.this.getString(R.string.succesfullyAdded), R.drawable.success, 0).show();
+            }
+        });
+
+        this.activeDialog = dialog;
+        DialogHelper.showCentered(dialog, this);
     }
 
-    @Override // android.app.Activity
-    protected Dialog onCreateDialog(int id) {
-        return getDialog(id);
+    /* JADX INFO: Access modifiers changed from: private */
+    public void showDeleteConfirmDialog(final View tasbeehaView) {
+        dismissActiveDialog();
+        this.activeDialog = DialogHelper.showConfirmDialog(
+                this,
+                getString(R.string.help_menu_deleteTasbeeha),
+                getString(R.string.confirmDeletion),
+                getString(R.string.ok),
+                getString(R.string.cancel),
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        Menu.this.deleteTasbeeha(tasbeehaView);
+                    }
+                });
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public void insertTasbeha(String tasbehaTxt) {
+        String sanitized = tasbehaTxt.trim()
+                .replace("\"", XmlPullParser.NO_NAMESPACE)
+                .replace("--", " ");
         Azkar_DB_Adapter.open();
-        Azkar_DB_Adapter.insert_Tasbeeh_Categories(tasbehaTxt.replace("\"", XmlPullParser.NO_NAMESPACE).replace("'", "â€˜").replace("--", " "), "0", "masbaha_user_defined", 0, 1);
+        Azkar_DB_Adapter.insert_Tasbeeh_Categories(sanitized, "0", "masbaha_user_defined", 0, 1);
         Azkar_DB_Adapter.close();
-        this.gvTasabeh.setAdapter((ListAdapter) new CategoryItem(this, Azkar_DB_Adapter.selectAll_Tasabeeh_Categories(), CategoryItem.type.TASABEEH));
+        refreshTasabeehAdapter();
     }
 
     @Override // android.app.Activity
@@ -446,6 +505,7 @@ public class Menu extends Activity {
         helpItem.setTitle(getString(R.string.help_Option_Item));
         settingsItem.setTitle(getString(R.string.settings_Option_Item));
         scoresItem.setTitle(getString(R.string.log_Option_Item));
+        notificationsSettingsItem.setTitle(getString(R.string.notificationsSettings));
         aboutItem.setTitle(getResources().getString(R.string.about_Option_Item));
         return true;
     }
@@ -482,9 +542,11 @@ public class Menu extends Activity {
 
     @Override // android.app.Activity
     protected void onDestroy() {
-        if (this.tasabeehCursor != null && !this.tasabeehCursor.isClosed()) {
-            this.tasabeehCursor.close();
-        }
+        dismissActiveDialog();
+        closeCursor(this.tasabeehCursor);
+        this.tasabeehCursor = null;
+        closeCursor(this.azkarCursor);
+        this.azkarCursor = null;
         super.onDestroy();
         this.stopCheckingUpdate = true;
     }
@@ -517,8 +579,8 @@ public class Menu extends Activity {
         }
         if (!this.currentLocale.equals(ApplicationConstants.CURRENT_LOCALE) || ApplicationConstants.REFILL_GRIDS) {
             ApplicationConstants.REFILL_GRIDS = false;
-            this.gvTasabeh.setAdapter((ListAdapter) new CategoryItem(this, Azkar_DB_Adapter.selectAll_Tasabeeh_Categories(), CategoryItem.type.TASABEEH));
-            this.gvPrayers.setAdapter((ListAdapter) new CategoryItem(this, Azkar_DB_Adapter.select_categories(), CategoryItem.type.PRAYERS));
+            refreshTasabeehAdapter();
+            refreshPrayersAdapter();
             TabWidget tb = this.host.getTabWidget();
             TextView txt1 = (TextView) tb.getChildAt(0).findViewById(android.R.id.title);
             TextView txt2 = (TextView) tb.getChildAt(1).findViewById(android.R.id.title);

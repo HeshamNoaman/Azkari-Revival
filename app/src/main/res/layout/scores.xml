@@ -2,13 +2,17 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical"
     android:background="@drawable/bg"
+    android:fitsSystemWindows="true"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
     <ListView
         android:id="@+id/lsvAzkar"
         android:background="#00000000"
+        android:paddingBottom="12dp"
+        android:clipToPadding="false"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:cacheColorHint="#00000000"
-        android:divider="@drawable/islamic_div"/>
+        android:divider="@drawable/divider_gold_subtle"
+        android:dividerHeight="1dp"/>
 </LinearLayout>

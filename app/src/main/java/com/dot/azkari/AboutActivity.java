@@ -14,15 +14,18 @@ public class AboutActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.about_us);
+        int linkColor = getColor(R.color.azkari_link);
         TextView txv = (TextView) findViewById(R.id.txv_aboutUs_header);
         Utils.setText(txv, getResources().getString(R.string.about_Option_Item));
         TextView txv2 = (TextView) findViewById(R.id.txv_aboutUs_body);
         Utils.setText(txv2, getResources().getString(R.string.about_us_body));
         TextView txv_link = (TextView) findViewById(R.id.txv_aboutUs_Link);
+        txv_link.setLinkTextColor(linkColor);
         Utils.setText(txv_link, getResources().getString(R.string.about_us_Link));
         TextView txvabout_developer = (TextView) findViewById(R.id.txv_about_developer);
         Utils.setText(txvabout_developer, getResources().getString(R.string.about_developer));
         TextView txv_Developer_Link = (TextView) findViewById(R.id.txv_developer_Link);
+        txv_Developer_Link.setLinkTextColor(linkColor);
         Utils.setText(txv_Developer_Link, getResources().getString(R.string.about_developer_Link));
         TextView txvCopy = (TextView) findViewById(R.id.txvRights);
         Utils.setText(txvCopy, getResources().getString(R.string.copy_rights));
@@ -57,7 +60,10 @@ public class AboutActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void openWebURL(String inURL) {
-        Intent browse = new Intent("android.intent.action.VIEW", Uri.parse(inURL));
-        startActivity(browse);
+        try {
+            Intent browse = new Intent(Intent.ACTION_VIEW, Uri.parse(inURL));
+            startActivity(browse);
+        } catch (Exception ignored) {
+        }
     }
 }

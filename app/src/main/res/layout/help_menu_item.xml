@@ -2,15 +2,23 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="horizontal"
     android:id="@+id/lil_helpItem"
+    android:background="@drawable/bg_card_surface"
+    android:gravity="center_vertical"
+    android:paddingLeft="16dp"
+    android:paddingTop="14dp"
+    android:paddingRight="16dp"
+    android:paddingBottom="14dp"
+    android:minHeight="54dp"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content">
     <TextView
-        android:textSize="20dp"
-        android:gravity="right"
         android:id="@+id/txv_helpMenuItem"
-        android:paddingTop="5dp"
-        android:layout_width="wrap_content"
+        android:textSize="16sp"
+        android:textColor="@color/azkari_text_primary"
+        android:textStyle="bold"
+        android:gravity="right|center_vertical"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="TextView"
+        android:text=""
         android:includeFontPadding="true"/>
 </LinearLayout>

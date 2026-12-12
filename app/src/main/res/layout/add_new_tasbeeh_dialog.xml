@@ -1,44 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
     android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog_card"
+    android:orientation="vertical"
+    android:padding="22dp">
+
     <RelativeLayout
         android:id="@+id/relativeLayout1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
+
         <TextView
-            android:textStyle="bold"
             android:id="@+id/tv_newTasbeeh"
+            style="@style/AzkariDialogTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_alignParentTop="true"/>
+            android:layout_alignParentTop="true"
+            android:gravity="center"
+            android:paddingBottom="12dp"
+            android:text="@string/tasabeh_title_dialog" />
+
+        <View
+            android:id="@+id/dividerNewTasbeeh"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@+id/tv_newTasbeeh"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/divider_gold_subtle" />
+
         <EditText
             android:id="@+id/EditText_newTasbeeh"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/tv_newTasbeeh">
-            <requestFocus/>
+            android:layout_below="@+id/dividerNewTasbeeh"
+            android:background="@drawable/bg_dialog_input"
+            android:hint="@string/tasbeeh_input_hint"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLines="3"
+            android:minHeight="48dp"
+            android:textColor="@color/azkari_text_primary"
+            android:textColorHint="@color/azkari_text_muted"
+            android:textSize="16sp">
+            <requestFocus />
         </EditText>
+
         <TextView
-            android:textStyle="bold"
-            android:textColor="#ff3300"
             android:id="@+id/txvRequiered"
-            android:visibility="invisible"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/EditText_newTasbeeh"/>
+            android:layout_below="@+id/EditText_newTasbeeh"
+            android:gravity="center"
+            android:paddingTop="8dp"
+            android:textColor="#FF6B6B"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <TableLayout
             android:id="@+id/tableLayout1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_below="@+id/txvRequiered"
-            android:layout_centerInParent="true"/>
+            android:layout_centerInParent="true"
+            android:visibility="gone" />
     </RelativeLayout>
+
     <TableRow
-        android:gravity="center"
         android:id="@+id/tblrowAddTasbeeha"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:gravity="center" />
 </LinearLayout>

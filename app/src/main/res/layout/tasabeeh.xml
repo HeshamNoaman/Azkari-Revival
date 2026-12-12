@@ -5,22 +5,20 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
     <RelativeLayout
-        android:orientation="vertical"
         android:id="@+id/relativeLayout1"
-        android:scrollbars="vertical"
+        android:fitsSystemWindows="true"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
         <RelativeLayout
-            android:orientation="vertical"
             android:id="@+id/rlvUpper"
-            android:scrollbars="vertical"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:layout_above="@+id/rlvLower"
             android:layout_alignParentTop="true"
-            android:layout_centerInParent="true">
+            android:clickable="true"
+            android:focusable="true">
             <TextView
-                android:textSize="16dp"
+                android:textSize="16sp"
                 android:textColor="#020202"
                 android:gravity="center"
                 android:id="@+id/tvTsbeehName"
@@ -28,8 +26,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tasbeeh"
+                android:clickable="false"
+                android:focusable="false"
                 android:layout_alignParentTop="true"
-                android:layout_centerInParent="true"/>
+                android:layout_centerHorizontal="true"/>
             <LinearLayout
                 android:orientation="horizontal"
                 android:id="@+id/lnyCounts"
@@ -37,10 +37,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
+                android:clickable="false"
+                android:focusable="false"
                 android:layout_below="@+id/tvTsbeehName"
                 android:layout_centerHorizontal="true">
                 <TextView
-                    android:textSize="15dp"
+                    android:textSize="15sp"
                     android:textColor="#FFFFFF"
                     android:textStyle="bold"
                     android:gravity="fill_vertical|center_horizontal"
@@ -48,10 +50,12 @@
                     android:paddingTop="10dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Counter"
+                    android:text="0"
+                    android:clickable="false"
+                    android:focusable="false"
                     android:layout_weight="50"/>
                 <Chronometer
-                    android:textSize="15dp"
+                    android:textSize="15sp"
                     android:textColor="#FFFFFF"
                     android:textStyle="bold"
                     android:gravity="fill_vertical|center_horizontal"
@@ -59,7 +63,9 @@
                     android:paddingTop="10dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Chronometer"
+                    android:text="0:0"
+                    android:clickable="false"
+                    android:focusable="false"
                     android:layout_weight="50"/>
             </LinearLayout>
             <ImageView
@@ -67,38 +73,98 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="40dp"
+                android:clickable="false"
+                android:focusable="false"
                 android:layout_below="@+id/lnyCounts"
-                android:layout_centerInParent="true"/>
+                android:layout_centerHorizontal="true"/>
+            <TextView
+                android:id="@+id/tvTasbeehHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/imgvMasbaha"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="18dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:gravity="center"
+                android:text="@string/tasbeeh_tap_hint"
+                android:textColor="@color/azkari_text_secondary"
+                android:textSize="13sp"
+                android:clickable="false"
+                android:focusable="false"/>
+            <LinearLayout
+                android:id="@+id/shahedBanner"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_dialog_card"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentBottom="true"
+                android:layout_centerHorizontal="true"
+                android:layout_marginBottom="18dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:elevation="6dp"
+                android:visibility="gone"
+                android:alpha="0"
+                android:clickable="false"
+                android:focusable="false">
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="10dp"
+                    android:src="@drawable/shahed"
+                    android:scaleType="fitCenter"
+                    android:clickable="false"
+                    android:focusable="false"/>
+                <TextView
+                    android:id="@+id/tvShahedBanner"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/shahedShown"
+                    android:textColor="@color/azkari_gold"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:gravity="center"
+                    android:clickable="false"
+                    android:focusable="false"/>
+            </LinearLayout>
         </RelativeLayout>
         <RelativeLayout
             android:id="@+id/rlvLower"
             android:background="@drawable/footer_menu"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="52dp"
             android:layout_alignParentBottom="true"
-            android:layout_centerInParent="true">
+            android:layout_centerHorizontal="true">
             <CheckBox
-                android:textSize="14dp"
-                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textColor="@color/azkari_text_primary"
                 android:textStyle="bold"
+                android:buttonTint="@color/azkari_gold"
                 android:id="@+id/ckShahed"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="10dp"
-                android:text="CheckBox"
+                android:text="@string/show_shahed"
                 android:layout_alignParentLeft="true"
                 android:layout_centerVertical="true"/>
             <Button
                 android:id="@+id/btPause"
-                android:background="@drawable/play"
+                android:background="@drawable/pause"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:layout_centerVertical="true"/>
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:layout_centerInParent="true"/>
             <Button
                 android:id="@+id/btnIsMutable"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
                 android:layout_marginRight="10dp"
                 android:layout_alignParentRight="true"
                 android:layout_centerVertical="true"/>
