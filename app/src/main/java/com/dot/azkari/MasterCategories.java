@@ -6,20 +6,24 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
+import com.arttech.ramadan.Day;
 import com.arttech.ramadan.ListTasksCategoriesMaster;
 import com.arttech.ramadan.RamadanPreferences;
 import com.arttech.ramadan.TaskType;
 import com.arttech.ramadan.TasksDBAdapter;
 import java.util.ArrayList;
+import java.util.Map;
 
 /* JADX INFO: loaded from: classes.dex */
 public class MasterCategories extends Activity {
     ListTasksCategoriesMaster LTCM;
     private String TAG = "Master";
     ListView lv;
+    private TextView tvDayOverallProgress;
+    private int selectedDayId = -1;
+    private boolean needsRefreshOnResume = false;
 
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,9 +32,23 @@ public class MasterCategories extends Activity {
         requestWindowFeature(1);
         setContentView(R.layout.activity_master_categories);
         this.lv = (ListView) findViewById(R.id.listTasksMaster);
+        this.tvDayOverallProgress = (TextView) findViewById(R.id.tvDayOverallProgress);
+
+        if (bundle != null) {
+            String dayExtra = bundle.getString(RamadanPreferences.ExtrasSelectedDay);
+            if (dayExtra != null) {
+                try {
+                    this.selectedDayId = Integer.parseInt(dayExtra.trim());
+                } catch (NumberFormatException ignored) {
+                    this.selectedDayId = -1;
+                }
+            }
+        }
+
         TasksDBAdapter mTasksDBAdapter = TasksDBAdapter.getInstance(this);
         ArrayList<TaskType> listTasksTypes = mTasksDBAdapter.getTaskTypes();
-        this.lv.setAdapter((ListAdapter) new ListTasksCategoriesMaster(this, listTasksTypes));
+        this.LTCM = new ListTasksCategoriesMaster(this, listTasksTypes, null);
+        this.lv.setAdapter(this.LTCM);
         this.lv.setOnItemClickListener(new AdapterView.OnItemClickListener() { // from class: com.dot.azkari.MasterCategories.1
             @Override // android.widget.AdapterView.OnItemClickListener
             public void onItemClick(AdapterView<?> arg0, View arg1, int idx, long arg3) {
@@ -47,7 +65,49 @@ public class MasterCategories extends Activity {
                 MasterCategories.this.startActivity(i);
             }
         });
+
         TextView tvHeader = (TextView) findViewById(R.id.txv__Header);
-        Utils.setText(tvHeader, getString(R.string.taskCatsListTitle));
+        String headerTitle = getString(R.string.taskCatsListTitle);
+        if (this.selectedDayId > 0) {
+            Day day = mTasksDBAdapter.getDayById(this.selectedDayId);
+            if (day != null && day.getName() != null && !day.getName().trim().isEmpty()) {
+                headerTitle = day.getName().trim();
+            }
+        }
+        Utils.setText(tvHeader, headerTitle);
+
+        refreshCategoryProgress();
+    }
+
+    @Override // android.app.Activity
+    protected void onPause() {
+        super.onPause();
+        this.needsRefreshOnResume = true;
+    }
+
+    @Override // android.app.Activity
+    protected void onResume() {
+        super.onResume();
+        if (this.needsRefreshOnResume) {
+            this.needsRefreshOnResume = false;
+            refreshCategoryProgress();
+        }
+    }
+
+    private void refreshCategoryProgress() {
+        if (this.selectedDayId <= 0 || this.LTCM == null) {
+            return;
+        }
+        TasksDBAdapter dbAdapter = TasksDBAdapter.getInstance(this);
+        Map<Integer, TasksDBAdapter.CategoryProgress> progressMap = dbAdapter.getCategoryProgressForDay(this.selectedDayId);
+        this.LTCM.updateProgressMap(progressMap);
+
+        int dayPercent = dbAdapter.getDayProgressPercent(this.selectedDayId);
+        if (this.tvDayOverallProgress != null) {
+            String subtitle = getString(R.string.ramadan_day_progress, Integer.valueOf(dayPercent));
+            Utils.setText(this.tvDayOverallProgress, subtitle);
+            this.tvDayOverallProgress.setTextColor(getColor(
+                    dayPercent > 0 ? R.color.azkari_emerald_bright : R.color.azkari_text_secondary));
+        }
     }
 }

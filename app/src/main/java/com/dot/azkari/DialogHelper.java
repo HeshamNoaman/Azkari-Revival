@@ -240,6 +240,81 @@ public final class DialogHelper {
         return dialog;
     }
 
+    public static Dialog showDangerConfirmDialog(
+            Context ctx,
+            String title,
+            String message,
+            String dangerLabel,
+            String cancelLabel,
+            final Runnable onConfirm) {
+        LinearLayout root = createCardRoot(ctx);
+        if (title != null && !title.trim().isEmpty()) {
+            root.addView(createTitleView(ctx, title));
+            root.addView(createGoldDivider(ctx));
+        }
+
+        TextView body = new TextView(ctx);
+        body.setText(message);
+        body.setTextColor(ctx.getColor(R.color.azkari_text_body));
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        body.setLineSpacing(0f, 1.35f);
+        body.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams bodyLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bodyLp.bottomMargin = dp(ctx, 20);
+        body.setLayoutParams(bodyLp);
+        root.addView(body);
+
+        LinearLayout actions = new LinearLayout(ctx);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        Button btnCancel = createSecondaryButton(ctx, cancelLabel);
+        LinearLayout.LayoutParams cancelLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        cancelLp.setMarginEnd(dp(ctx, 6));
+        btnCancel.setLayoutParams(cancelLp);
+
+        Button btnDanger = new Button(ctx);
+        btnDanger.setText(dangerLabel);
+        btnDanger.setAllCaps(false);
+        btnDanger.setBackgroundResource(R.drawable.bg_btn_danger);
+        btnDanger.setTextColor(ctx.getColor(R.color.azkari_text_primary));
+        btnDanger.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        btnDanger.setTypeface(Typeface.DEFAULT_BOLD);
+        btnDanger.setMinimumHeight(dp(ctx, 44));
+        btnDanger.setMinHeight(dp(ctx, 44));
+        btnDanger.setPadding(dp(ctx, 18), dp(ctx, 10), dp(ctx, 18), dp(ctx, 10));
+        LinearLayout.LayoutParams dangerLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        dangerLp.setMarginStart(dp(ctx, 6));
+        btnDanger.setLayoutParams(dangerLp);
+
+        actions.addView(btnCancel);
+        actions.addView(btnDanger);
+        root.addView(actions);
+
+        final Dialog dialog = createDialog(ctx, root, true);
+        btnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        btnDanger.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                if (onConfirm != null) {
+                    onConfirm.run();
+                }
+            }
+        });
+        showCentered(dialog, ctx);
+        return dialog;
+    }
+
     public static Dialog showSingleChoiceDialog(
             Context ctx,
             String title,

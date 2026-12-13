@@ -160,6 +160,11 @@ public class Azkar_DB_Adapter {
         close();
     }
 
+    public static void reset_all_scores() {
+        open();
+        azkarDB.execSQL("UPDATE CATEGORIES SET CAT_COUNT = 0, CAT_TIME = 0");
+    }
+
     private static class Azkar_DB_Factory extends SQLiteOpenHelper {
         Azkar_DB_Factory(Context context) {
             super(context, Azkar_DB_Adapter.DATABASE_NAME, (SQLiteDatabase.CursorFactory) null, 3);
