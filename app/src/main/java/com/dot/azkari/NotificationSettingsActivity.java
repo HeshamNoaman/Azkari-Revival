@@ -11,7 +11,6 @@ import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.ListAdapter;
 import android.widget.ListView;
-import android.widget.TableRow;
 import android.widget.TextView;
 import android.widget.TimePicker;
 import com.arttech.alarm.preferences.Notifications;
@@ -133,13 +132,23 @@ public class NotificationSettingsActivity extends Activity {
         final Notifications targetNotification = this.SelectedNotification;
         LayoutInflater layoutInflater = (LayoutInflater) getSystemService("layout_inflater");
         final View timePickerDialogLayout = layoutInflater.inflate(R.layout.time_picker_dialog, (ViewGroup) null);
+        timePickerDialogLayout.setLayoutDirection(DialogHelper.isRtlLanguage()
+                ? View.LAYOUT_DIRECTION_RTL
+                : View.LAYOUT_DIRECTION_LTR);
 
-        TextView tvTitle = (TextView) timePickerDialogLayout.findViewById(R.id.tvTimePickerTitle);
+        TextView tvTitle = (TextView) timePickerDialogLayout.findViewById(R.id.tvAlarmDialogTitle);
         if (tvTitle != null) {
-            Utils.setText(tvTitle, getString(R.string.setAlarm));
+            String notifTitle = targetNotification.getNotificationName();
+            if (notifTitle == null || notifTitle.trim().isEmpty()) {
+                notifTitle = getString(R.string.setAlarm);
+            }
+            tvTitle.setText(notifTitle);
         }
 
+        final TextView tvPreview = (TextView) timePickerDialogLayout.findViewById(R.id.tvAlarmTimePreview);
         final TimePicker timePicker = (TimePicker) timePickerDialogLayout.findViewById(R.id.tp_notification_time);
+        timePicker.setIs24HourView(false);
+
         int initHour = 0;
         int initMinute = 0;
         try {
@@ -153,21 +162,26 @@ public class NotificationSettingsActivity extends Activity {
         timePicker.setHour(initHour);
         timePicker.setMinute(initMinute);
 
+        if (tvPreview != null) {
+            String initialFormatted = Utils.convertTo12Hour(initHour, Integer.valueOf(initMinute));
+            tvPreview.setText(getString(R.string.alarm_daily_at, initialFormatted));
+        }
+
+        timePicker.setOnTimeChangedListener(new TimePicker.OnTimeChangedListener() {
+            @Override
+            public void onTimeChanged(TimePicker view, int hourOfDay, int minute) {
+                if (tvPreview != null) {
+                    String formatted = Utils.convertTo12Hour(hourOfDay, Integer.valueOf(minute));
+                    tvPreview.setText(NotificationSettingsActivity.this.getString(R.string.alarm_daily_at, formatted));
+                }
+            }
+        });
+
         final Dialog dialog = DialogHelper.createDialog(this, timePickerDialogLayout, false);
         dialog.setCancelable(true);
 
-        Button cancelBtn = DialogHelper.createSecondaryButton(this, getString(R.string.cancel));
-        Button okBtn = DialogHelper.createPrimaryButton(this, getString(R.string.ok));
-
-        TableRow row = (TableRow) timePickerDialogLayout.findViewById(R.id.tableRow1);
-        int gap = DialogHelper.dp(this, 8);
-        TableRow.LayoutParams leftLp = new TableRow.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        leftLp.rightMargin = gap;
-        TableRow.LayoutParams rightLp = new TableRow.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        rightLp.leftMargin = gap;
-
-        row.addView(cancelBtn, leftLp);
-        row.addView(okBtn, rightLp);
+        Button cancelBtn = (Button) timePickerDialogLayout.findViewById(R.id.btn_cancel_alarm);
+        Button okBtn = (Button) timePickerDialogLayout.findViewById(R.id.btn_set_alarm);
 
         cancelBtn.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.NotificationSettingsActivity.3
             @Override // android.view.View.OnClickListener

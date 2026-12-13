@@ -136,10 +136,35 @@
     <!-- Modern UI labels -->
     <string name="tasbeeh_tap_hint">انقر أو اسحب الخرز للتسبيح</string>
     <string name="pause_dialog_title">إيقاف مؤقت</string>
+    <string name="pause_dialog_subtitle">تم إيقاف المؤقت — يمكنك المتابعة في أي وقت</string>
     <string name="pause_dialog_resume">متابعة</string>
+    <string name="pause_dialog_finish">إنهاء وحفظ</string>
+    <string name="pause_label_count">العدد</string>
+    <string name="pause_label_time">الوقت</string>
     <string name="options_menu_title">القائمة</string>
     <string name="setting_on">مفعّل</string>
     <string name="setting_off">متوقف</string>
     <string name="widget_tap_add">+1 تسبيح</string>
     <string name="tasbeeh_input_hint">أدخل نص التسبيحة الجديدة...</string>
+    <string name="add_tasbeeh_subtitle">أضف ذكراً مخصصاً إلى قائمة التسبيحات</string>
+    <string name="add_tasbeeh_label">نص التسبيحة</string>
+    <string name="add_tasbeeh_max_chars">الحد الأقصى 50 حرفاً</string>
+    <string name="add_tasbeeh_save">حفظ</string>
+    <string name="alarm_subtitle">اختر وقت التنبيه اليومي</string>
+    <string name="alarm_daily_at">يومياً الساعة %1$s</string>
+    <string name="alarm_set_btn">ضبط التنبيه</string>
+    <string name="about_connect_header">تواصل وشاهد</string>
+    <string name="about_watch_youtube">شاهد الفيديو على يوتيوب</string>
+    <string name="about_official_site">الموقع الرسمي</string>
+    <string name="about_github_repo">مستودع GitHub</string>
+    <string name="about_youtube_url">https://www.youtube.com/watch?v=59vJJOiJ6xQ</string>
+    <string name="about_site_url">https://heshamnoaman.github.io/Azkari-Revival/</string>
+    <string name="about_github_url">https://github.com/HeshamNoaman/Azkari-Revival</string>
+    <string name="history_title">السجل</string>
+    <string name="reset_all">تصفير الكل</string>
+    <string name="reset_all_title">تصفير السجل بالكامل؟</string>
+    <string name="reset_all_body">سيتم تصفير جميع العدادات والأوقات للأذكار والتسبيحات إلى الصفر.</string>
+    <string name="reset_all_done">تم تصفير السجل بالكامل</string>
+    <string name="ramadan_day_progress">إنجاز اليوم: %1$d%%</string>
+    <string name="ramadan_tasks_summary">%1$d من %2$d بدأتها</string>
 </resources>

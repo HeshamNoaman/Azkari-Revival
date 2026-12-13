@@ -125,11 +125,36 @@
 
     <!-- Modern UI labels -->
     <string name="tasbeeh_tap_hint">Tap or swipe beads to count</string>
-    <string name="pause_dialog_title">Paused</string>
+    <string name="pause_dialog_title">Session Paused</string>
+    <string name="pause_dialog_subtitle">Timer is paused — pick up where you left off</string>
     <string name="pause_dialog_resume">Resume</string>
+    <string name="pause_dialog_finish">Finish &amp; Save</string>
+    <string name="pause_label_count">Count</string>
+    <string name="pause_label_time">Time</string>
     <string name="options_menu_title">Menu</string>
     <string name="setting_on">ON</string>
     <string name="setting_off">OFF</string>
     <string name="widget_tap_add">+1 Tasbeeh</string>
     <string name="tasbeeh_input_hint">Enter your custom tasbeeha...</string>
+    <string name="add_tasbeeh_subtitle">Save a custom dhikr to your Tasabeeh list</string>
+    <string name="add_tasbeeh_label">Tasbeeh text</string>
+    <string name="add_tasbeeh_max_chars">Max 50 characters</string>
+    <string name="add_tasbeeh_save">Save</string>
+    <string name="alarm_subtitle">Choose daily reminder time</string>
+    <string name="alarm_daily_at">Daily at %1$s</string>
+    <string name="alarm_set_btn">Set Alarm</string>
+    <string name="about_connect_header">Connect &amp; Watch</string>
+    <string name="about_watch_youtube">Watch on YouTube</string>
+    <string name="about_official_site">Official Website</string>
+    <string name="about_github_repo">GitHub Repository</string>
+    <string name="about_youtube_url">https://www.youtube.com/watch?v=59vJJOiJ6xQ</string>
+    <string name="about_site_url">https://heshamnoaman.github.io/Azkari-Revival/</string>
+    <string name="about_github_url">https://github.com/HeshamNoaman/Azkari-Revival</string>
+    <string name="history_title">History</string>
+    <string name="reset_all">Reset All</string>
+    <string name="reset_all_title">Reset All History?</string>
+    <string name="reset_all_body">This will reset counters and timers for all prayers and tasabeeh to zero.</string>
+    <string name="reset_all_done">All history reset</string>
+    <string name="ramadan_day_progress">Day Progress: %1$d%%</string>
+    <string name="ramadan_tasks_summary">%1$d of %2$d started</string>
 </resources>

@@ -12,10 +12,17 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /* JADX INFO: loaded from: classes.dex */
 public class TasksDBAdapter extends SQLiteOpenHelper {
+    public static class CategoryProgress {
+        public int percent;
+        public int startedCount;
+        public int totalCount;
+    }
+
     private static final String DB_NAME = "RamadanTasks.db";
     private static final String DB_PATH = "/data/data/com.dot.azkari/databases/";
     private static TasksDBAdapter mTasksDBAdapter = null;
@@ -353,5 +360,237 @@ public class TasksDBAdapter extends SQLiteOpenHelper {
             }
         }
         return list_items;
+    }
+
+    /**
+     * Computes an individual task's completion percentage (0..100) from a raw string answer value.
+     */
+    public static int computeTaskPercent(Task task, String rawValue) {
+        int parsed = 0;
+        if (rawValue != null) {
+            String trimmed = rawValue.trim();
+            if (!trimmed.isEmpty()) {
+                try {
+                    parsed = Integer.parseInt(trimmed);
+                } catch (NumberFormatException ignored) {
+                    parsed = 0;
+                }
+            }
+        }
+        return computeTaskPercent(task, parsed);
+    }
+
+    /**
+     * Computes an individual task's completion percentage (0..100), including partial dropdown progress.
+     */
+    public static int computeTaskPercent(Task task, int weightAnswer) {
+        if (task == null || weightAnswer <= 0) {
+            return 0;
+        }
+        boolean isNumeric = task.getIsNumeric() != null && task.getIsNumeric().booleanValue();
+        if (isNumeric) {
+            return weightAnswer > 0 ? 100 : 0;
+        }
+        String[] options = task.getOption();
+        if (options != null && options.length >= 2) {
+            int maxIndex = options.length - 1;
+            int clamped = Math.max(0, Math.min(maxIndex, weightAnswer));
+            return Math.round((clamped * 100.0f) / maxIndex);
+        }
+        return weightAnswer > 0 ? 100 : 0;
+    }
+
+    /**
+     * Computes weighted CategoryProgress (0..100) from an in-memory list of DailyTask items.
+     */
+    public static CategoryProgress computeCategoryProgress(List<DailyTask> dailyTasks) {
+        CategoryProgress cp = new CategoryProgress();
+        if (dailyTasks == null || dailyTasks.isEmpty()) {
+            return cp;
+        }
+        long weightedSum = 0L;
+        long weightSum = 0L;
+        long simpleSum = 0L;
+        for (DailyTask dTask : dailyTasks) {
+            if (dTask == null || dTask.getTask() == null) {
+                continue;
+            }
+            Task task = dTask.getTask();
+            int taskPercent = computeTaskPercent(task, dTask.getWeightAnswer());
+            cp.totalCount++;
+            if (taskPercent > 0) {
+                cp.startedCount++;
+            }
+            int weight = task.getWeight();
+            if (weight > 0) {
+                weightedSum += (long) taskPercent * weight;
+                weightSum += weight;
+            }
+            simpleSum += taskPercent;
+        }
+        if (cp.totalCount > 0) {
+            int pct = weightSum > 0
+                    ? Math.round((float) weightedSum / (float) weightSum)
+                    : Math.round((float) simpleSum / (float) cp.totalCount);
+            pct = Math.max(0, Math.min(100, pct));
+            if (pct == 0 && cp.startedCount > 0) {
+                pct = 1;
+            }
+            cp.percent = pct;
+        }
+        return cp;
+    }
+
+    /**
+     * Batch-loads per-category progress (including partial dropdown progress) for a single Ramadan day.
+     */
+    public Map<Integer, CategoryProgress> getCategoryProgressForDay(int dayId) {
+        Map<Integer, CategoryProgress> result = new HashMap<>();
+        Map<Integer, long[]> accum = new HashMap<>(); // [0]=weightedSum, [1]=weightSum, [2]=simpleSum
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.rawQuery(
+                    "SELECT t.TypeID, t.Weight, t.isNumeric, t.OptionAr, t.OptionEn, COALESCE(p.WeightAnswer, 0) "
+                            + "FROM Tasks t "
+                            + "LEFT JOIN DailyTasksProgress p ON t.TaskID = p.TaskID AND p.Day = ?",
+                    new String[]{String.valueOf(dayId)});
+            if (cursor != null && cursor.moveToFirst()) {
+                do {
+                    int typeId = cursor.getInt(0);
+                    int weight = cursor.getInt(1);
+                    boolean isNumeric = cursor.getInt(2) != 0;
+                    String optionAr = cursor.getString(3);
+                    String optionEn = cursor.getString(4);
+                    int weightAnswer = cursor.getInt(5);
+
+                    Task task = new Task();
+                    task.setTypeID(typeId);
+                    task.setWeight(weight);
+                    task.setIsNumeric(Boolean.valueOf(isNumeric));
+                    task.setOptionAr(optionAr);
+                    task.setOptionEn(optionEn);
+
+                    int taskPercent = computeTaskPercent(task, weightAnswer);
+
+                    Integer key = Integer.valueOf(typeId);
+                    CategoryProgress cp = result.get(key);
+                    long[] sums = accum.get(key);
+                    if (cp == null) {
+                        cp = new CategoryProgress();
+                        result.put(key, cp);
+                    }
+                    if (sums == null) {
+                        sums = new long[3];
+                        accum.put(key, sums);
+                    }
+
+                    cp.totalCount++;
+                    if (taskPercent > 0) {
+                        cp.startedCount++;
+                    }
+                    if (weight > 0) {
+                        sums[0] += (long) taskPercent * weight;
+                        sums[1] += weight;
+                    }
+                    sums[2] += taskPercent;
+                } while (cursor.moveToNext());
+            }
+
+            for (Map.Entry<Integer, CategoryProgress> entry : result.entrySet()) {
+                CategoryProgress cp = entry.getValue();
+                long[] sums = accum.get(entry.getKey());
+                if (cp.totalCount > 0 && sums != null) {
+                    int pct = sums[1] > 0
+                            ? Math.round((float) sums[0] / (float) sums[1])
+                            : Math.round((float) sums[2] / (float) cp.totalCount);
+                    pct = Math.max(0, Math.min(100, pct));
+                    if (pct == 0 && cp.startedCount > 0) {
+                        pct = 1;
+                    }
+                    cp.percent = pct;
+                }
+            }
+        } catch (Exception e) {
+            Log.e(this.TAG, "Failed to load category progress for day " + dayId, e);
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Loads overall day progress percentage (0..100), matching getAllDaysProgress().
+     */
+    public int getDayProgressPercent(int dayId) {
+        int rawSum = 0;
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.rawQuery(
+                    "SELECT COALESCE(SUM(CalculatedWeight), 0) FROM DailyTasksProgress WHERE Day = ?",
+                    new String[]{String.valueOf(dayId)});
+            if (cursor != null && cursor.moveToFirst()) {
+                rawSum = cursor.getInt(0);
+            }
+        } catch (Exception e) {
+            Log.e(this.TAG, "Failed to load day progress percent for day " + dayId, e);
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+        }
+        return Math.max(0, Math.min(100, (int) (rawSum / 10.0f)));
+    }
+
+    public Day getDayById(int dayId) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.rawQuery(
+                    "SELECT ID, NameAr, NameEn FROM Days WHERE ID = ?",
+                    new String[]{String.valueOf(dayId)});
+            if (cursor != null && cursor.moveToFirst()) {
+                Day day = new Day();
+                day.setID(cursor.getInt(0));
+                day.setNameAr(cursor.getString(1));
+                day.setNameEn(cursor.getString(2));
+                return day;
+            }
+        } catch (Exception e) {
+            Log.e(this.TAG, "Failed to load day " + dayId, e);
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+        }
+        return null;
+    }
+
+    public TaskType getTaskTypeById(int typeId) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.rawQuery(
+                    "SELECT TypeID, TextAr, TextEn, Icon FROM TaskTypes WHERE TypeID = ?",
+                    new String[]{String.valueOf(typeId)});
+            if (cursor != null && cursor.moveToFirst()) {
+                TaskType tType = new TaskType();
+                tType.setID(cursor.getInt(0));
+                tType.setTextAr(cursor.getString(1));
+                tType.setTextEn(cursor.getString(2));
+                tType.setIconName(cursor.getString(3));
+                return tType;
+            }
+        } catch (Exception e) {
+            Log.e(this.TAG, "Failed to load task type " + typeId, e);
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+        }
+        return null;
     }
 }

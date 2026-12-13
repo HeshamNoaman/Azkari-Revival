@@ -17,20 +17,19 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
 import android.util.Log;
-import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.Chronometer;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.dot.adapter.database.Azkar_DB_Adapter;
 import com.dot.constants.ApplicationConstants;
 import com.dot.timer.Timer;
+import java.util.Locale;
 
 public class TasabeehActivity extends Activity {
     private static final String TAG = "TasabeehActivity";
@@ -50,6 +49,7 @@ public class TasabeehActivity extends Activity {
 
     private int activePointerId = MotionEvent.INVALID_POINTER_ID;
     private String endTimeString = "0";
+    private String tasbeehName = "";
 
     private Timer timer;
     private Vibrator vibrator;
@@ -392,6 +392,25 @@ public class TasabeehActivity extends Activity {
         showPauseDialog();
     }
 
+    private String formatElapsedTime() {
+        long totalSeconds = 0L;
+        String raw = this.timer != null ? this.timer.getSeconds() : this.endTimeString;
+        if (raw != null && !raw.trim().isEmpty()) {
+            try {
+                totalSeconds = Math.max(0L, Long.parseLong(raw.trim()));
+            } catch (NumberFormatException ignored) {
+                totalSeconds = 0L;
+            }
+        }
+        long hours = totalSeconds / 3600L;
+        long minutes = (totalSeconds % 3600L) / 60L;
+        long seconds = totalSeconds % 60L;
+        if (hours > 0L) {
+            return String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds);
+        }
+        return String.format(Locale.US, "%02d:%02d", minutes, seconds);
+    }
+
     private void showPauseDialog() {
         if (isFinishing() || isDestroyed()) {
             return;
@@ -400,28 +419,54 @@ public class TasabeehActivity extends Activity {
             return;
         }
 
-        LinearLayout root = DialogHelper.createCardRoot(this);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.addView(DialogHelper.createTitleView(this, getString(R.string.pause_dialog_title)));
-        root.addView(DialogHelper.createGoldDivider(this));
+        View layout = LayoutInflater.from(this).inflate(R.layout.pause_dialog, null);
+        layout.setLayoutDirection(DialogHelper.isRtlLanguage()
+                ? View.LAYOUT_DIRECTION_RTL
+                : View.LAYOUT_DIRECTION_LTR);
 
-        ImageView playIcon = new ImageView(this);
-        playIcon.setImageResource(R.drawable.playdialog);
-        playIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        playIcon.setContentDescription(getString(R.string.pause_dialog_resume));
-        int iconSize = DialogHelper.dp(this, 76);
-        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
-        iconLp.topMargin = DialogHelper.dp(this, 6);
-        iconLp.bottomMargin = DialogHelper.dp(this, 20);
-        playIcon.setLayoutParams(iconLp);
-        root.addView(playIcon);
+        TextView tvPauseTitle = (TextView) layout.findViewById(R.id.tvPauseTitle);
+        if (tvPauseTitle != null) {
+            Utils.setText(tvPauseTitle, getString(R.string.pause_dialog_title));
+        }
+        TextView tvPauseSubtitle = (TextView) layout.findViewById(R.id.tvPauseSubtitle);
+        if (tvPauseSubtitle != null) {
+            Utils.setText(tvPauseSubtitle, getString(R.string.pause_dialog_subtitle));
+        }
+        TextView tvSessionName = (TextView) layout.findViewById(R.id.tvPauseSessionName);
+        if (tvSessionName != null) {
+            Utils.setText(tvSessionName, this.tasbeehName != null ? this.tasbeehName : "");
+        }
+        TextView tvCountLabel = (TextView) layout.findViewById(R.id.tvPauseCountLabel);
+        if (tvCountLabel != null) {
+            Utils.setText(tvCountLabel, getString(R.string.pause_label_count));
+        }
+        TextView tvSessionCount = (TextView) layout.findViewById(R.id.tvPauseSessionCount);
+        if (tvSessionCount != null) {
+            tvSessionCount.setText(String.valueOf(this.count));
+        }
+        TextView tvTimeLabel = (TextView) layout.findViewById(R.id.tvPauseTimeLabel);
+        if (tvTimeLabel != null) {
+            Utils.setText(tvTimeLabel, getString(R.string.pause_label_time));
+        }
+        TextView tvSessionTime = (TextView) layout.findViewById(R.id.tvPauseSessionTime);
+        if (tvSessionTime != null) {
+            tvSessionTime.setText(formatElapsedTime());
+        }
 
-        Button btnResume = DialogHelper.createPrimaryButton(this, getString(R.string.pause_dialog_resume));
-        btnResume.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        root.addView(btnResume);
+        Button btnResume = (Button) layout.findViewById(R.id.btnPauseResume);
+        if (btnResume != null) {
+            Utils.setText(btnResume, getString(R.string.pause_dialog_resume));
+        }
+        Button btnFinishSave = (Button) layout.findViewById(R.id.btnFinishSave);
+        if (btnFinishSave != null) {
+            Utils.setText(btnFinishSave, getString(R.string.pause_dialog_finish));
+        }
+        View badgeContainer = layout.findViewById(R.id.relativeLayout1);
+        ImageView imgPlay = (ImageView) layout.findViewById(R.id.imgPlay);
 
-        final Dialog dialog = DialogHelper.createDialog(this, root, false);
+        final Dialog dialog = DialogHelper.createDialog(this, layout, false);
+        dialog.setCancelable(true);
+
         View.OnClickListener resumeListener = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -429,8 +474,24 @@ public class TasabeehActivity extends Activity {
                 TasabeehActivity.this.enableAll();
             }
         };
-        playIcon.setOnClickListener(resumeListener);
-        btnResume.setOnClickListener(resumeListener);
+        if (badgeContainer != null) {
+            badgeContainer.setOnClickListener(resumeListener);
+        }
+        if (imgPlay != null) {
+            imgPlay.setOnClickListener(resumeListener);
+        }
+        if (btnResume != null) {
+            btnResume.setOnClickListener(resumeListener);
+        }
+        if (btnFinishSave != null) {
+            btnFinishSave.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    TasabeehActivity.this.dismissPauseDialog();
+                    finish();
+                }
+            });
+        }
 
         dialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
             @Override
@@ -467,9 +528,10 @@ public class TasabeehActivity extends Activity {
     }
 
     private void initializeTvTsabeehName() {
+        this.tasbeehName = getTasbeehName(tasbeehId);
         TextView tv = (TextView) findViewById(R.id.tvTsbeehName);
         if (tv != null) {
-            Utils.setText(tv, getTasbeehName(tasbeehId));
+            Utils.setText(tv, this.tasbeehName);
         }
     }
 

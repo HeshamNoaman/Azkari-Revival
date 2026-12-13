@@ -109,7 +109,8 @@ public class LogItemCursorAdapter extends CursorAdapter {
         String prd = hour + ":" + min + ":" + sec;
         Utils.setText(tvPeriod, prd);
         tvPeriod.setLines(1);
-        Utils.setText(tvCount, cursor.getString(2));
+        String countStr = cursor.getString(2);
+        Utils.setText(tvCount, countStr != null ? countStr : "0");
         tvCount.setLines(1);
     }
 

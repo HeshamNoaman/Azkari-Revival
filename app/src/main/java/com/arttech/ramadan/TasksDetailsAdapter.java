@@ -2,6 +2,8 @@ package com.arttech.ramadan;
 
 import android.content.Context;
 import android.content.Intent;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -24,10 +26,40 @@ public class TasksDetailsAdapter extends BaseAdapter {
     public static final int REQUESTCODE = 1;
     public Context ctx;
     public ArrayList<DailyTask> list;
+    private OnTaskProgressChangedListener progressChangedListener;
+
+    public interface OnTaskProgressChangedListener {
+        void onTaskProgressChanged();
+    }
 
     public TasksDetailsAdapter(DetailsTasks detailsTasks, ArrayList<DailyTask> listTasksTypes) {
         this.list = listTasksTypes;
         this.ctx = detailsTasks;
+    }
+
+    public void setOnTaskProgressChangedListener(OnTaskProgressChangedListener listener) {
+        this.progressChangedListener = listener;
+    }
+
+    private void notifyProgressChanged() {
+        if (this.progressChangedListener != null) {
+            this.progressChangedListener.onTaskProgressChanged();
+        }
+    }
+
+    private void bindTaskPercentBadge(TextView tvPercent, Task task, int weightAnswer) {
+        if (tvPercent == null) {
+            return;
+        }
+        int percent = TasksDBAdapter.computeTaskPercent(task, weightAnswer);
+        tvPercent.setText(percent + "%");
+        if (percent >= 100) {
+            tvPercent.setTextColor(this.ctx.getColor(R.color.azkari_emerald_bright));
+        } else if (percent > 0) {
+            tvPercent.setTextColor(this.ctx.getColor(R.color.azkari_gold));
+        } else {
+            tvPercent.setTextColor(this.ctx.getColor(R.color.azkari_text_muted));
+        }
     }
 
     @Override // android.widget.Adapter
@@ -48,8 +80,8 @@ public class TasksDetailsAdapter extends BaseAdapter {
     @Override // android.widget.Adapter
     public View getView(final int position, View view, ViewGroup parent) {
         LayoutInflater mInflater = LayoutInflater.from(this.ctx);
-        DailyTask dTask = this.list.get(position);
-        Task task = dTask.getTask();
+        final DailyTask dTask = this.list.get(position);
+        final Task task = dTask.getTask();
         if (view == null) {
             if (task.getViewType() == Task.ViewType.Numeric) {
                 view = mInflater.inflate(R.layout.tasksnumericitem_ar, parent, false);
@@ -73,20 +105,63 @@ public class TasksDetailsAdapter extends BaseAdapter {
         } else {
             Log.i("ListTasks", "  reused");
         }
+
+        final TextView tvPercent = (TextView) view.findViewById(R.id.tvTaskPercent);
+        String taskTitle = task.getText() != null ? task.getText().trim() : "";
+
         if (task.getViewType() == Task.ViewType.Numeric) {
             TextView tvTitle = (TextView) view.findViewById(R.id.tvTitle);
             if (tvTitle != null) {
-                Utils.setText(tvTitle, task.getText());
+                Utils.setText(tvTitle, taskTitle);
             }
+            bindTaskPercentBadge(tvPercent, task, dTask.getWeightAnswer());
             EditText t2v = (EditText) view.findViewById(R.id.etValue);
             if (t2v != null) {
+                Object prevWatcher = t2v.getTag();
+                if (prevWatcher instanceof TextWatcher) {
+                    t2v.removeTextChangedListener((TextWatcher) prevWatcher);
+                }
                 t2v.setText(dTask.getWeightAnswer() > 0 ? String.valueOf(dTask.getWeightAnswer()) : "");
+                TextWatcher watcher = new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                    }
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    }
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        int val = 0;
+                        if (s != null) {
+                            String trimmed = s.toString().trim();
+                            if (!trimmed.isEmpty()) {
+                                try {
+                                    val = Math.max(0, Integer.parseInt(trimmed));
+                                } catch (NumberFormatException ignored) {
+                                    val = 0;
+                                }
+                            }
+                        }
+                        if (dTask.getWeightAnswer() != val) {
+                            dTask.setWeightAnswer(val);
+                            dTask.setCalculatedWeight(task.getWeight() * val);
+                            TasksDBAdapter.getInstance(TasksDetailsAdapter.this.ctx).UpdateDailyTask(dTask);
+                            bindTaskPercentBadge(tvPercent, task, val);
+                            notifyProgressChanged();
+                        }
+                    }
+                };
+                t2v.setTag(watcher);
+                t2v.addTextChangedListener(watcher);
             }
         } else if (task.getViewType() == Task.ViewType.CheckBox) {
             CheckBox tsv = (CheckBox) view.findViewById(R.id.ChkIsDone);
             tsv.setTag(dTask);
             TextView taskNameTextView = (TextView) view.findViewById(R.id.tvTaskName);
-            Utils.setText(taskNameTextView, task.getText());
+            Utils.setText(taskNameTextView, taskTitle);
+            bindTaskPercentBadge(tvPercent, task, dTask.getWeightAnswer());
             tsv.setOnClickListener(new View.OnClickListener() { // from class: com.arttech.ramadan.TasksDetailsAdapter.1
                 @Override // android.view.View.OnClickListener
                 public void onClick(View v) {
@@ -94,12 +169,13 @@ public class TasksDetailsAdapter extends BaseAdapter {
                     if (((CheckBox) v).isChecked()) {
                         dTask2.setWeightAnswer(1);
                         dTask2.setCalculatedWeight(dTask2.getTask().getWeight());
-                        TasksDBAdapter.getInstance(TasksDetailsAdapter.this.ctx).UpdateDailyTask(dTask2);
                     } else {
                         dTask2.setWeightAnswer(0);
                         dTask2.setCalculatedWeight(0);
-                        TasksDBAdapter.getInstance(TasksDetailsAdapter.this.ctx).UpdateDailyTask(dTask2);
                     }
+                    TasksDBAdapter.getInstance(TasksDetailsAdapter.this.ctx).UpdateDailyTask(dTask2);
+                    bindTaskPercentBadge(tvPercent, dTask2.getTask(), dTask2.getWeightAnswer());
+                    notifyProgressChanged();
                 }
             });
             tsv.setChecked(dTask.getWeightAnswer() != 0);
@@ -109,13 +185,14 @@ public class TasksDetailsAdapter extends BaseAdapter {
             spin.setTextColor(this.ctx.getColor(R.color.azkari_text_primary));
             spin.setTextSize(13.0f);
             TextView tv = (TextView) view.findViewById(R.id.tvTaskName);
-            Utils.setText(tv, dTask.getTask().getText());
+            Utils.setText(tv, taskTitle);
             String[] rawOptions = dTask.getTask().getOption();
             int currentIdx = (rawOptions.length > 0 && dTask.getWeightAnswer() >= 0 && dTask.getWeightAnswer() < rawOptions.length)
                     ? dTask.getWeightAnswer()
                     : 0;
             String currentLabel = rawOptions.length > 0 ? rawOptions[currentIdx].trim() : "";
             Utils.setText(spin, currentLabel);
+            bindTaskPercentBadge(tvPercent, task, currentIdx);
             spin.setOnClickListener(new View.OnClickListener() { // from class: com.arttech.ramadan.TasksDetailsAdapter.2
                 @Override // android.view.View.OnClickListener
                 public void onClick(View arg0) {
@@ -146,6 +223,7 @@ public class TasksDetailsAdapter extends BaseAdapter {
                                     dTask2.setCalculatedWeight(dTask2.getTask().getWeight() * index);
                                     TasksDBAdapter.getInstance(TasksDetailsAdapter.this.ctx).UpdateDailyTask(dTask2);
                                     TasksDetailsAdapter.this.notifyDataSetChanged();
+                                    TasksDetailsAdapter.this.notifyProgressChanged();
                                 }
                             });
                 }
@@ -191,10 +269,14 @@ public class TasksDetailsAdapter extends BaseAdapter {
                 Button spinBtn = (Button) visibleItem.findViewById(R.id.spinnerOptions);
                 if (spinBtn != null) {
                     Utils.setText(spinBtn, options[index].trim());
-                    return false;
                 }
+                TextView tvPercent = (TextView) visibleItem.findViewById(R.id.tvTaskPercent);
+                bindTaskPercentBadge(tvPercent, dTask.getTask(), index);
+                notifyProgressChanged();
+                return false;
             }
             notifyDataSetChanged();
+            notifyProgressChanged();
             return false;
         }
         return false;

@@ -3,9 +3,13 @@ package com.dot.azkari;
 import android.app.Activity;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.Button;
 import android.widget.ListView;
+import android.widget.TextView;
+import android.widget.Toast;
 import com.dot.adapter.database.Azkar_DB_Adapter;
 
 /* JADX INFO: loaded from: classes.dex */
@@ -17,6 +21,32 @@ public class LogActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.scores);
+
+        boolean isRtl = DialogHelper.isRtlLanguage();
+        View headerBar = findViewById(R.id.historyHeaderBar);
+        if (headerBar != null) {
+            headerBar.setLayoutDirection(isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        }
+
+        TextView tvHistoryTitle = (TextView) findViewById(R.id.tvHistoryTitle);
+        if (tvHistoryTitle != null) {
+            tvHistoryTitle.setText(getString(R.string.history_title));
+            tvHistoryTitle.setGravity(isRtl
+                    ? (Gravity.RIGHT | Gravity.CENTER_VERTICAL)
+                    : (Gravity.LEFT | Gravity.CENTER_VERTICAL));
+        }
+
+        Button btnResetAll = (Button) findViewById(R.id.btnResetAllHistory);
+        if (btnResetAll != null) {
+            btnResetAll.setText(getString(R.string.reset_all));
+            btnResetAll.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    LogActivity.this.showResetAllConfirmDialog();
+                }
+            });
+        }
+
         ListView lsvAzkar = (ListView) findViewById(R.id.lsvAzkar);
         Azkar_DB_Adapter.Init(this);
         Azkar_DB_Adapter.open();
@@ -34,6 +64,35 @@ public class LogActivity extends Activity {
         });
     }
 
+    private void showResetAllConfirmDialog() {
+        DialogHelper.showDangerConfirmDialog(
+                this,
+                getString(R.string.reset_all_title),
+                getString(R.string.reset_all_body),
+                getString(R.string.reset_all),
+                getString(R.string.cancel),
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        Azkar_DB_Adapter.reset_all_scores();
+                        Cursor freshCursor = Azkar_DB_Adapter.selectCategoryLog();
+                        if (LogActivity.this.logAdapter != null) {
+                            LogActivity.this.logAdapter.changeCursor(freshCursor);
+                        } else if (freshCursor != null && !freshCursor.isClosed()) {
+                            freshCursor.close();
+                        }
+                        Toast toast = Utils.getToast(
+                                LogActivity.this,
+                                getString(R.string.reset_all_done),
+                                R.drawable.success,
+                                Toast.LENGTH_SHORT);
+                        if (toast != null) {
+                            toast.show();
+                        }
+                    }
+                });
+    }
+
     private void showResetConfirmDialog() {
         DialogHelper.showConfirmDialog(
                 this,
@@ -47,10 +106,7 @@ public class LogActivity extends Activity {
                         Azkar_DB_Adapter.reset_Categories_TimeAndCount(LogActivity.this.catId);
                         Cursor freshCursor = Azkar_DB_Adapter.selectCategoryLog();
                         if (LogActivity.this.logAdapter != null) {
-                            Cursor oldCursor = LogActivity.this.logAdapter.swapCursor(freshCursor);
-                            if (oldCursor != null && !oldCursor.isClosed()) {
-                                oldCursor.close();
-                            }
+                            LogActivity.this.logAdapter.changeCursor(freshCursor);
                         } else if (freshCursor != null && !freshCursor.isClosed()) {
                             freshCursor.close();
                         }
