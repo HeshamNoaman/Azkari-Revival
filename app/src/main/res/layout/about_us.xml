@@ -1,105 +1,354 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
-    android:background="@drawable/bg"
+    android:id="@+id/aboutRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@drawable/bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
     <TextView
-        android:textSize="18dp"
-        android:gravity="center"
         android:id="@+id/txv_aboutUs_header"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
+        style="@style/AzkariScreenHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="About Us"/>
-    <TextView
-        android:textSize="15dp"
-        android:gravity="center"
-        android:id="@+id/txv_aboutUs_body"
-        android:paddingLeft="10dp"
-        android:paddingRight="10dp"
-        android:scrollbars="vertical|horizontal"
+        android:text="@string/about_Option_Item" />
+
+    <View
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="TextView"/>
-    <TextView
-        android:textSize="15dp"
-        android:gravity="center"
-        android:autoLink="web"
-        android:id="@+id/txv_aboutUs_Link"
-        android:paddingLeft="10dp"
-        android:paddingRight="10dp"
+        android:layout_height="1dp"
+        android:background="@drawable/divider_gold_subtle" />
+
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Link"/>
-    <RelativeLayout
-        android:id="@+id/relativeLayout1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-        <RelativeLayout
-            android:id="@+id/relativeLayout3"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_above="@+id/relativeLayout2">
-            <TextView
-                android:textSize="15dp"
-                android:gravity="center"
-                android:id="@+id/txvRights"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:layout_width="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- Card 1: App description, version badge, and official site link -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="TextView"
-                android:layout_alignParentTop="true"
-                android:layout_centerInParent="true"/>
-        </RelativeLayout>
-        <RelativeLayout
-            android:id="@+id/relativeLayout2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true">
-            <ImageView
-                android:id="@+id/imgTwitter"
-                android:layout_width="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_card_surface"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:id="@+id/txv_aboutUs_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.4"
+                    android:text="@string/about_us_body"
+                    android:textColor="@color/azkari_text_body"
+                    android:textSize="15.5sp" />
+
+                <TextView
+                    android:id="@+id/tvAboutVersion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/app_version"
+                    android:textColor="@color/azkari_gold"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txv_aboutUs_Link"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autoLink="web"
+                    android:gravity="center"
+                    android:text="@string/about_site_url"
+                    android:textColor="@color/azkari_link"
+                    android:textColorLink="@color/azkari_link"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Card 2: Connect & Watch -->
+            <LinearLayout
+                android:id="@+id/relativeLayout2"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:src="@drawable/twitter"
-                android:layout_centerInParent="true"/>
-            <ImageView
-                android:id="@+id/imgFb"
-                android:layout_width="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_card_surface"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tvConnectHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:letterSpacing="0.06"
+                    android:text="@string/about_connect_header"
+                    android:textAllCaps="true"
+                    android:textColor="@color/azkari_gold"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- Row 1: Watch on YouTube -->
+                <LinearLayout
+                    android:id="@+id/rowYouTube"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp">
+
+                    <ImageView
+                        android:id="@+id/imgYouTube"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="14dp"
+                        android:contentDescription="@string/about_watch_youtube"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_youtube_play" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvYouTubeTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/about_watch_youtube"
+                            android:textColor="@color/azkari_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvYouTubeSubtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:singleLine="true"
+                            android:text="youtube.com/watch?v=59vJJOiJ6xQ"
+                            android:textColor="@color/azkari_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvYouTubeChevron"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="›"
+                        android:textColor="@color/azkari_text_muted"
+                        android:textSize="22sp" />
+                </LinearLayout>
+
+                <!-- Row 2: Official Website -->
+                <LinearLayout
+                    android:id="@+id/rowWebsite"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp">
+
+                    <ImageView
+                        android:id="@+id/imgTwitter"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="14dp"
+                        android:contentDescription="@string/about_official_site"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_web_gold" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvWebsiteTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/about_official_site"
+                            android:textColor="@color/azkari_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvWebsiteSubtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:singleLine="true"
+                            android:text="heshamnoaman.github.io/Azkari-Revival"
+                            android:textColor="@color/azkari_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvWebsiteChevron"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="›"
+                        android:textColor="@color/azkari_text_muted"
+                        android:textSize="22sp" />
+                </LinearLayout>
+
+                <!-- Row 3: GitHub Repository -->
+                <LinearLayout
+                    android:id="@+id/rowGitHub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp">
+
+                    <ImageView
+                        android:id="@+id/imgFb"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="14dp"
+                        android:contentDescription="@string/about_github_repo"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_code_light" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvGitHubTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/about_github_repo"
+                            android:textColor="@color/azkari_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvGitHubSubtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:singleLine="true"
+                            android:text="github.com/HeshamNoaman/Azkari-Revival"
+                            android:textColor="@color/azkari_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvGitHubChevron"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="›"
+                        android:textColor="@color/azkari_text_muted"
+                        android:textSize="22sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Card 3: Developer credit & copyright -->
+            <LinearLayout
+                android:id="@+id/relativeLayout1"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:src="@drawable/facebook"
-                android:layout_toRightOf="@+id/imgTwitter"/>
-            <ImageView
-                android:id="@+id/imgYouTube"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/youtube"
-                android:layout_toLeftOf="@+id/imgTwitter"/>
-        </RelativeLayout>
-        <TextView
-            android:textSize="15dp"
-            android:gravity="center"
-            android:id="@+id/txv_about_developer"
-            android:paddingLeft="10dp"
-            android:paddingRight="10dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="ssssssssssssss"
-            android:layout_above="@+id/txv_developer_Link"
-            android:layout_centerHorizontal="true"/>
-        <TextView
-            android:textSize="15dp"
-            android:gravity="center"
-            android:autoLink="web"
-            android:id="@+id/txv_developer_Link"
-            android:paddingLeft="10dp"
-            android:paddingRight="10dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Link"
-            android:layout_above="@+id/relativeLayout3"
-            android:layout_centerHorizontal="true"/>
-    </RelativeLayout>
+                android:background="@drawable/bg_card_surface"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:id="@+id/txv_about_developer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.35"
+                    android:text="@string/about_developer"
+                    android:textColor="@color/azkari_text_primary"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txv_developer_Link"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:autoLink="web"
+                    android:gravity="center"
+                    android:text="@string/about_developer_Link"
+                    android:textColor="@color/azkari_link"
+                    android:textColorLink="@color/azkari_link"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/divider_gold_subtle" />
+
+                <LinearLayout
+                    android:id="@+id/relativeLayout3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/txvRights"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:lineSpacingMultiplier="1.4"
+                        android:text="@string/copy_rights"
+                        android:textColor="@color/azkari_text_secondary"
+                        android:textSize="13.5sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>

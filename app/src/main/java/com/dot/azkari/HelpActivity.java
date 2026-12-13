@@ -3,12 +3,12 @@ package com.dot.azkari;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
-import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -30,8 +30,10 @@ public class HelpActivity extends Activity {
             @Override // android.widget.AdapterView.OnItemClickListener
             public void onItemClick(AdapterView<?> parent, View selectedItem, int postition, long arg3) {
                 TextView txt = (TextView) selectedItem.findViewById(R.id.txv_helpMenuItem);
-                HelpViewActivity.setHelpTopic(txt.getTag().toString());
-                HelpActivity.this.startActivity(new Intent(HelpActivity.this, (Class<?>) HelpViewActivity.class));
+                if (txt != null && txt.getTag() != null) {
+                    HelpViewActivity.setHelpTopic(txt.getTag().toString());
+                    HelpActivity.this.startActivity(new Intent(HelpActivity.this, (Class<?>) HelpViewActivity.class));
+                }
             }
         });
     }
@@ -42,18 +44,17 @@ public class HelpActivity extends Activity {
     }
 
     private class HelpMenuItemAdapter extends BaseAdapter {
-        private String[] dataSet;
-        private LayoutInflater inflater;
+        private final String[] dataSet;
+        private final LayoutInflater inflater;
 
         public HelpMenuItemAdapter(String[] data) {
-            this.inflater = null;
             this.dataSet = data;
-            this.inflater = (LayoutInflater) HelpActivity.this.getSystemService("layout_inflater");
+            this.inflater = LayoutInflater.from(HelpActivity.this);
         }
 
         @Override // android.widget.Adapter
         public int getCount() {
-            return this.dataSet.length;
+            return this.dataSet != null ? this.dataSet.length : 0;
         }
 
         @Override // android.widget.Adapter
@@ -68,23 +69,18 @@ public class HelpActivity extends Activity {
 
         @Override // android.widget.Adapter
         public View getView(int position, View convertView, ViewGroup parent) {
-            View v = this.inflater.inflate(R.layout.help_menu_item, (ViewGroup) null);
-            TextView txv = (TextView) v.findViewById(R.id.txv_helpMenuItem);
+            if (convertView == null) {
+                convertView = this.inflater.inflate(R.layout.help_menu_item, parent, false);
+            }
+            TextView txv = (TextView) convertView.findViewById(R.id.txv_helpMenuItem);
             txv.setTag(this.dataSet[position]);
-            LinearLayout layout = (LinearLayout) v.findViewById(R.id.lil_helpItem);
-            layout.removeAllViews();
-            if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.RTL) {
-                txv.setTypeface(ApplicationConstants.ARABIC_TYPE_FACE);
-                txv.setGravity(5);
-                layout.setGravity(5);
-                layout.addView(txv);
-            } else if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
-                layout.setGravity(3);
-                txv.setGravity(3);
-                layout.addView(txv);
+            if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
+                txv.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+            } else {
+                txv.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
             }
             Utils.setText(txv, this.dataSet[position]);
-            return v;
+            return convertView;
         }
     }
 
