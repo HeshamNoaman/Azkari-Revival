@@ -161,15 +161,19 @@ public class TasksDetailsAdapter extends BaseAdapter {
             tsv.setChecked(dTask.getWeightAnswer() != 0);
         } else if (task.getViewType() == Task.ViewType.Spinner) {
             Button spin = (Button) view.findViewById(R.id.spinnerOptions);
-            spin.setBackgroundResource(R.drawable.bg_pill_selector);
-            spin.setTextColor(this.ctx.getColor(R.color.azkari_text_primary));
-            spin.setTextSize(13.5f);
             TextView tv = (TextView) view.findViewById(R.id.tvTaskName);
             Utils.setText(tv, taskTitle);
             String[] rawOptions = dTask.getTask().getOption();
             int currentIdx = (rawOptions.length > 0 && dTask.getWeightAnswer() >= 0 && dTask.getWeightAnswer() < rawOptions.length)
                     ? dTask.getWeightAnswer()
                     : 0;
+            spin.setBackgroundResource(currentIdx > 0
+                    ? R.drawable.bg_dropdown_selector_selected
+                    : R.drawable.bg_dropdown_selector);
+            spin.setTextColor(this.ctx.getColor(currentIdx > 0
+                    ? R.color.azkari_text_primary
+                    : R.color.azkari_text_body));
+            spin.setTextSize(13.5f);
             String currentLabel = rawOptions.length > 0 ? rawOptions[currentIdx].trim() : "";
             Utils.setText(spin, currentLabel);
             spin.setOnClickListener(new View.OnClickListener() { // from class: com.arttech.ramadan.TasksDetailsAdapter.2
@@ -247,6 +251,12 @@ public class TasksDetailsAdapter extends BaseAdapter {
             if (visibleItem != null) {
                 Button spinBtn = (Button) visibleItem.findViewById(R.id.spinnerOptions);
                 if (spinBtn != null) {
+                    spinBtn.setBackgroundResource(index > 0
+                            ? R.drawable.bg_dropdown_selector_selected
+                            : R.drawable.bg_dropdown_selector);
+                    spinBtn.setTextColor(this.ctx.getColor(index > 0
+                            ? R.color.azkari_text_primary
+                            : R.color.azkari_text_body));
                     Utils.setText(spinBtn, options[index].trim());
                 }
                 notifyProgressChanged();

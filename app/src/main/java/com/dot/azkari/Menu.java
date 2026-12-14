@@ -10,6 +10,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -18,6 +19,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.TypedValue;
 import android.view.ContextMenu;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -36,6 +38,7 @@ import android.widget.EditText;
 import android.widget.GridView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.TabHost;
 import android.widget.TabWidget;
@@ -354,27 +357,60 @@ public class Menu extends Activity {
         this.currentLocale = ApplicationConstants.CURRENT_LOCALE;
     }
 
+    private View createTabIndicator(String label, int iconRes) {
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setGravity(Gravity.CENTER);
+        container.setMinimumHeight(DialogHelper.dp(this, 62));
+        container.setPadding(
+                DialogHelper.dp(this, 8),
+                DialogHelper.dp(this, 8),
+                DialogHelper.dp(this, 8),
+                DialogHelper.dp(this, 10));
+
+        ImageView icon = new ImageView(this);
+        icon.setId(android.R.id.icon);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(
+                DialogHelper.dp(this, 24), DialogHelper.dp(this, 24));
+        iconLp.bottomMargin = DialogHelper.dp(this, 4);
+        icon.setLayoutParams(iconLp);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        icon.setImageResource(iconRes);
+        container.addView(icon);
+
+        TextView title = new TextView(this);
+        title.setId(android.R.id.title);
+        title.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        title.setSingleLine(true);
+        title.setAllCaps(false);
+        title.setGravity(Gravity.CENTER);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP,
+                ApplicationConstants.APPLICATION_LANGUAGE_ID == 1 ? 14f : 13f);
+        if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
+            Utils.setText(title, label);
+        } else {
+            title.setText(label);
+        }
+        container.addView(title);
+        return container;
+    }
+
     private void initializeTabHost() {
         this.host = (TabHost) findViewById(R.id.tab);
         TabHost.TabSpec prayersTab = this.host.newTabSpec("PrayerTab");
         TabHost.TabSpec tasabehTab = this.host.newTabSpec("TasabehTab");
         this.host.setup();
-        prayersTab.setIndicator(getString(R.string.azkar), getResources().getDrawable(R.drawable.prayers));
+        prayersTab.setIndicator(createTabIndicator(getString(R.string.azkar), R.drawable.prayers));
         prayersTab.setContent(R.id.rl1);
         this.host.addTab(prayersTab);
-        tasabehTab.setIndicator(getString(R.string.tasbeeh), getResources().getDrawable(R.drawable.tasabeeh));
+        tasabehTab.setIndicator(createTabIndicator(getString(R.string.tasbeeh), R.drawable.tasabeeh));
         tasabehTab.setContent(R.id.rl);
         this.host.addTab(tasabehTab);
         TabWidget tb = this.host.getTabWidget();
         tb.setLayoutDirection(DialogHelper.isRtlLanguage()
                 ? View.LAYOUT_DIRECTION_RTL
                 : View.LAYOUT_DIRECTION_LTR);
-        if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
-            TextView txt1 = (TextView) tb.getChildAt(0).findViewById(android.R.id.title);
-            TextView txt2 = (TextView) tb.getChildAt(1).findViewById(android.R.id.title);
-            Utils.setText(txt1, getString(R.string.azkar));
-            Utils.setText(txt2, getString(R.string.tasbeeh));
-        }
         this.host.setCurrentTabByTag("PrayerTab");
         styleTabWidget();
         this.host.setOnTabChangedListener(new TabHost.OnTabChangeListener() { // from class: com.dot.azkari.Menu.14
@@ -405,7 +441,7 @@ public class Menu extends Activity {
                 ? View.LAYOUT_DIRECTION_RTL
                 : View.LAYOUT_DIRECTION_LTR);
         int currentTab = this.host.getCurrentTab();
-        int minH = DialogHelper.dp(this, 52);
+        int minH = DialogHelper.dp(this, 62);
         int activeBarH = DialogHelper.dp(this, 3);
         int inactiveBarH = DialogHelper.dp(this, 1);
         int activeTextColor = getColor(R.color.azkari_text_primary);
@@ -446,7 +482,10 @@ public class Menu extends Activity {
             }
             ImageView icon = (ImageView) tabView.findViewById(android.R.id.icon);
             if (icon != null) {
-                icon.setAlpha(isSelected ? 1.0f : 0.65f);
+                icon.setColorFilter(
+                        isSelected ? activeIndicatorColor : inactiveTextColor,
+                        PorterDuff.Mode.SRC_IN);
+                icon.setAlpha(isSelected ? 1.0f : 0.72f);
             }
         }
     }
