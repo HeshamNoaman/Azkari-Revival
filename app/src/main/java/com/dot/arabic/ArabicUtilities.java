@@ -65,6 +65,9 @@ public class ArabicUtilities {
                 tempWord = String.valueOf(tempWord) + word.charAt(i);
             }
         }
+        if (!tempWord.equals(XmlPullParser.NO_NAMESPACE)) {
+            finalWords.add(tempWord);
+        }
         String[] theWords = new String[finalWords.size()];
         return (String[]) finalWords.toArray(theWords);
     }
@@ -72,9 +75,12 @@ public class ArabicUtilities {
     public static String reshape(String allText) {
         if (allText != null) {
             StringBuffer result = new StringBuffer();
-            String[] sentences = allText.split("\n");
-            for (String str : sentences) {
-                result.append(reshapeSentence(str));
+            String[] sentences = allText.split("\n", -1);
+            for (int i = 0; i < sentences.length; i++) {
+                if (i > 0) {
+                    result.append('\n');
+                }
+                result.append(reshapeSentence(sentences[i]));
             }
             return result.toString();
         }

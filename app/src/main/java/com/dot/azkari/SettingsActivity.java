@@ -79,6 +79,10 @@ public class SettingsActivity extends Activity {
     private void initializeSettingsHeader() {
         TextView txt = (TextView) findViewById(R.id.txv_settingsHeader);
         txt.setTypeface(null);
+        boolean isRtl = DialogHelper.isRtlLanguage();
+        txt.setGravity(isRtl
+                ? (android.view.Gravity.RIGHT | android.view.Gravity.CENTER_VERTICAL)
+                : (android.view.Gravity.LEFT | android.view.Gravity.CENTER_VERTICAL));
         Utils.setText(txt, getResources().getString(R.string.settings_Option_Item));
     }
 

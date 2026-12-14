@@ -11,44 +11,28 @@
         android:id="@+id/ChkIsDone"
         android:textSize="16sp"
         android:textColor="@color/azkari_text_primary"
-        android:buttonTint="@color/azkari_gold"
+        android:buttonTint="@color/azkari_primary"
         android:minWidth="44dp"
         android:minHeight="44dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
         android:layout_alignParentRight="true"/>
-    <LinearLayout
-        android:orientation="vertical"
+    <TextView
+        android:id="@+id/tvTaskName"
+        android:textSize="16sp"
+        android:textColor="@color/azkari_text_primary"
+        android:textStyle="bold"
+        android:lineSpacingMultiplier="1.2"
+        android:ellipsize="none"
+        android:gravity="left|center_vertical"
         android:paddingRight="10dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:text=""
+        android:scrollHorizontally="false"
+        android:singleLine="false"
         android:layout_toLeftOf="@+id/ChkIsDone"
         android:layout_alignParentLeft="true"
-        android:layout_centerVertical="true">
-        <TextView
-            android:id="@+id/tvTaskName"
-            android:textSize="16sp"
-            android:textColor="@color/azkari_text_primary"
-            android:textStyle="bold"
-            android:lineSpacingMultiplier="1.2"
-            android:ellipsize="none"
-            android:gravity="left|center_vertical"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text=""
-            android:scrollHorizontally="false"
-            android:singleLine="false"/>
-        <TextView
-            android:id="@+id/tvTaskPercent"
-            android:textSize="12sp"
-            android:textColor="@color/azkari_text_muted"
-            android:textStyle="bold"
-            android:gravity="left"
-            android:layout_gravity="left"
-            android:layout_marginTop="2dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="0%"/>
-    </LinearLayout>
+        android:layout_centerVertical="true"/>
 </RelativeLayout>

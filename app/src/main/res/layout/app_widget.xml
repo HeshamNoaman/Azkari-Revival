@@ -34,7 +34,7 @@
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
             android:text="@string/appNamedata"
-            android:textColor="@color/azkari_gold"
+            android:textColor="@color/azkari_text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -73,7 +73,7 @@
             android:id="@+id/txvWTime"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card_surface"
+            android:background="@drawable/bg_surface_tonal"
             android:fontFeatureSettings="tnum"
             android:paddingStart="10dp"
             android:paddingTop="4dp"
@@ -96,7 +96,7 @@
         android:soundEffectsEnabled="true"
         android:text="@string/widget_tap_add"
         android:textAllCaps="false"
-        android:textColor="@color/azkari_text_on_gold"
-        android:textSize="15sp"
+        android:textColor="@color/azkari_text_primary"
+        android:textSize="14.5sp"
         android:textStyle="bold" />
 </LinearLayout>

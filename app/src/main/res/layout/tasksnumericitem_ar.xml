@@ -22,32 +22,16 @@
         android:inputType="number"
         android:layout_centerVertical="true"
         android:layout_alignParentLeft="true"/>
-    <LinearLayout
-        android:orientation="vertical"
+    <TextView
+        android:id="@+id/tvTitle"
+        android:textSize="16sp"
+        android:textColor="@color/azkari_text_primary"
+        android:textStyle="bold"
+        android:gravity="right|center_vertical"
         android:paddingLeft="12dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_toRightOf="@+id/etValue"
         android:layout_alignParentRight="true"
-        android:layout_centerVertical="true">
-        <TextView
-            android:id="@+id/tvTitle"
-            android:textSize="16sp"
-            android:textColor="@color/azkari_text_primary"
-            android:textStyle="bold"
-            android:gravity="right|center_vertical"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-        <TextView
-            android:id="@+id/tvTaskPercent"
-            android:textSize="12sp"
-            android:textColor="@color/azkari_text_muted"
-            android:textStyle="bold"
-            android:gravity="right"
-            android:layout_gravity="right"
-            android:layout_marginTop="2dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="0%"/>
-    </LinearLayout>
+        android:layout_centerVertical="true"/>
 </RelativeLayout>

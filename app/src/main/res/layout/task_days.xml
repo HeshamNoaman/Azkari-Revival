@@ -30,9 +30,10 @@
     <ProgressBar
         android:id="@+id/Progress"
         android:layout_width="match_parent"
-        android:layout_height="10dp"
-        android:layout_marginTop="6dp"
-        android:progressDrawable="@drawable/ramadan_progress_style"
+        android:layout_height="6dp"
+        android:layout_marginTop="8dp"
+        android:max="100"
+        android:progressDrawable="@drawable/bg_progress_ramadan_modern"
         android:layout_below="@+id/tvDay"
         android:layout_toLeftOf="@+id/img_icon"
         android:layout_alignParentLeft="true"
@@ -40,12 +41,12 @@
     <TextView
         android:id="@+id/tvPrecentage"
         android:textSize="14sp"
-        android:textColor="#A6E22E"
+        android:textColor="@color/azkari_text_muted"
         android:textStyle="bold"
         android:gravity="right"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="5dp"
         android:text="0%"
         android:layout_toLeftOf="@+id/img_icon"
         android:layout_below="@+id/Progress"/>

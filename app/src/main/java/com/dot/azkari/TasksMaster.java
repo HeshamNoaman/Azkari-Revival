@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 import com.arttech.ramadan.Day;
@@ -20,7 +19,7 @@ import java.util.Map;
 /* JADX INFO: loaded from: classes.dex */
 public class TasksMaster extends Activity implements AdapterView.OnItemClickListener {
     private static final String PERF_TAG = "AzkariPerf";
-    Button infoBtn;
+    View infoBtn;
     ListView lv;
     private ListDaysAdapter adapter;
     private boolean needsRefreshOnResume = false;
@@ -46,7 +45,7 @@ public class TasksMaster extends Activity implements AdapterView.OnItemClickList
         this.adapter = new ListDaysAdapter(this, days, progressMap);
         this.lv.setAdapter(this.adapter);
         this.lv.setOnItemClickListener(this);
-        this.infoBtn = (Button) findViewById(R.id.Info);
+        this.infoBtn = findViewById(R.id.Info);
         this.infoBtn.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.TasksMaster.1
             @Override // android.view.View.OnClickListener
             public void onClick(View v) {

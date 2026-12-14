@@ -17,8 +17,8 @@
                 android:id="@android:id/tabs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#EB0A1E3C"
-                android:elevation="4dp"/>
+                android:background="@color/azkari_surface_bar"
+                android:elevation="0dp"/>
             <FrameLayout
                 android:id="@android:id/tabcontent"
                 android:layout_width="match_parent"

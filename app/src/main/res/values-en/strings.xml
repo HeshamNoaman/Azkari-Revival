@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="azkariNativeShareingBody">Azkari is the best Android application for remembrances and supplications Prayers and Masbaha. Azkari is designed to enable you to read the daily remembrances and supplications easily and in a simple way on your mobile.\n\nAzkari Link :\nhttp://azkari.arttech.ps\n\nAzkari page on Facebook :\nhttp://www.facebook.com/azkariapp\n\nAzkari page on Twitter :\nhttp://twitter.com/Azkari_MobApp</string>
-    <string name="azkariShareingVia">Select an action for sharing Azkari :</string>
-    <string name="shareingVia">Select an action for sharing prayer :</string>
+    <string name="azkariNativeShareingBody">Azkari (أذكاري) — Your free, offline Android companion for Morning &amp; Evening Azkar with Auto-Play audio, interactive Masbaha, and 30-day Ramadan Tasks.\n\nDownload &amp; Website:\nhttps://heshamnoaman.github.io/Azkari-Revival/en/\n\nWatch Video:\nhttps://www.youtube.com/watch?v=59vJJOiJ6xQ\n\nGitHub:\nhttps://github.com/HeshamNoaman/Azkari-Revival</string>
+    <string name="azkariShareingVia">Share Azkari via</string>
+    <string name="shareingVia">Share prayer via</string>
     <string name="updateText">Update Available</string>
     <string name="updatedata">New version of the application is available for download</string>
     <string name="appName">Application Name</string>

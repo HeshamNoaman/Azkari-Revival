@@ -7,44 +7,58 @@
     <color name="blue_text">#88bfd7</color>
     <color name="blue_text_header">#5ca9c9</color>
 
-    <!-- Azkari 3-Color Design System -->
-    <!-- 1. Primary: Deep Celestial Navy -->
-    <color name="azkari_bg_navy">#072448</color>
-    <color name="azkari_primary_navy">#0B2545</color>
-    <color name="azkari_surface_card">#102E5A</color>
-    <color name="azkari_surface_card_elevated">#15396D</color>
-    <color name="azkari_surface_dialog_top">#123261</color>
-    <color name="azkari_surface_dialog_bottom">#091C38</color>
-    <color name="azkari_surface_input">#081A35</color>
+    <!-- Material 3 Oceanic Blue Design System (WCAG AA/AAA Verified) -->
+    <!-- 1. Matte Tonal Surfaces -->
+    <color name="azkari_bg_navy">#062547</color>
+    <color name="azkari_primary_navy">#062547</color>
+    <color name="azkari_surface_bar">#092240</color>
+    <color name="azkari_surface_card">#BF0D2B4F</color>
+    <color name="azkari_surface_card_elevated">#173861</color>
+    <color name="azkari_surface_dialog">#0F2744</color>
+    <color name="azkari_surface_dialog_top">#0F2744</color>
+    <color name="azkari_surface_dialog_bottom">#0F2744</color>
+    <color name="azkari_surface_input">#0A1D36</color>
+    <color name="azkari_surface_tonal">#173861</color>
 
-    <!-- 2. Secondary: Warm Islamic Gold -->
-    <color name="azkari_gold">#F2C44D</color>
-    <color name="azkari_gold_dark">#C9972E</color>
-    <color name="azkari_gold_border">#55E6B84C</color>
-    <color name="azkari_gold_divider">#33E6B84C</color>
+    <!-- 2. Primary Interactive (Sky Blue + Calm Royal Azure) -->
+    <color name="azkari_primary">#7CC4FA</color>
+    <color name="azkari_on_primary">#052240</color>
+    <color name="azkari_cta_blue">#1F62A8</color>
+    <color name="azkari_primary_container">#1B497A</color>
+    <color name="azkari_on_primary_container">#E3F2FD</color>
 
-    <!-- 3. Accent: Emerald (active states & progress) -->
-    <color name="azkari_emerald">#1E9E63</color>
-    <color name="azkari_emerald_bright">#2ED184</color>
-    <color name="azkari_emerald_dark">#167E4D</color>
-    <color name="azkari_emerald_soft">#291E9E63</color>
-    <color name="azkari_accent_green">#8FC202</color>
+    <!-- Legacy token aliases mapped calmly to Oceanic Blue (no gold overload) -->
+    <color name="azkari_gold">#7CC4FA</color>
+    <color name="azkari_gold_dark">#1F62A8</color>
+    <color name="azkari_gold_border">#33A8C5E2</color>
+    <color name="azkari_gold_divider">#1FFFFFFF</color>
+    <color name="azkari_amber_native">#E5B94E</color>
 
-    <!-- Semantic Danger (destructive actions only) -->
-    <color name="azkari_danger">#D94B4B</color>
-    <color name="azkari_danger_soft">#29D94B4B</color>
-    <color name="azkari_danger_text">#FF8E8E</color>
+    <!-- 3. Semantic Accent (Calm Emerald — active audio, ON toggle, Ramadan progress) -->
+    <color name="azkari_emerald">#157A4B</color>
+    <color name="azkari_emerald_bar">#2EB872</color>
+    <color name="azkari_emerald_bright">#5CE09E</color>
+    <color name="azkari_emerald_dark">#12663E</color>
+    <color name="azkari_emerald_soft">#26157A4B</color>
+    <color name="azkari_accent_green">#5CE09E</color>
 
-    <!-- Text & Neutral Surfaces -->
+    <!-- 4. Semantic Danger (destructive actions only) -->
+    <color name="azkari_danger">#C63A3A</color>
+    <color name="azkari_danger_soft">#24E05252</color>
+    <color name="azkari_danger_text">#FF9494</color>
+
+    <!-- 5. Typography & Neutral Hairlines -->
     <color name="azkari_text_primary">#FFFFFF</color>
-    <color name="azkari_text_body">#EAF2FB</color>
-    <color name="azkari_text_secondary">#B8D4EE</color>
-    <color name="azkari_text_muted">#8FB2D4</color>
-    <color name="azkari_text_on_gold">#091C38</color>
-    <color name="azkari_link">#7FD4FF</color>
+    <color name="azkari_text_body">#E6F0FA</color>
+    <color name="azkari_text_secondary">#A8C5E2</color>
+    <color name="azkari_text_muted">#7D9EC2</color>
+    <color name="azkari_text_on_gold">#FFFFFF</color>
+    <color name="azkari_link">#7CC4FA</color>
 
-    <color name="azkari_toggle_on">#1E9E63</color>
-    <color name="azkari_toggle_off">#284770</color>
-    <color name="azkari_border_subtle">#3D7CB3DF</color>
-    <color name="azkari_section_header_bg">#1B4F8F</color>
+    <color name="azkari_toggle_on">#157A4B</color>
+    <color name="azkari_toggle_off">#234166</color>
+    <color name="azkari_divider">#1FFFFFFF</color>
+    <color name="azkari_outline_input">#40A8C5E2</color>
+    <color name="azkari_border_subtle">#26A8C5E2</color>
+    <color name="azkari_section_header_bg">#153B6B</color>
 </resources>

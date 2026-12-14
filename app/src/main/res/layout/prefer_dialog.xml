@@ -5,32 +5,21 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog_card"
     android:orientation="vertical"
-    android:padding="22dp">
+    android:paddingStart="24dp"
+    android:paddingTop="24dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="18dp">
 
-    <RelativeLayout
-        android:id="@+id/par"
+    <TextView
+        android:id="@+id/tvPreferTitle"
+        style="@style/AzkariDialogTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingBottom="12dp">
-
-        <TextView
-            android:id="@+id/tvPreferTitle"
-            style="@style/AzkariDialogTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:gravity="center"
-            android:text="@string/preferDialogTitle"
-            android:textColor="@color/azkari_gold"
-            android:textSize="19sp"
-            android:textStyle="bold" />
-    </RelativeLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginBottom="14dp"
-        android:background="@drawable/divider_gold_subtle" />
+        android:layout_marginBottom="12dp"
+        android:gravity="start"
+        android:includeFontPadding="true"
+        android:text="@string/preferDialogTitle"
+        android:textAlignment="viewStart" />
 
     <ScrollView
         android:id="@+id/scrollView1"
@@ -50,12 +39,14 @@
                 style="@style/AzkariDialogBody"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:lineSpacingMultiplier="1.4"
+                android:gravity="start"
+                android:lineSpacingMultiplier="1.45"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
                 android:text=""
+                android:textAlignment="viewStart"
                 android:textColor="@color/azkari_text_body"
-                android:textSize="16sp" />
+                android:textSize="15.5sp" />
         </RelativeLayout>
     </ScrollView>
 
@@ -64,18 +55,24 @@
         android:layout_width="match_parent"
         android:layout_height="18dp" />
 
-    <RelativeLayout
+    <LinearLayout
         android:id="@+id/rlly"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:orientation="horizontal">
 
         <Button
             android:id="@+id/btnPreferClose"
-            style="@style/AzkariButtonPrimary"
-            android:layout_width="match_parent"
+            style="@style/AzkariButtonText"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:gravity="center"
             android:text="@string/back" />
-    </RelativeLayout>
+    </LinearLayout>
+
+    <RelativeLayout
+        android:id="@+id/par"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
 </LinearLayout>

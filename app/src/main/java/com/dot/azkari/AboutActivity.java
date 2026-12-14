@@ -2,9 +2,7 @@ package com.dot.azkari;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -28,6 +26,14 @@ public class AboutActivity extends Activity {
 
         TextView txvHeader = (TextView) findViewById(R.id.txv_aboutUs_header);
         txvHeader.setText(getString(R.string.about_Option_Item));
+        txvHeader.setGravity(isRtl
+                ? (Gravity.RIGHT | Gravity.CENTER_VERTICAL)
+                : (Gravity.LEFT | Gravity.CENTER_VERTICAL));
+
+        TextView tvAppName = (TextView) findViewById(R.id.tvAboutAppName);
+        if (tvAppName != null) {
+            tvAppName.setText(getString(R.string.appNamedata));
+        }
 
         TextView txvBody = (TextView) findViewById(R.id.txv_aboutUs_body);
         txvBody.setText(getString(R.string.about_us_body));
@@ -38,8 +44,7 @@ public class AboutActivity extends Activity {
             GradientDrawable versionBg = new GradientDrawable();
             versionBg.setShape(GradientDrawable.RECTANGLE);
             versionBg.setCornerRadius(DialogHelper.dp(this, 999));
-            versionBg.setColor(0x22F2C44D);
-            versionBg.setStroke(DialogHelper.dp(this, 1), 0x66F2C44D);
+            versionBg.setColor(getColor(R.color.azkari_primary_container));
             tvVersion.setBackground(versionBg);
         }
 
@@ -54,24 +59,15 @@ public class AboutActivity extends Activity {
         }
 
         int rowTextGravity = isRtl ? Gravity.RIGHT : Gravity.LEFT;
-        String chevron = isRtl ? "‹" : "›";
-        configureConnectRowText(R.id.tvYouTubeTitle, R.id.tvYouTubeSubtitle, R.id.tvYouTubeChevron,
-                getString(R.string.about_watch_youtube), rowTextGravity, chevron);
-        configureConnectRowText(R.id.tvWebsiteTitle, R.id.tvWebsiteSubtitle, R.id.tvWebsiteChevron,
-                getString(R.string.about_official_site), rowTextGravity, chevron);
-        configureConnectRowText(R.id.tvGitHubTitle, R.id.tvGitHubSubtitle, R.id.tvGitHubChevron,
-                getString(R.string.about_github_repo), rowTextGravity, chevron);
+        configureConnectRowText(R.id.tvYouTubeTitle, R.id.tvYouTubeSubtitle,
+                getString(R.string.about_watch_youtube), rowTextGravity);
+        configureConnectRowText(R.id.tvWebsiteTitle, R.id.tvWebsiteSubtitle,
+                getString(R.string.about_official_site), rowTextGravity);
+        configureConnectRowText(R.id.tvGitHubTitle, R.id.tvGitHubSubtitle,
+                getString(R.string.about_github_repo), rowTextGravity);
 
         View rowYouTube = findViewById(R.id.rowYouTube);
         if (rowYouTube != null) {
-            GradientDrawable ytBg = new GradientDrawable();
-            ytBg.setShape(GradientDrawable.RECTANGLE);
-            ytBg.setCornerRadius(DialogHelper.dp(this, 12));
-            ytBg.setColor(0x26E53935);
-            ytBg.setStroke(DialogHelper.dp(this, 1), 0x80E53935);
-            RippleDrawable ytRipple = new RippleDrawable(
-                    ColorStateList.valueOf(0x33FFFFFF), ytBg, null);
-            rowYouTube.setBackground(ytRipple);
             rowYouTube.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -111,9 +107,7 @@ public class AboutActivity extends Activity {
         txvCopy.setText(getString(R.string.copy_rights));
     }
 
-    private void configureConnectRowText(
-            int titleId, int subtitleId, int chevronId,
-            String title, int gravity, String chevron) {
+    private void configureConnectRowText(int titleId, int subtitleId, String title, int gravity) {
         TextView tvTitle = (TextView) findViewById(titleId);
         if (tvTitle != null) {
             tvTitle.setText(title);
@@ -122,10 +116,6 @@ public class AboutActivity extends Activity {
         TextView tvSub = (TextView) findViewById(subtitleId);
         if (tvSub != null) {
             tvSub.setGravity(gravity);
-        }
-        TextView tvChev = (TextView) findViewById(chevronId);
-        if (tvChev != null) {
-            tvChev.setText(chevron);
         }
     }
 

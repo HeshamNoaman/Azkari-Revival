@@ -13,6 +13,7 @@ import com.arttech.ramadan.TaskType;
 import com.arttech.ramadan.TasksDBAdapter;
 import com.arttech.ramadan.TasksDetailsAdapter;
 import java.util.ArrayList;
+import java.util.Locale;
 
 /* JADX INFO: loaded from: classes.dex */
 public class DetailsTasks extends Activity {
@@ -91,9 +92,8 @@ public class DetailsTasks extends Activity {
             this.pbDetailsCategoryProgress.setProgress(progress.percent);
         }
         if (this.tvDetailsCategoryProgress != null) {
-            this.tvDetailsCategoryProgress.setText(progress.percent + "%");
-            this.tvDetailsCategoryProgress.setTextColor(getColor(
-                    progress.percent > 0 ? R.color.azkari_emerald_bright : R.color.azkari_text_muted));
+            this.tvDetailsCategoryProgress.setText(String.format(Locale.US, "%d%%", Integer.valueOf(progress.percent)));
+            this.tvDetailsCategoryProgress.setTextColor(getColor(R.color.azkari_emerald_bright));
         }
     }
 }

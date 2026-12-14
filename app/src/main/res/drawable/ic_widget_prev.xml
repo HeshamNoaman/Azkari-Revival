@@ -6,6 +6,6 @@
     android:viewportHeight="24"
     android:autoMirrored="true">
     <path
-        android:fillColor="@color/azkari_gold"
+        android:fillColor="@color/azkari_text_secondary"
         android:pathData="M15.41,7.41L14,6l-6,6 6,6 1.41,-1.41L10.83,12z" />
 </vector>

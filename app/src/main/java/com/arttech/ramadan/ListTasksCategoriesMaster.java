@@ -11,6 +11,7 @@ import android.widget.TextView;
 import com.dot.azkari.R;
 import com.dot.azkari.Utils;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.Map;
 
 /* JADX INFO: loaded from: classes.dex */
@@ -77,13 +78,14 @@ public class ListTasksCategoriesMaster extends BaseAdapter {
 
         TextView tvCatSummary = (TextView) view.findViewById(R.id.tvCatSummary);
         if (tvCatSummary != null) {
-            String summary = this.ctx.getString(R.string.ramadan_tasks_summary, Integer.valueOf(startedCount), Integer.valueOf(totalCount));
+            String summaryPattern = this.ctx.getString(R.string.ramadan_tasks_summary);
+            String summary = String.format(Locale.US, summaryPattern, Integer.valueOf(startedCount), Integer.valueOf(totalCount));
             Utils.setText(tvCatSummary, summary);
         }
 
         TextView tvCatPercent = (TextView) view.findViewById(R.id.tvCatPercent);
         if (tvCatPercent != null) {
-            tvCatPercent.setText(percent + "%");
+            tvCatPercent.setText(String.format(Locale.US, "%d%%", Integer.valueOf(percent)));
             tvCatPercent.setTextColor(this.ctx.getColor(
                     percent > 0 ? R.color.azkari_emerald_bright : R.color.azkari_text_muted));
         }

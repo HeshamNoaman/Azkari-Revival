@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33091C38">
+    android:color="#33FFFFFF">
     <item>
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="270"
-                android:startColor="@color/azkari_gold"
-                android:endColor="@color/azkari_gold_dark" />
-            <corners android:radius="12dp" />
+            <solid android:color="@color/azkari_cta_blue" />
+            <corners android:radius="100dp" />
         </shape>
     </item>
 </ripple>

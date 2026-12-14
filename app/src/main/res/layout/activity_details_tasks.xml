@@ -8,13 +8,16 @@
     <LinearLayout
         android:id="@+id/llDetailsHeader"
         android:orientation="vertical"
+        android:background="@color/azkari_surface_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true">
         <TextView
             android:id="@+id/txv__Header"
             style="@style/AzkariScreenHeader"
-            android:paddingBottom="6dp"
+            android:textColor="@color/azkari_text_primary"
+            android:gravity="center"
+            android:paddingBottom="8dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
         <LinearLayout
@@ -22,7 +25,7 @@
             android:gravity="center_vertical"
             android:paddingLeft="16dp"
             android:paddingRight="16dp"
-            android:paddingBottom="10dp"
+            android:paddingBottom="12dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
             <ProgressBar
@@ -37,8 +40,8 @@
             <TextView
                 android:id="@+id/tvDetailsCategoryProgress"
                 android:background="@drawable/bg_emerald_badge"
-                android:textSize="12sp"
-                android:textColor="@color/azkari_text_muted"
+                android:textSize="12.5sp"
+                android:textColor="@color/azkari_emerald_bright"
                 android:textStyle="bold"
                 android:gravity="center"
                 android:paddingLeft="10dp"
@@ -52,7 +55,7 @@
                 android:text="0%"/>
         </LinearLayout>
         <View
-            android:background="@drawable/divider_gold_subtle"
+            android:background="@color/azkari_divider"
             android:layout_width="match_parent"
             android:layout_height="1dp"/>
     </LinearLayout>
