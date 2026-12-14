@@ -157,4 +157,8 @@
     <string name="reset_all_done">All history reset</string>
     <string name="ramadan_day_progress">Day Progress: %1$d%%</string>
     <string name="ramadan_tasks_summary">%1$d of %2$d started</string>
+    <string name="tasbeeh_tip_title">How to Use</string>
+    <string name="tasbeeh_tip_body">Tap or swipe anywhere on the beads area to count. You can also toggle Shahed every 11 counts, mute sound, or pause your session from the bottom bar.</string>
+    <string name="prayers_tip_title">How to Use</string>
+    <string name="prayers_tip_body">Tap anywhere on the prayer area to count or advance. Swipe left or right to move between prayers, or tap Start Autoplay to listen continuously.</string>
 </resources>

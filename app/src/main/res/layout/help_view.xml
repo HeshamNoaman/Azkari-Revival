@@ -50,18 +50,22 @@
                 android:id="@+id/imv_helpViewSnap1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
                 android:layout_marginBottom="14dp"
                 android:adjustViewBounds="true"
                 android:contentDescription="@null"
+                android:maxHeight="460dp"
                 android:scaleType="fitCenter" />
 
             <ImageView
                 android:id="@+id/imv_helpViewSnap2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
                 android:layout_marginBottom="14dp"
                 android:adjustViewBounds="true"
                 android:contentDescription="@null"
+                android:maxHeight="460dp"
                 android:scaleType="fitCenter" />
         </LinearLayout>
     </ScrollView>

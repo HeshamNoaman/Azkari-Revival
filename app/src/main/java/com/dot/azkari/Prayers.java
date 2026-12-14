@@ -10,7 +10,9 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.media.AudioAttributes;
 import android.media.MediaPlayer;
+import android.media.SoundPool;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Vibrator;
@@ -19,6 +21,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.animation.AnimationUtils;
 import android.widget.Button;
@@ -62,6 +65,7 @@ public class Prayers extends Activity {
     private boolean pauseDialogShown;
     private String prayerCategoryName = "";
     private Dialog preferDialog;
+    private Dialog tipDialog;
     private MediaPlayer player;
     private Cursor prayersCursor;
     private SharedPreferences pref;
@@ -69,6 +73,9 @@ public class Prayers extends Activity {
     private String progressDialogMessage;
     private Stack<Progress> progressList;
     private int repetition;
+    private SoundPool sfxPool;
+    private int flipSoundId = 0;
+    private int tickSoundId = 0;
     DetectingTouchDirection swipeHandler;
     private ToggleButton tbtAutoPlay;
     private Timer timer;
@@ -77,6 +84,7 @@ public class Prayers extends Activity {
     private TextView txvPrayersRepitition;
     private Vibrator vibrator;
     private Boolean wasPosted;
+    private GestureDetector gestureDetector;
     private final int PAUSE_DIALOG = 1;
     private final int PREFER_DIALOG_ID = 2;
     private Boolean isShown = false;
@@ -110,24 +118,6 @@ public class Prayers extends Activity {
             Utils.getToast(Prayers.this, Prayers.this.getString(R.string.successfully_Posted), R.drawable.success, 1).show();
         }
     };
-    GestureDetector.SimpleOnGestureListener simpleOnGestureListener = new GestureDetector.SimpleOnGestureListener() { // from class: com.dot.azkari.Prayers.3
-        @Override // android.view.GestureDetector.SimpleOnGestureListener, android.view.GestureDetector.OnGestureListener
-        public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
-            if (e1.getX() - e2.getX() > 80.0f) {
-                if (Math.abs(e1.getY() - e2.getY()) < 100.0f) {
-                    Prayers.this.loadNextPrayer(false);
-                    return true;
-                }
-                return true;
-            }
-            if (e2.getX() - e1.getX() > 80.0f && Math.abs(e2.getY() - e1.getY()) < 100.0f) {
-                Prayers.this.loadPreviousPrayer();
-                return true;
-            }
-            return true;
-        }
-    };
-    GestureDetector gestureDetector = new GestureDetector(this.simpleOnGestureListener);
 
     enum Sounds {
         PAGEFLIP,
@@ -453,35 +443,38 @@ public class Prayers extends Activity {
 
     private void initializePlayer() {
         this.isPlaying = false;
-        this.flipPagePlayer = MediaPlayer.create(this, R.raw.page_flip);
-        if (this.flipPagePlayer != null) {
-            this.flipPagePlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() { // from class: com.dot.azkari.Prayers.14
-                @Override // android.media.MediaPlayer.OnCompletionListener
-                public void onCompletion(MediaPlayer mp) {
-                    Prayers.this.isPlaying = false;
-                }
-            });
-        }
-        this.CustomPlayer = MediaPlayer.create(this, R.raw.tick);
-        if (this.CustomPlayer != null) {
-            this.CustomPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() { // from class: com.dot.azkari.Prayers.15
-                @Override // android.media.MediaPlayer.OnCompletionListener
-                public void onCompletion(MediaPlayer mp) {
-                    Prayers.this.isPlaying = false;
-                }
-            });
+        releaseSfxPool();
+        AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+        this.sfxPool = new SoundPool.Builder()
+                .setMaxStreams(4)
+                .setAudioAttributes(attrs)
+                .build();
+        this.flipSoundId = this.sfxPool.load(this, R.raw.page_flip, 1);
+        this.tickSoundId = this.sfxPool.load(this, R.raw.tick, 1);
+    }
+
+    private void releaseSfxPool() {
+        this.flipSoundId = 0;
+        this.tickSoundId = 0;
+        if (this.sfxPool != null) {
+            try {
+                this.sfxPool.release();
+            } catch (Exception ignored) {
+            }
+            this.sfxPool = null;
         }
     }
 
     private void playSound(Sounds soundSrc) {
-        if (this.canPlaySound.booleanValue() && !this.isPlaying) {
-            MediaPlayer target = (soundSrc == Sounds.CUSROM_SOUND) ? this.CustomPlayer : this.flipPagePlayer;
-            if (target != null) {
+        if (this.canPlaySound != null && this.canPlaySound.booleanValue() && this.sfxPool != null) {
+            int sampleId = (soundSrc == Sounds.CUSROM_SOUND) ? this.tickSoundId : this.flipSoundId;
+            if (sampleId != 0) {
                 try {
-                    this.isPlaying = true;
-                    target.start();
-                } catch (Exception e) {
-                    this.isPlaying = false;
+                    this.sfxPool.play(sampleId, 1.0f, 1.0f, 1, 0, 1.0f);
+                } catch (Exception ignored) {
                 }
             }
         }
@@ -530,64 +523,69 @@ public class Prayers extends Activity {
         if (!this.isAutoPlayEnabled) {
             this.audioBtn.setBackgroundDrawable(getResources().getDrawable(R.drawable.speech));
         }
-        if (!this.isPlaying) {
-            if (this.progress.getSecondaryProgress() == this.progress.getProgress() || SkipCurrent) {
-                if (this.prayersCursor.moveToNext()) {
-                    this.currentRepetition = 1;
-                    Utils.setText(this.txvPrayers, this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_TEXT")));
-                    this.txvPrayers.setTag(this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_ID")));
-                    this.repetition = this.prayersCursor.getInt(this.prayersCursor.getColumnIndex("PRA_REPETITION"));
-                    this.txvPrayersRepitition.setText(String.valueOf(this.currentRepetition) + "/" + this.repetition);
-                    if (SkipCurrent) {
-                        this.progress.incrementProgressBy(this.progress.getSecondaryProgress() - this.progress.getProgress());
-                        this.progressList.push(new Progress((this.progress.getProgress() + this.progress.getSecondaryProgress()) - this.progress.getProgress(), this.progress.getSecondaryProgress()));
-                    } else {
-                        this.progressList.push(new Progress(this.progress.getProgress(), this.progress.getSecondaryProgress()));
-                    }
-                    this.progress.incrementSecondaryProgressBy(this.repetition);
-                    this.progress.incrementProgressBy(1);
-                    if (this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_PREFE")).trim().equals(XmlPullParser.NO_NAMESPACE)) {
-                        this.imgbtnPrefer.setVisibility(8);
-                    } else {
-                        this.imgbtnPrefer.setVisibility(0);
-                    }
-                    this.audioBtn.setTag(this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_AUD")));
-                    if (this.isAutoPlayEnabled) {
-                        playAudio();
-                    } else {
-                        playSound(Sounds.PAGEFLIP);
-                    }
-                    vibrateDevice();
-                    this.mFlipper.setInAnimation(AnimationUtils.loadAnimation(this, android.R.anim.fade_in));
-                    this.mFlipper.startFlipping();
-                    this.mFlipper.stopFlipping();
-                } else {
-                    this.isAutoPlayEnabled = false;
-                    if (this.tbtAutoPlay != null) {
-                        this.tbtAutoPlay.setChecked(false);
-                        updateAutoPlayButtonVisual(this.tbtAutoPlay, false);
-                    }
-                    this.timer.stop();
-                    Azkar_DB_Adapter.open();
-                    updateCountAndTime();
-                    Azkar_DB_Adapter.close();
-                    finish();
-                }
-            } else {
-                this.progress.incrementProgressBy(1);
-                this.currentRepetition++;
+        if (this.progress.getSecondaryProgress() == this.progress.getProgress() || SkipCurrent) {
+            if (this.prayersCursor.moveToNext()) {
+                this.currentRepetition = 1;
+                Utils.setText(this.txvPrayers, this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_TEXT")));
+                this.txvPrayers.setTag(this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_ID")));
+                this.repetition = this.prayersCursor.getInt(this.prayersCursor.getColumnIndex("PRA_REPETITION"));
                 this.txvPrayersRepitition.setText(String.valueOf(this.currentRepetition) + "/" + this.repetition);
+                if (SkipCurrent) {
+                    this.progress.incrementProgressBy(this.progress.getSecondaryProgress() - this.progress.getProgress());
+                    this.progressList.push(new Progress((this.progress.getProgress() + this.progress.getSecondaryProgress()) - this.progress.getProgress(), this.progress.getSecondaryProgress()));
+                } else {
+                    this.progressList.push(new Progress(this.progress.getProgress(), this.progress.getSecondaryProgress()));
+                }
+                this.progress.incrementSecondaryProgressBy(this.repetition);
+                this.progress.incrementProgressBy(1);
+                if (this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_PREFE")).trim().equals(XmlPullParser.NO_NAMESPACE)) {
+                    this.imgbtnPrefer.setVisibility(8);
+                } else {
+                    this.imgbtnPrefer.setVisibility(0);
+                }
+                this.audioBtn.setTag(this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_AUD")));
+                ScrollView sv = (ScrollView) findViewById(R.id.scrollviewText);
+                if (sv != null) {
+                    sv.scrollTo(0, 0);
+                }
                 if (this.isAutoPlayEnabled) {
                     playAudio();
                 } else {
-                    playSound(Sounds.CUSROM_SOUND);
+                    playSound(Sounds.PAGEFLIP);
                 }
-                this.mFlipper.setInAnimation(AnimationUtils.loadAnimation(this, android.R.anim.fade_out));
+                vibrateDevice();
+                this.mFlipper.setInAnimation(AnimationUtils.loadAnimation(this, android.R.anim.fade_in));
                 this.mFlipper.startFlipping();
                 this.mFlipper.stopFlipping();
+            } else {
+                this.isAutoPlayEnabled = false;
+                if (this.tbtAutoPlay != null) {
+                    this.tbtAutoPlay.setChecked(false);
+                    updateAutoPlayButtonVisual(this.tbtAutoPlay, false);
+                }
+                this.timer.stop();
+                Azkar_DB_Adapter.open();
+                updateCountAndTime();
+                Azkar_DB_Adapter.close();
+                finish();
+                return;
             }
-            setEnabledBackButton(true);
+        } else {
+            this.progress.incrementProgressBy(1);
+            this.currentRepetition++;
+            this.txvPrayersRepitition.setText(String.valueOf(this.currentRepetition) + "/" + this.repetition);
+            if (this.isAutoPlayEnabled) {
+                playAudio();
+            } else {
+                playSound(Sounds.CUSROM_SOUND);
+            }
+            if (this.txvPrayers != null) {
+                this.txvPrayers.animate().cancel();
+                this.txvPrayers.setAlpha(0.84f);
+                this.txvPrayers.animate().alpha(1.0f).setDuration(110L).start();
+            }
         }
+        setEnabledBackButton(true);
     }
 
     private void updateCountAndTime() {
@@ -602,18 +600,70 @@ public class Prayers extends Activity {
         int prayerFontSize = pref.getInt(ApplicationConstants.PRAYERS_TEXT_FONT_SIZE, 17);
         this.txvPrayers.setTextSize(prayerFontSize);
         this.txvPrayerTitle.setTextSize(19.0f);
-        this.txvPrayers.setTextSize(prayerFontSize);
-        this.txvPrayerTitle.setTextSize(19.0f);
-        final ScrollView scroll = (ScrollView) findViewById(R.id.scrollviewText);
-        scroll.setOnTouchListener(new View.OnTouchListener() { // from class: com.dot.azkari.Prayers.16
-            @Override // android.view.View.OnTouchListener
-            public boolean onTouch(View arg0, MotionEvent arg1) {
-                if (Prayers.this.gestureDetector.onTouchEvent(arg1)) {
+        this.gestureDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onSingleTapUp(MotionEvent e) {
+                if (!Prayers.this.pauseDialogShown) {
+                    Prayers.this.loadNextPrayer(false);
                     return true;
                 }
-                return scroll.onTouchEvent(arg1);
+                return false;
+            }
+
+            @Override
+            public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
+                if (e1 == null || e2 == null) {
+                    return false;
+                }
+                float dx = e2.getX() - e1.getX();
+                float dy = e2.getY() - e1.getY();
+                int minSwipe = DialogHelper.dp(Prayers.this, 48);
+                if (Math.abs(dx) > minSwipe && Math.abs(dx) > Math.abs(dy) * 1.25f) {
+                    if (dx < 0.0f) {
+                        Prayers.this.loadNextPrayer(false);
+                    } else {
+                        Prayers.this.loadPreviousPrayer();
+                    }
+                    return true;
+                }
+                return false;
             }
         });
+        final ScrollView scroll = (ScrollView) findViewById(R.id.scrollviewText);
+        if (scroll != null) {
+            scroll.setOnTouchListener(new View.OnTouchListener() {
+                private float downX;
+                private float downY;
+                private boolean gestureHandled;
+
+                @Override
+                public boolean onTouch(View v, MotionEvent event) {
+                    if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                        this.downX = event.getX();
+                        this.downY = event.getY();
+                        this.gestureHandled = false;
+                    }
+                    if (Prayers.this.gestureDetector != null && Prayers.this.gestureDetector.onTouchEvent(event)) {
+                        this.gestureHandled = true;
+                        return true;
+                    }
+                    if (event.getActionMasked() == MotionEvent.ACTION_UP && !this.gestureHandled) {
+                        float dx = event.getX() - this.downX;
+                        float dy = event.getY() - this.downY;
+                        int minDrag = DialogHelper.dp(Prayers.this, 64);
+                        if (Math.abs(dx) > minDrag && Math.abs(dx) > Math.abs(dy) * 1.4f) {
+                            if (dx < 0.0f) {
+                                Prayers.this.loadNextPrayer(false);
+                            } else {
+                                Prayers.this.loadPreviousPrayer();
+                            }
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+            });
+        }
         String prayerTitle = Azkar_DB_Adapter.select_category_name_by_category_ID(getIntent().getExtras().getString("CAT_ID"));
         this.prayerCategoryName = prayerTitle != null ? prayerTitle : "";
         Utils.setText(this.txvPrayerTitle, this.prayerCategoryName);
@@ -633,6 +683,7 @@ public class Prayers extends Activity {
 
     private void initializeHandlers() {
         initializeNativeShareListener();
+        initializeInfoListener();
         initializeFacebookListener();
         initializeTwitterListener();
         initializeControlListener();
@@ -640,6 +691,34 @@ public class Prayers extends Activity {
         initializeBackButtonHandler();
         initializeNextButtonHandler();
         initializeVibrationAndSoundHandler();
+    }
+
+    private void initializeInfoListener() {
+        ImageButton infoBtn = (ImageButton) findViewById(R.id.btnPrayerInfo);
+        if (infoBtn == null) {
+            return;
+        }
+        infoBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Prayers.this.dismissTipDialog();
+                Prayers.this.tipDialog = DialogHelper.showInfoDialog(
+                        Prayers.this,
+                        getString(R.string.prayers_tip_title),
+                        getString(R.string.prayers_tip_body),
+                        getString(R.string.ok),
+                        null);
+            }
+        });
+    }
+
+    private void dismissTipDialog() {
+        if (this.tipDialog != null) {
+            if (this.tipDialog.isShowing()) {
+                this.tipDialog.dismiss();
+            }
+            this.tipDialog = null;
+        }
     }
 
     private void initializeNativeShareListener() {
@@ -946,6 +1025,10 @@ public class Prayers extends Activity {
                 this.txvPrayers.setTag(this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_ID")));
                 this.txvPrayersRepitition.setText(String.valueOf(this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_REPETITION"))) + "/" + this.prayersCursor.getInt(this.prayersCursor.getColumnIndex("PRA_REPETITION")));
                 this.audioBtn.setTag(this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_AUD")));
+                ScrollView sv = (ScrollView) findViewById(R.id.scrollviewText);
+                if (sv != null) {
+                    sv.scrollTo(0, 0);
+                }
                 if (this.prayersCursor.getString(this.prayersCursor.getColumnIndex("PRA_PREFE")).trim().equals(XmlPullParser.NO_NAMESPACE)) {
                     this.imgbtnPrefer.setVisibility(8);
                 } else {
@@ -996,7 +1079,9 @@ public class Prayers extends Activity {
             this.preferDialog.dismiss();
         }
         this.preferDialog = null;
+        dismissTipDialog();
         stopAudio();
+        releaseSfxPool();
         if (this.flipPagePlayer != null) {
             try {
                 this.flipPagePlayer.release();
@@ -1079,6 +1164,9 @@ public class Prayers extends Activity {
 
     @Override // android.app.Activity
     public boolean onTouchEvent(MotionEvent event) {
-        return this.gestureDetector.onTouchEvent(event);
+        if (this.gestureDetector != null && this.gestureDetector.onTouchEvent(event)) {
+            return true;
+        }
+        return super.onTouchEvent(event);
     }
 }
