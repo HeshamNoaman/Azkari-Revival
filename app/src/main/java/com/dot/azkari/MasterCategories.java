@@ -14,6 +14,7 @@ import com.arttech.ramadan.RamadanPreferences;
 import com.arttech.ramadan.TaskType;
 import com.arttech.ramadan.TasksDBAdapter;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.Map;
 
 /* JADX INFO: loaded from: classes.dex */
@@ -104,10 +105,10 @@ public class MasterCategories extends Activity {
 
         int dayPercent = dbAdapter.getDayProgressPercent(this.selectedDayId);
         if (this.tvDayOverallProgress != null) {
-            String subtitle = getString(R.string.ramadan_day_progress, Integer.valueOf(dayPercent));
+            String pattern = getString(R.string.ramadan_day_progress);
+            String subtitle = String.format(Locale.US, pattern, Integer.valueOf(dayPercent));
             Utils.setText(this.tvDayOverallProgress, subtitle);
-            this.tvDayOverallProgress.setTextColor(getColor(
-                    dayPercent > 0 ? R.color.azkari_emerald_bright : R.color.azkari_text_secondary));
+            this.tvDayOverallProgress.setTextColor(getColor(R.color.azkari_emerald_bright));
         }
     }
 }

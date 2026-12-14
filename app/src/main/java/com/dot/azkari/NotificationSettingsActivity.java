@@ -83,7 +83,11 @@ public class NotificationSettingsActivity extends Activity {
     }
 
     private void setListViewProperties() {
+        boolean isRtl = DialogHelper.isRtlLanguage();
         TextView TvActivityTitle = (TextView) findViewById(R.id.txv_notification_settings_Header);
+        TvActivityTitle.setGravity(isRtl
+                ? (Gravity.RIGHT | Gravity.CENTER_VERTICAL)
+                : (Gravity.LEFT | Gravity.CENTER_VERTICAL));
         Utils.setText(TvActivityTitle, getString(R.string.notificationsSettings));
         TextView txv_disable_hint = (TextView) findViewById(R.id.txv_disable_hint);
         if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
@@ -130,9 +134,10 @@ public class NotificationSettingsActivity extends Activity {
         }
         dismissTimePickerDialog();
         final Notifications targetNotification = this.SelectedNotification;
+        boolean isRtl = DialogHelper.isRtlLanguage();
         LayoutInflater layoutInflater = (LayoutInflater) getSystemService("layout_inflater");
         final View timePickerDialogLayout = layoutInflater.inflate(R.layout.time_picker_dialog, (ViewGroup) null);
-        timePickerDialogLayout.setLayoutDirection(DialogHelper.isRtlLanguage()
+        timePickerDialogLayout.setLayoutDirection(isRtl
                 ? View.LAYOUT_DIRECTION_RTL
                 : View.LAYOUT_DIRECTION_LTR);
 
@@ -143,9 +148,14 @@ public class NotificationSettingsActivity extends Activity {
                 notifTitle = getString(R.string.setAlarm);
             }
             tvTitle.setText(notifTitle);
+            tvTitle.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
         }
 
-        final TextView tvPreview = (TextView) timePickerDialogLayout.findViewById(R.id.tvAlarmTimePreview);
+        TextView tvSubtitle = (TextView) timePickerDialogLayout.findViewById(R.id.tvAlarmDialogSubtitle);
+        if (tvSubtitle != null) {
+            tvSubtitle.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+        }
+
         final TimePicker timePicker = (TimePicker) timePickerDialogLayout.findViewById(R.id.tp_notification_time);
         timePicker.setIs24HourView(false);
 
@@ -161,21 +171,6 @@ public class NotificationSettingsActivity extends Activity {
         }
         timePicker.setHour(initHour);
         timePicker.setMinute(initMinute);
-
-        if (tvPreview != null) {
-            String initialFormatted = Utils.convertTo12Hour(initHour, Integer.valueOf(initMinute));
-            tvPreview.setText(getString(R.string.alarm_daily_at, initialFormatted));
-        }
-
-        timePicker.setOnTimeChangedListener(new TimePicker.OnTimeChangedListener() {
-            @Override
-            public void onTimeChanged(TimePicker view, int hourOfDay, int minute) {
-                if (tvPreview != null) {
-                    String formatted = Utils.convertTo12Hour(hourOfDay, Integer.valueOf(minute));
-                    tvPreview.setText(NotificationSettingsActivity.this.getString(R.string.alarm_daily_at, formatted));
-                }
-            }
-        });
 
         final Dialog dialog = DialogHelper.createDialog(this, timePickerDialogLayout, false);
         dialog.setCancelable(true);

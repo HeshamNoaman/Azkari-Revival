@@ -185,17 +185,17 @@ public class Menu extends Activity {
             getString(R.string.about_Option_Item)
         };
         int[] icons = new int[]{
-            android.R.drawable.ic_menu_agenda,
-            android.R.drawable.ic_menu_preferences,
-            android.R.drawable.ic_menu_recent_history,
-            android.R.drawable.ic_menu_help,
-            android.R.drawable.ic_menu_info_details
+            R.drawable.ic_menu_history,
+            R.drawable.ic_menu_settings,
+            R.drawable.ic_menu_notifications,
+            R.drawable.ic_menu_help,
+            R.drawable.ic_menu_about
         };
-        this.activeDialog = DialogHelper.showActionMenuDialog(
+        this.activeDialog = DialogHelper.showBottomSheetMenu(
                 this,
-                getString(R.string.options_menu_title),
                 labels,
                 icons,
+                2,
                 DialogHelper.isRtlLanguage(),
                 new DialogHelper.OnItemSelectedListener() {
                     @Override
@@ -400,6 +400,7 @@ public class Menu extends Activity {
         if (tb == null) {
             return;
         }
+        tb.setBackgroundColor(getColor(R.color.azkari_surface_bar));
         tb.setLayoutDirection(DialogHelper.isRtlLanguage()
                 ? View.LAYOUT_DIRECTION_RTL
                 : View.LAYOUT_DIRECTION_LTR);
@@ -407,8 +408,10 @@ public class Menu extends Activity {
         int minH = DialogHelper.dp(this, 52);
         int activeBarH = DialogHelper.dp(this, 3);
         int inactiveBarH = DialogHelper.dp(this, 1);
-        int goldColor = getColor(R.color.azkari_gold);
-        int mutedColor = getColor(R.color.azkari_text_muted);
+        int activeTextColor = getColor(R.color.azkari_text_primary);
+        int activeIndicatorColor = getColor(R.color.azkari_primary);
+        int inactiveTextColor = getColor(R.color.azkari_text_secondary);
+        int dividerColor = getColor(R.color.azkari_divider);
 
         for (int i = 0; i < tb.getTabCount(); i++) {
             View tabView = tb.getChildAt(i);
@@ -419,9 +422,9 @@ public class Menu extends Activity {
             boolean isSelected = (i == currentTab);
 
             GradientDrawable bg = new GradientDrawable();
-            bg.setColor(isSelected ? 0x16F2C44D : Color.TRANSPARENT);
+            bg.setColor(Color.TRANSPARENT);
             GradientDrawable bar = new GradientDrawable();
-            bar.setColor(isSelected ? goldColor : 0x268FB2D4);
+            bar.setColor(isSelected ? activeIndicatorColor : dividerColor);
             LayerDrawable layers = new LayerDrawable(new Drawable[]{bg, bar});
             layers.setLayerGravity(1, Gravity.BOTTOM);
             layers.setLayerHeight(1, isSelected ? activeBarH : inactiveBarH);
@@ -429,7 +432,7 @@ public class Menu extends Activity {
 
             TextView title = (TextView) tabView.findViewById(android.R.id.title);
             if (title != null) {
-                title.setTextColor(isSelected ? goldColor : mutedColor);
+                title.setTextColor(isSelected ? activeTextColor : inactiveTextColor);
                 if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1
                         && ApplicationConstants.ARABIC_TYPE_FACE != null) {
                     title.setTypeface(
@@ -585,8 +588,6 @@ public class Menu extends Activity {
         layout.setLayoutDirection(isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
         TextView txvTasbeeha = (TextView) layout.findViewById(R.id.tv_newTasbeeh);
-        TextView tvSubtitle = (TextView) layout.findViewById(R.id.tvAddTasbeehSubtitle);
-        TextView tvLabel = (TextView) layout.findViewById(R.id.tvAddTasbeehLabel);
         TextView tvMaxCharsHint = (TextView) layout.findViewById(R.id.tvMaxCharsHint);
         final TextView tvCharCount = (TextView) layout.findViewById(R.id.tvCharCount);
         final EditText edt = (EditText) layout.findViewById(R.id.EditText_newTasbeeh);
@@ -595,27 +596,20 @@ public class Menu extends Activity {
         Button btnSave = (Button) layout.findViewById(R.id.btnSaveTasbeeh);
 
         if (txvTasbeeha != null) {
-            Utils.setText(txvTasbeeha, getString(R.string.tasabeh_title_dialog));
-        }
-        if (tvSubtitle != null) {
-            Utils.setText(tvSubtitle, getString(R.string.add_tasbeeh_subtitle));
-        }
-        if (tvLabel != null) {
-            Utils.setText(tvLabel, getString(R.string.add_tasbeeh_label));
-            tvLabel.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+            txvTasbeeha.setText(getString(R.string.tasabeh_title_dialog));
         }
         if (tvMaxCharsHint != null) {
-            Utils.setText(tvMaxCharsHint, getString(R.string.add_tasbeeh_max_chars));
-            tvMaxCharsHint.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+            tvMaxCharsHint.setText(getString(R.string.add_tasbeeh_max_chars));
         }
         if (tvCharCount != null) {
             tvCharCount.setText("0 / 50");
+            tvCharCount.setTextColor(getColor(R.color.azkari_text_muted));
         }
         if (btnCancel != null) {
-            Utils.setText(btnCancel, getString(R.string.cancel));
+            btnCancel.setText(getString(R.string.cancel));
         }
         if (btnSave != null) {
-            Utils.setText(btnSave, getString(R.string.add_tasbeeh_save));
+            btnSave.setText(getString(R.string.add_tasbeeh_save));
         }
 
         edt.setGravity((isRtl ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL);
@@ -630,7 +624,7 @@ public class Menu extends Activity {
                 if (tvCharCount != null) {
                     tvCharCount.setText(len + " / 50");
                     tvCharCount.setTextColor(Menu.this.getColor(
-                            len >= 45 ? R.color.azkari_gold : R.color.azkari_text_muted));
+                            len >= 50 ? R.color.azkari_danger_text : R.color.azkari_text_muted));
                 }
                 if (len > 0 && txvRequiered != null && txvRequiered.getVisibility() == View.VISIBLE) {
                     txvRequiered.setVisibility(View.GONE);
@@ -661,14 +655,14 @@ public class Menu extends Activity {
                 public void onClick(View v) {
                     String tasbehaTxt = edt.getText().toString().trim();
                     if (tasbehaTxt.isEmpty()) {
-                        txvRequiered.setGravity(Gravity.CENTER);
-                        Utils.setText(txvRequiered, Menu.this.getString(R.string.requiered));
+                        txvRequiered.setGravity(Gravity.START);
+                        txvRequiered.setText(Menu.this.getString(R.string.requiered));
                         txvRequiered.setVisibility(View.VISIBLE);
                         return;
                     }
                     if (tasbehaTxt.length() > 50) {
-                        txvRequiered.setGravity(Gravity.CENTER);
-                        Utils.setText(txvRequiered, Menu.this.getString(R.string.reachLimit));
+                        txvRequiered.setGravity(Gravity.START);
+                        txvRequiered.setText(Menu.this.getString(R.string.reachLimit));
                         txvRequiered.setVisibility(View.VISIBLE);
                         return;
                     }

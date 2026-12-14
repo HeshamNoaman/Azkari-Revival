@@ -1,8 +1,5 @@
 package com.dot.azkari;
 
-import android.animation.ObjectAnimator;
-import android.animation.PropertyValuesHolder;
-import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -18,17 +15,16 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Vibrator;
 import android.view.GestureDetector;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.Chronometer;
 import android.widget.CompoundButton;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -50,7 +46,6 @@ public class Prayers extends Activity {
     Date applicationPauseDate;
     Date applicationResumeDate;
     private ImageButton audioBtn;
-    private ObjectAnimator autoPlayPulseAnimator;
     private Boolean canPlaySound;
     private Boolean canVibrate;
     private String categoryId;
@@ -309,53 +304,29 @@ public class Prayers extends Activity {
         });
     }
 
-    private void stopAutoPlayPulse(ToggleButton btn) {
-        if (this.autoPlayPulseAnimator != null) {
-            this.autoPlayPulseAnimator.cancel();
-            this.autoPlayPulseAnimator = null;
-        }
-        if (btn != null) {
-            btn.setScaleX(1.0f);
-            btn.setScaleY(1.0f);
-            btn.setAlpha(1.0f);
-        }
-    }
-
     private void updateAutoPlayButtonVisual(ToggleButton btn, boolean isActive) {
         if (btn == null) {
             return;
         }
-        stopAutoPlayPulse(btn);
         btn.setLayoutDirection(DialogHelper.isRtlLanguage()
                 ? View.LAYOUT_DIRECTION_RTL
                 : View.LAYOUT_DIRECTION_LTR);
         int iconSize = DialogHelper.dp(this, 16);
         int padH = DialogHelper.dp(this, 18);
         int padV = DialogHelper.dp(this, 8);
+        btn.setTextColor(Color.WHITE);
         if (isActive) {
             btn.setBackgroundResource(R.drawable.bg_btn_emerald_active);
             btn.setPaddingRelative(padH, padV, padH, padV);
-            btn.setTextColor(Color.WHITE);
             Drawable stopIcon = getDrawable(R.drawable.ic_stop_white);
             if (stopIcon != null) {
                 stopIcon.setBounds(0, 0, iconSize, iconSize);
             }
             btn.setCompoundDrawablesRelative(stopIcon, null, null, null);
-            this.autoPlayPulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
-                    btn,
-                    PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 1.04f),
-                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 1.04f),
-                    PropertyValuesHolder.ofFloat(View.ALPHA, 1.0f, 0.92f));
-            this.autoPlayPulseAnimator.setDuration(950L);
-            this.autoPlayPulseAnimator.setRepeatMode(ValueAnimator.REVERSE);
-            this.autoPlayPulseAnimator.setRepeatCount(ValueAnimator.INFINITE);
-            this.autoPlayPulseAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
-            this.autoPlayPulseAnimator.start();
         } else {
             btn.setBackgroundResource(R.drawable.bg_btn_autoplay_idle);
             btn.setPaddingRelative(padH, padV, padH, padV);
-            btn.setTextColor(getColor(R.color.azkari_gold));
-            Drawable playIcon = getDrawable(R.drawable.ic_play_gold);
+            Drawable playIcon = getDrawable(R.drawable.ic_play_sky);
             if (playIcon != null) {
                 playIcon.setBounds(0, 0, iconSize, iconSize);
             }
@@ -651,7 +622,11 @@ public class Prayers extends Activity {
     private void initializeToggleBtn() {
         this.tbtAutoPlay = (ToggleButton) findViewById(R.id.tbtAutoPlay);
         if (this.tbtAutoPlay != null) {
-            Utils.setText(this.tbtAutoPlay, getString(R.string.stopAutoPlay), getString(R.string.startAutoPlay));
+            String stopLabel = getString(R.string.stopAutoPlay);
+            String startLabel = getString(R.string.startAutoPlay);
+            this.tbtAutoPlay.setTextOn(stopLabel);
+            this.tbtAutoPlay.setTextOff(startLabel);
+            this.tbtAutoPlay.setText(startLabel);
             updateAutoPlayButtonVisual(this.tbtAutoPlay, false);
         }
     }
@@ -810,22 +785,18 @@ public class Prayers extends Activity {
 
         TextView tvPauseTitle = (TextView) layout.findViewById(R.id.tvPauseTitle);
         if (tvPauseTitle != null) {
-            Utils.setText(tvPauseTitle, getString(R.string.pause_dialog_title));
-        }
-        TextView tvPauseSubtitle = (TextView) layout.findViewById(R.id.tvPauseSubtitle);
-        if (tvPauseSubtitle != null) {
-            Utils.setText(tvPauseSubtitle, getString(R.string.pause_dialog_subtitle));
+            tvPauseTitle.setText(getString(R.string.pause_dialog_title));
         }
         TextView tvSessionName = (TextView) layout.findViewById(R.id.tvPauseSessionName);
         if (tvSessionName != null) {
             String name = (this.prayerCategoryName != null && !this.prayerCategoryName.isEmpty())
                     ? this.prayerCategoryName
                     : (this.txvPrayerTitle != null ? this.txvPrayerTitle.getText().toString() : "");
-            Utils.setText(tvSessionName, name);
+            tvSessionName.setText(name);
         }
         TextView tvCountLabel = (TextView) layout.findViewById(R.id.tvPauseCountLabel);
         if (tvCountLabel != null) {
-            Utils.setText(tvCountLabel, getString(R.string.pause_label_count));
+            tvCountLabel.setText(getString(R.string.pause_label_count));
         }
         TextView tvSessionCount = (TextView) layout.findViewById(R.id.tvPauseSessionCount);
         if (tvSessionCount != null) {
@@ -837,7 +808,7 @@ public class Prayers extends Activity {
         }
         TextView tvTimeLabel = (TextView) layout.findViewById(R.id.tvPauseTimeLabel);
         if (tvTimeLabel != null) {
-            Utils.setText(tvTimeLabel, getString(R.string.pause_label_time));
+            tvTimeLabel.setText(getString(R.string.pause_label_time));
         }
         TextView tvSessionTime = (TextView) layout.findViewById(R.id.tvPauseSessionTime);
         if (tvSessionTime != null) {
@@ -847,55 +818,29 @@ public class Prayers extends Activity {
         Button btnResume = (Button) layout.findViewById(R.id.btnPauseResume);
         if (btnResume != null) {
             btnResume.setVisibility(View.VISIBLE);
-            Utils.setText(btnResume, getString(R.string.pause_dialog_resume));
+            btnResume.setText(getString(R.string.pause_dialog_resume));
         }
-        Button btnFinishSave = (Button) layout.findViewById(R.id.btnFinishSave);
-        if (btnFinishSave != null) {
-            Utils.setText(btnFinishSave, getString(R.string.pause_dialog_finish));
-        }
-        View badgeContainer = layout.findViewById(R.id.relativeLayout1);
-        ImageView imgPlay = (ImageView) layout.findViewById(R.id.imgPlay);
 
         final Dialog dialog = DialogHelper.createDialog(this, layout, false);
         dialog.setCancelable(true);
-        View.OnClickListener resumeListener = new View.OnClickListener() { // from class: com.dot.azkari.Prayers.20
-            @Override // android.view.View.OnClickListener
-            public void onClick(View arg0) {
-                if (dialog.isShowing()) {
-                    dialog.dismiss();
-                }
-                Prayers.this.pauseDialog = null;
-                Prayers.this.pauseDialogShown = false;
-                if (Prayers.isPlayingAudio && Prayers.this.player != null) {
-                    try {
-                        Prayers.this.player.start();
-                    } catch (Exception ignored) {
-                    }
-                }
-                if (Prayers.this.timer != null) {
-                    Prayers.this.timer.start();
-                }
-            }
-        };
-        if (badgeContainer != null) {
-            badgeContainer.setOnClickListener(resumeListener);
-        }
-        if (imgPlay != null) {
-            imgPlay.setOnClickListener(resumeListener);
-        }
         if (btnResume != null) {
-            btnResume.setOnClickListener(resumeListener);
-        }
-        if (btnFinishSave != null) {
-            btnFinishSave.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
+            btnResume.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Prayers.20
+                @Override // android.view.View.OnClickListener
+                public void onClick(View arg0) {
                     if (dialog.isShowing()) {
                         dialog.dismiss();
                     }
                     Prayers.this.pauseDialog = null;
                     Prayers.this.pauseDialogShown = false;
-                    Prayers.this.finish();
+                    if (Prayers.isPlayingAudio && Prayers.this.player != null) {
+                        try {
+                            Prayers.this.player.start();
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    if (Prayers.this.timer != null) {
+                        Prayers.this.timer.start();
+                    }
                 }
             });
         }
@@ -923,31 +868,41 @@ public class Prayers extends Activity {
         String prayerID = tag.toString();
         LayoutInflater layoutInflater = (LayoutInflater) getSystemService("layout_inflater");
         View layout = layoutInflater.inflate(R.layout.prefer_dialog, (ViewGroup) null);
+        boolean isRtl = DialogHelper.isRtlLanguage();
+        layout.setLayoutDirection(isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+
         Button btnClose = (Button) layout.findViewById(R.id.btnPreferClose);
-        Utils.setText(btnClose, getString(R.string.back));
+        if (btnClose != null) {
+            btnClose.setText(getString(R.string.back));
+        }
         TextView tvTitle = (TextView) layout.findViewById(R.id.tvPreferTitle);
-        Utils.setText(tvTitle, getString(R.string.preferDialogTitle));
+        if (tvTitle != null) {
+            tvTitle.setText(getString(R.string.preferDialogTitle));
+            tvTitle.setGravity(Gravity.START);
+            tvTitle.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        }
         TextView tvPreTxt = (TextView) layout.findViewById(R.id.tvPreferTxt);
         Azkar_DB_Adapter.open();
         String preferText = Azkar_DB_Adapter.select_prayer_prefer_by_prayerId(prayerID);
         Azkar_DB_Adapter.close();
-        Utils.setText(tvPreTxt, preferText != null ? preferText : XmlPullParser.NO_NAMESPACE);
-        if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.RTL) {
-            tvPreTxt.setGravity(5);
-        } else if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
-            tvPreTxt.setGravity(3);
+        if (tvPreTxt != null) {
+            tvPreTxt.setText(preferText != null ? preferText : XmlPullParser.NO_NAMESPACE);
+            tvPreTxt.setGravity(Gravity.START);
+            tvPreTxt.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         }
         final Dialog dialog = DialogHelper.createDialog(this, layout, true);
         dialog.setCancelable(true);
-        btnClose.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Prayers.22
-            @Override // android.view.View.OnClickListener
-            public void onClick(View arg0) {
-                if (dialog.isShowing()) {
-                    dialog.dismiss();
+        if (btnClose != null) {
+            btnClose.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.Prayers.22
+                @Override // android.view.View.OnClickListener
+                public void onClick(View arg0) {
+                    if (dialog.isShowing()) {
+                        dialog.dismiss();
+                    }
+                    Prayers.this.preferDialog = null;
                 }
-                Prayers.this.preferDialog = null;
-            }
-        });
+            });
+        }
         dialog.setOnCancelListener(new DialogInterface.OnCancelListener() { // from class: com.dot.azkari.Prayers.23
             @Override // android.content.DialogInterface.OnCancelListener
             public void onCancel(DialogInterface d) {
@@ -1033,7 +988,6 @@ public class Prayers extends Activity {
 
     @Override // android.app.Activity
     protected void onDestroy() {
-        stopAutoPlayPulse(this.tbtAutoPlay);
         if (this.pauseDialog != null && this.pauseDialog.isShowing()) {
             this.pauseDialog.dismiss();
         }

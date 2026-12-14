@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog_card"
     android:orientation="vertical"
-    android:padding="22dp">
+    android:padding="24dp">
 
     <RelativeLayout
         android:id="@+id/relativeLayout1"
@@ -18,16 +18,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
-            android:gravity="center"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
+            android:gravity="start"
+            android:textAlignment="viewStart"
             android:textColor="@color/azkari_text_body"
-            android:textSize="16sp" />
+            android:textSize="15.5sp" />
 
         <TextView
             android:id="@+id/tvEmptyText"
             android:layout_width="match_parent"
-            android:layout_height="16dp"
+            android:layout_height="18dp"
             android:layout_below="@+id/tvConfirm"
             android:text="" />
 
@@ -36,13 +35,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_below="@+id/tvEmptyText"
-            android:gravity="center">
+            android:gravity="end">
 
             <TableRow
                 android:id="@+id/tableRow1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center" />
+                android:gravity="end" />
         </TableLayout>
     </RelativeLayout>
 </LinearLayout>

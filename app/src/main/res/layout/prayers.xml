@@ -193,15 +193,16 @@
                 android:layout_centerInParent="true"
                 android:background="@drawable/bg_btn_autoplay_idle"
                 android:drawablePadding="8dp"
-                android:elevation="4dp"
+                android:elevation="0dp"
                 android:gravity="center"
                 android:minHeight="42dp"
                 android:paddingStart="18dp"
                 android:paddingTop="8dp"
                 android:paddingEnd="18dp"
                 android:paddingBottom="8dp"
+                android:stateListAnimator="@null"
                 android:textAllCaps="false"
-                android:textColor="@color/azkari_gold"
+                android:textColor="@color/azkari_text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 

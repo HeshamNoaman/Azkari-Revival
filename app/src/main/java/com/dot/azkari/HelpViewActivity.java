@@ -30,6 +30,10 @@ public class HelpViewActivity extends Activity {
 
     private void initializeHeader() {
         TextView txv = (TextView) findViewById(R.id.txv_helpViewHeader);
+        boolean isRtl = DialogHelper.isRtlLanguage();
+        txv.setGravity(isRtl
+                ? (Gravity.RIGHT | Gravity.CENTER_VERTICAL)
+                : (Gravity.LEFT | Gravity.CENTER_VERTICAL));
         if (helpTopic != null) {
             Utils.setText(txv, helpTopic);
         }

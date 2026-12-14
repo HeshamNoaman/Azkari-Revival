@@ -47,21 +47,6 @@ public class TasksDetailsAdapter extends BaseAdapter {
         }
     }
 
-    private void bindTaskPercentBadge(TextView tvPercent, Task task, int weightAnswer) {
-        if (tvPercent == null) {
-            return;
-        }
-        int percent = TasksDBAdapter.computeTaskPercent(task, weightAnswer);
-        tvPercent.setText(percent + "%");
-        if (percent >= 100) {
-            tvPercent.setTextColor(this.ctx.getColor(R.color.azkari_emerald_bright));
-        } else if (percent > 0) {
-            tvPercent.setTextColor(this.ctx.getColor(R.color.azkari_gold));
-        } else {
-            tvPercent.setTextColor(this.ctx.getColor(R.color.azkari_text_muted));
-        }
-    }
-
     @Override // android.widget.Adapter
     public int getCount() {
         return this.list != null ? this.list.size() : 0;
@@ -106,7 +91,6 @@ public class TasksDetailsAdapter extends BaseAdapter {
             Log.i("ListTasks", "  reused");
         }
 
-        final TextView tvPercent = (TextView) view.findViewById(R.id.tvTaskPercent);
         String taskTitle = task.getText() != null ? task.getText().trim() : "";
 
         if (task.getViewType() == Task.ViewType.Numeric) {
@@ -114,7 +98,6 @@ public class TasksDetailsAdapter extends BaseAdapter {
             if (tvTitle != null) {
                 Utils.setText(tvTitle, taskTitle);
             }
-            bindTaskPercentBadge(tvPercent, task, dTask.getWeightAnswer());
             EditText t2v = (EditText) view.findViewById(R.id.etValue);
             if (t2v != null) {
                 Object prevWatcher = t2v.getTag();
@@ -148,7 +131,6 @@ public class TasksDetailsAdapter extends BaseAdapter {
                             dTask.setWeightAnswer(val);
                             dTask.setCalculatedWeight(task.getWeight() * val);
                             TasksDBAdapter.getInstance(TasksDetailsAdapter.this.ctx).UpdateDailyTask(dTask);
-                            bindTaskPercentBadge(tvPercent, task, val);
                             notifyProgressChanged();
                         }
                     }
@@ -161,7 +143,6 @@ public class TasksDetailsAdapter extends BaseAdapter {
             tsv.setTag(dTask);
             TextView taskNameTextView = (TextView) view.findViewById(R.id.tvTaskName);
             Utils.setText(taskNameTextView, taskTitle);
-            bindTaskPercentBadge(tvPercent, task, dTask.getWeightAnswer());
             tsv.setOnClickListener(new View.OnClickListener() { // from class: com.arttech.ramadan.TasksDetailsAdapter.1
                 @Override // android.view.View.OnClickListener
                 public void onClick(View v) {
@@ -174,7 +155,6 @@ public class TasksDetailsAdapter extends BaseAdapter {
                         dTask2.setCalculatedWeight(0);
                     }
                     TasksDBAdapter.getInstance(TasksDetailsAdapter.this.ctx).UpdateDailyTask(dTask2);
-                    bindTaskPercentBadge(tvPercent, dTask2.getTask(), dTask2.getWeightAnswer());
                     notifyProgressChanged();
                 }
             });
@@ -183,7 +163,7 @@ public class TasksDetailsAdapter extends BaseAdapter {
             Button spin = (Button) view.findViewById(R.id.spinnerOptions);
             spin.setBackgroundResource(R.drawable.bg_pill_selector);
             spin.setTextColor(this.ctx.getColor(R.color.azkari_text_primary));
-            spin.setTextSize(13.0f);
+            spin.setTextSize(13.5f);
             TextView tv = (TextView) view.findViewById(R.id.tvTaskName);
             Utils.setText(tv, taskTitle);
             String[] rawOptions = dTask.getTask().getOption();
@@ -192,7 +172,6 @@ public class TasksDetailsAdapter extends BaseAdapter {
                     : 0;
             String currentLabel = rawOptions.length > 0 ? rawOptions[currentIdx].trim() : "";
             Utils.setText(spin, currentLabel);
-            bindTaskPercentBadge(tvPercent, task, currentIdx);
             spin.setOnClickListener(new View.OnClickListener() { // from class: com.arttech.ramadan.TasksDetailsAdapter.2
                 @Override // android.view.View.OnClickListener
                 public void onClick(View arg0) {
@@ -270,8 +249,6 @@ public class TasksDetailsAdapter extends BaseAdapter {
                 if (spinBtn != null) {
                     Utils.setText(spinBtn, options[index].trim());
                 }
-                TextView tvPercent = (TextView) visibleItem.findViewById(R.id.tvTaskPercent);
-                bindTaskPercentBadge(tvPercent, dTask.getTask(), index);
                 notifyProgressChanged();
                 return false;
             }

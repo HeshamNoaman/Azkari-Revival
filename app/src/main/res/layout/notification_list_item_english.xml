@@ -4,24 +4,48 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_card_surface"
-    android:minHeight="68dp"
+    android:minHeight="72dp"
     android:padding="14dp">
 
     <ImageView
         android:id="@+id/notification_icon"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_alignParentLeft="true"
         android:layout_centerVertical="true"
+        android:contentDescription="@null"
         android:scaleType="fitCenter"
         android:src="@drawable/sleep" />
+
+    <TextView
+        android:id="@+id/tv_notification_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentRight="true"
+        android:layout_centerVertical="true"
+        android:background="@drawable/bg_toggle_off"
+        android:clickable="false"
+        android:focusable="false"
+        android:gravity="center"
+        android:minWidth="60dp"
+        android:minHeight="30dp"
+        android:paddingLeft="12dp"
+        android:paddingTop="4dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="4dp"
+        android:text="@string/setting_off"
+        android:textColor="@color/azkari_text_secondary"
+        android:textSize="12sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tv_zeker_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignTop="@+id/notification_icon"
-        android:layout_marginLeft="10dp"
+        android:layout_marginLeft="12dp"
+        android:layout_marginRight="10dp"
+        android:layout_toLeftOf="@+id/tv_notification_status"
         android:layout_toRightOf="@+id/notification_icon"
         android:gravity="left"
         android:text=""
@@ -34,11 +58,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/tv_zeker_title"
-        android:layout_marginLeft="10dp"
+        android:layout_marginLeft="12dp"
         android:layout_marginTop="4dp"
+        android:layout_marginRight="10dp"
+        android:layout_toLeftOf="@+id/tv_notification_status"
         android:layout_toRightOf="@+id/notification_icon"
         android:gravity="left"
         android:text=""
         android:textColor="@color/azkari_text_secondary"
-        android:textSize="13sp" />
+        android:textSize="13.5sp" />
 </RelativeLayout>

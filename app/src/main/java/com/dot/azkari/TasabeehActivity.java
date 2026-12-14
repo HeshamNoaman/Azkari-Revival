@@ -426,19 +426,15 @@ public class TasabeehActivity extends Activity {
 
         TextView tvPauseTitle = (TextView) layout.findViewById(R.id.tvPauseTitle);
         if (tvPauseTitle != null) {
-            Utils.setText(tvPauseTitle, getString(R.string.pause_dialog_title));
-        }
-        TextView tvPauseSubtitle = (TextView) layout.findViewById(R.id.tvPauseSubtitle);
-        if (tvPauseSubtitle != null) {
-            Utils.setText(tvPauseSubtitle, getString(R.string.pause_dialog_subtitle));
+            tvPauseTitle.setText(getString(R.string.pause_dialog_title));
         }
         TextView tvSessionName = (TextView) layout.findViewById(R.id.tvPauseSessionName);
         if (tvSessionName != null) {
-            Utils.setText(tvSessionName, this.tasbeehName != null ? this.tasbeehName : "");
+            tvSessionName.setText(this.tasbeehName != null ? this.tasbeehName : "");
         }
         TextView tvCountLabel = (TextView) layout.findViewById(R.id.tvPauseCountLabel);
         if (tvCountLabel != null) {
-            Utils.setText(tvCountLabel, getString(R.string.pause_label_count));
+            tvCountLabel.setText(getString(R.string.pause_label_count));
         }
         TextView tvSessionCount = (TextView) layout.findViewById(R.id.tvPauseSessionCount);
         if (tvSessionCount != null) {
@@ -446,7 +442,7 @@ public class TasabeehActivity extends Activity {
         }
         TextView tvTimeLabel = (TextView) layout.findViewById(R.id.tvPauseTimeLabel);
         if (tvTimeLabel != null) {
-            Utils.setText(tvTimeLabel, getString(R.string.pause_label_time));
+            tvTimeLabel.setText(getString(R.string.pause_label_time));
         }
         TextView tvSessionTime = (TextView) layout.findViewById(R.id.tvPauseSessionTime);
         if (tvSessionTime != null) {
@@ -455,40 +451,18 @@ public class TasabeehActivity extends Activity {
 
         Button btnResume = (Button) layout.findViewById(R.id.btnPauseResume);
         if (btnResume != null) {
-            Utils.setText(btnResume, getString(R.string.pause_dialog_resume));
+            btnResume.setText(getString(R.string.pause_dialog_resume));
         }
-        Button btnFinishSave = (Button) layout.findViewById(R.id.btnFinishSave);
-        if (btnFinishSave != null) {
-            Utils.setText(btnFinishSave, getString(R.string.pause_dialog_finish));
-        }
-        View badgeContainer = layout.findViewById(R.id.relativeLayout1);
-        ImageView imgPlay = (ImageView) layout.findViewById(R.id.imgPlay);
 
         final Dialog dialog = DialogHelper.createDialog(this, layout, false);
         dialog.setCancelable(true);
 
-        View.OnClickListener resumeListener = new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                TasabeehActivity.this.dismissPauseDialog();
-                TasabeehActivity.this.enableAll();
-            }
-        };
-        if (badgeContainer != null) {
-            badgeContainer.setOnClickListener(resumeListener);
-        }
-        if (imgPlay != null) {
-            imgPlay.setOnClickListener(resumeListener);
-        }
         if (btnResume != null) {
-            btnResume.setOnClickListener(resumeListener);
-        }
-        if (btnFinishSave != null) {
-            btnFinishSave.setOnClickListener(new View.OnClickListener() {
+            btnResume.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     TasabeehActivity.this.dismissPauseDialog();
-                    finish();
+                    TasabeehActivity.this.enableAll();
                 }
             });
         }

@@ -22,8 +22,9 @@
         android:paddingTop="8dp"
         android:paddingRight="14dp"
         android:paddingBottom="8dp"
+        android:stateListAnimator="@null"
         android:textAllCaps="false"
-        android:textColor="@color/azkari_gold"
+        android:textColor="@color/azkari_primary"
         android:textSize="14sp"
         android:textStyle="bold" />
 

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="azkariNativeShareingBody">أذكاري تطبيق رائع يساعدك على قراءة الأذكار اليومية على هاتفك المحمول .\n\nرابط أذكاري :\nhttp://azkari.arttech.ps\n\nصفحة أذكاري على الفيسبوك :\nhttp://www.facebook.com/azkariapp\n\nصفحة أذكاري على تويتر :\nhttp://twitter.com/Azkari_MobApp</string>
+    <string name="azkariNativeShareingBody">تطبيق أذكاري (Azkari) — رفيقك اليومي لأذكار الصباح والمساء بالتشغيل التلقائي الصوتي، والمسبحة التفاعلية، ومهام رمضان مجاناً وبدون إنترنت.\n\nالموقع الرسمي والتحميل:\nhttps://heshamnoaman.github.io/Azkari-Revival/\n\nفيديو التعريف بالتطبيق:\nhttps://www.youtube.com/watch?v=59vJJOiJ6xQ\n\nصفحة المشروع على GitHub:\nhttps://github.com/HeshamNoaman/Azkari-Revival</string>
     <string name="hello">Hello World, Menu!</string>
-    <string name="azkariShareingVia">Select an action for sharing Azkari :</string>
-    <string name="shareingVia">Select an action for sharing prayer :</string>
+    <string name="azkariShareingVia">مشاركة تطبيق أذكاري عبر</string>
+    <string name="shareingVia">مشاركة الذكر عبر</string>
     <string name="updateText">تحديث متوفر</string>
     <string name="updatedata">إصدار محدث من التطبيق متاح للتنزيل</string>
     <string name="appName">اسـم التطبيق</string>

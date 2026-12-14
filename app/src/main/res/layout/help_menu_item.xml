@@ -1,24 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="horizontal"
     android:id="@+id/lil_helpItem"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:background="@drawable/bg_card_surface"
     android:gravity="center_vertical"
-    android:paddingLeft="16dp"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
     android:paddingTop="14dp"
-    android:paddingRight="16dp"
-    android:paddingBottom="14dp"
-    android:minHeight="54dp"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:paddingEnd="14dp"
+    android:paddingBottom="14dp">
+
     <TextView
         android:id="@+id/txv_helpMenuItem"
-        android:textSize="16sp"
-        android:textColor="@color/azkari_text_primary"
-        android:textStyle="bold"
-        android:gravity="right|center_vertical"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="start|center_vertical"
+        android:includeFontPadding="true"
         android:text=""
-        android:includeFontPadding="true"/>
+        android:textColor="@color/azkari_text_primary"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <ImageView
+        android:id="@+id/iv_helpChevron"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginStart="10dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_chevron_end"
+        android:tint="@color/azkari_primary" />
 </LinearLayout>

@@ -3,7 +3,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:minHeight="48dp"
-    android:padding="12dp">
+    android:paddingStart="12dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="8dp">
 
     <RadioButton
         android:id="@+id/radiobutton"
@@ -11,7 +14,7 @@
         android:layout_height="wrap_content"
         android:layout_alignParentLeft="true"
         android:layout_centerVertical="true"
-        android:buttonTint="@color/azkari_gold"
+        android:buttonTint="@color/azkari_primary"
         android:focusable="false"
         android:focusableInTouchMode="false" />
 
@@ -24,6 +27,6 @@
         android:layout_toRightOf="@+id/radiobutton"
         android:gravity="left"
         android:text=""
-        android:textColor="@color/azkari_text_primary"
-        android:textSize="16sp" />
+        android:textColor="@color/azkari_text_body"
+        android:textSize="15.5sp" />
 </RelativeLayout>

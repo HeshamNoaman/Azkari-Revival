@@ -5,26 +5,45 @@
     android:fitsSystemWindows="true"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-    <TextView
-        android:id="@+id/txv__Header"
-        style="@style/AzkariScreenHeader"
-        android:paddingLeft="52dp"
-        android:paddingRight="52dp"
+    <LinearLayout
+        android:id="@+id/llTasksHeader"
+        android:orientation="vertical"
+        android:background="@color/azkari_surface_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"/>
-    <Button
-        android:id="@+id/Info"
-        android:background="@android:drawable/ic_dialog_info"
-        android:backgroundTint="@color/azkari_gold"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:layout_marginRight="16dp"
-        android:layout_marginTop="13dp"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentRight="true"/>
+        android:layout_alignParentTop="true">
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp">
+            <TextView
+                android:id="@+id/txv__Header"
+                style="@style/AzkariScreenHeader"
+                android:textColor="@color/azkari_text_primary"
+                android:gravity="center"
+                android:paddingLeft="56dp"
+                android:paddingRight="56dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"/>
+            <ImageButton
+                android:id="@+id/Info"
+                android:src="@drawable/ic_menu_about"
+                android:tint="@color/azkari_text_secondary"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:scaleType="centerInside"
+                android:contentDescription="@string/info_title"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginRight="8dp"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true"/>
+        </RelativeLayout>
+        <View
+            android:background="@color/azkari_divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"/>
+    </LinearLayout>
     <ListView
         android:id="@+id/ListTasksDays"
         android:background="#00000000"
@@ -38,5 +57,5 @@
         android:cacheColorHint="#00000000"
         android:divider="@drawable/divider_gold_subtle"
         android:dividerHeight="1dp"
-        android:layout_below="@+id/txv__Header"/>
+        android:layout_below="@+id/llTasksHeader"/>
 </RelativeLayout>

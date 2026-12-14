@@ -48,8 +48,8 @@
                 android:text=""/>
             <TextView
                 android:id="@+id/tvCatSummary"
-                android:textSize="12sp"
-                android:textColor="@color/azkari_text_muted"
+                android:textSize="13sp"
+                android:textColor="@color/azkari_text_secondary"
                 android:gravity="left|center_vertical"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -63,7 +63,7 @@
         android:id="@+id/pbCatProgress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="7dp"
+        android:layout_height="6dp"
         android:layout_marginTop="10dp"
         android:max="100"
         android:progress="0"

@@ -11,6 +11,7 @@ import android.widget.TextView;
 import com.dot.azkari.R;
 import com.dot.azkari.Utils;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.Map;
 
 /* JADX INFO: loaded from: classes.dex */
@@ -78,7 +79,9 @@ public class ListDaysAdapter extends BaseAdapter {
             imgIcon.setImageResource(resId);
         }
         TextView tvPrecentage = (TextView) convertView.findViewById(R.id.tvPrecentage);
-        Utils.setText(tvPrecentage, percentage + "%");
+        tvPrecentage.setText(String.format(Locale.US, "%d%%", Integer.valueOf(percentage)));
+        tvPrecentage.setTextColor(this.ctx.getColor(
+                percentage > 0 ? R.color.azkari_emerald_bright : R.color.azkari_text_muted));
         return convertView;
     }
 }

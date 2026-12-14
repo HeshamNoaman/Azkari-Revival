@@ -3,7 +3,11 @@ package com.arttech.custom.dialogs;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +16,7 @@ import android.widget.ListView;
 import android.widget.RadioButton;
 import android.widget.TextView;
 import com.dot.arabic.ArabicUtilities;
+import com.dot.azkari.DialogHelper;
 import com.dot.azkari.R;
 import com.dot.constants.ApplicationConstants;
 
@@ -46,9 +51,9 @@ public class CustomSpinnerDialogAdapter extends ArrayAdapter<String> {
         View row_view;
         LayoutInflater inflater = (LayoutInflater) this.context.getSystemService("layout_inflater");
         if ("english".equals(this.language)) {
-            row_view = inflater.inflate(R.layout.listviewlayoutenglish, (ViewGroup) null);
+            row_view = inflater.inflate(R.layout.listviewlayoutenglish, parent, false);
         } else {
-            row_view = inflater.inflate(R.layout.listviewlayoutarabic, (ViewGroup) null);
+            row_view = inflater.inflate(R.layout.listviewlayoutarabic, parent, false);
         }
         TextView tv_data = (TextView) row_view.findViewById(R.id.label);
         if (ApplicationConstants.SYSTEM_TYPE_FACES.isEmpty()) {
@@ -73,11 +78,31 @@ public class CustomSpinnerDialogAdapter extends ArrayAdapter<String> {
         }
         RadioButton radioButton = (RadioButton) row_view.findViewById(R.id.radiobutton);
         radioButton.setTag(Integer.valueOf(position));
-        if (this.items[position] != null && this.items[position].equals(this.selected_item)) {
+        ColorStateList radioTint = new ColorStateList(
+                new int[][]{
+                        new int[]{android.R.attr.state_checked},
+                        new int[]{-android.R.attr.state_checked}
+                },
+                new int[]{
+                        this.context.getColor(R.color.azkari_primary),
+                        this.context.getColor(R.color.azkari_text_secondary)
+                }
+        );
+        radioButton.setButtonTintList(radioTint);
+
+        boolean isSelected = this.items[position] != null && this.items[position].equals(this.selected_item);
+        GradientDrawable rowBg = new GradientDrawable();
+        rowBg.setShape(GradientDrawable.RECTANGLE);
+        rowBg.setCornerRadius(DialogHelper.dp(this.context, 12));
+        rowBg.setColor(isSelected ? this.context.getColor(R.color.azkari_primary_container) : Color.TRANSPARENT);
+        row_view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x26FFFFFF), rowBg, null));
+
+        if (isSelected) {
             radioButton.setChecked(true);
-            tv_data.setTextColor(this.context.getColor(R.color.azkari_gold));
-        } else {
             tv_data.setTextColor(this.context.getColor(R.color.azkari_text_primary));
+        } else {
+            radioButton.setChecked(false);
+            tv_data.setTextColor(this.context.getColor(R.color.azkari_text_body));
         }
         radioButton.setOnClickListener(new View.OnClickListener() { // from class: com.arttech.custom.dialogs.CustomSpinnerDialogAdapter.1
             @Override // android.view.View.OnClickListener

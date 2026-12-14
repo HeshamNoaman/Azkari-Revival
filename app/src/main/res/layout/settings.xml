@@ -11,14 +11,12 @@
         style="@style/AzkariScreenHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/azkari_surface_bar"
         android:text="@string/settings_Option_Item" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginLeft="16dp"
-        android:layout_marginRight="16dp"
-        android:layout_marginBottom="10dp"
         android:background="@drawable/divider_gold_subtle" />
 
     <ListView
@@ -32,8 +30,8 @@
         android:divider="@android:color/transparent"
         android:dividerHeight="10dp"
         android:listSelector="@android:color/transparent"
-        android:paddingLeft="14dp"
-        android:paddingTop="4dp"
-        android:paddingRight="14dp"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="16dp" />
 </LinearLayout>

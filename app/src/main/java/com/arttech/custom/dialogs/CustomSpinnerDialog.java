@@ -6,11 +6,14 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.AdapterView;
+import android.widget.Button;
 import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.RadioButton;
@@ -41,13 +44,33 @@ public class CustomSpinnerDialog extends Activity {
         Window window = getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            DisplayMetrics dm = getResources().getDisplayMetrics();
+            int maxW = DialogHelper.dp(this, 400);
+            int targetW = Math.min((int) (dm.widthPixels * 0.88f), maxW);
+            window.setLayout(targetW, ViewGroup.LayoutParams.WRAP_CONTENT);
+            window.setGravity(Gravity.CENTER);
         }
         initializeVariablesFromExtras();
         if (this.items == null) {
             finish();
             return;
         }
-        setDialogTitle();
+        boolean isRtl = !"english".equals(this.language) && DialogHelper.isRtlLanguage();
+        View root = findViewById(R.id.spinnerDialogRoot);
+        if (root != null) {
+            root.setLayoutDirection(isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        }
+        Button btnCancel = (Button) findViewById(R.id.btn_spinner_cancel);
+        if (btnCancel != null) {
+            btnCancel.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    CustomSpinnerDialog.this.setResult(RESULT_CANCELED);
+                    CustomSpinnerDialog.this.finish();
+                }
+            });
+        }
+        setDialogTitle(isRtl);
         initializeListView();
     }
 
@@ -96,18 +119,21 @@ public class CustomSpinnerDialog extends Activity {
         this.listview = (ListView) findViewById(R.id.lv_items);
     }
 
-    private void setDialogTitle() {
+    private void setDialogTitle(boolean isRtl) {
         if (this.title_string != null && !this.title_string.trim().isEmpty()) {
             TableRow tbl_row = (TableRow) findViewById(R.id.tblrow);
             TextView tv_title = new TextView(this);
             Utils.setText(tv_title, this.title_string);
             tv_title.setBackgroundColor(Color.TRANSPARENT);
-            tv_title.setGravity(Gravity.CENTER);
-            tv_title.setTextColor(getColor(R.color.azkari_gold));
-            tv_title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19.0f);
+            tv_title.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+            tv_title.setTextColor(getColor(R.color.azkari_text_primary));
+            tv_title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20.0f);
             tv_title.setTypeface(Typeface.DEFAULT_BOLD);
-            int padBottom = DialogHelper.dp(this, 10);
+            int padBottom = DialogHelper.dp(this, 12);
             tv_title.setPadding(0, 0, 0, padBottom);
+            TableRow.LayoutParams lp = new TableRow.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            tv_title.setLayoutParams(lp);
             tbl_row.addView(tv_title);
         }
     }
