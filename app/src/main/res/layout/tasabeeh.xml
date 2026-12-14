@@ -77,21 +77,6 @@
                 android:focusable="false"
                 android:layout_below="@+id/lnyCounts"
                 android:layout_centerHorizontal="true"/>
-            <TextView
-                android:id="@+id/tvTasbeehHint"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/imgvMasbaha"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="18dp"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:gravity="center"
-                android:text="@string/tasbeeh_tap_hint"
-                android:textColor="@color/azkari_text_secondary"
-                android:textSize="13sp"
-                android:clickable="false"
-                android:focusable="false"/>
             <LinearLayout
                 android:id="@+id/shahedBanner"
                 android:orientation="horizontal"
@@ -159,6 +144,19 @@
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:layout_centerInParent="true"/>
+            <ImageButton
+                android:id="@+id/btnTasbeehInfo"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_toLeftOf="@+id/btnIsMutable"
+                android:layout_centerVertical="true"
+                android:layout_marginRight="6dp"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_menu_about"
+                android:tint="@color/azkari_text_secondary"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/tasbeeh_tip_title"/>
             <Button
                 android:id="@+id/btnIsMutable"
                 android:layout_width="wrap_content"

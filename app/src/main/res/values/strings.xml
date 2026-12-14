@@ -167,4 +167,8 @@
     <string name="reset_all_done">تم تصفير السجل بالكامل</string>
     <string name="ramadan_day_progress">إنجاز اليوم: %1$d%%</string>
     <string name="ramadan_tasks_summary">%1$d من %2$d بدأتها</string>
+    <string name="tasbeeh_tip_title">طريقة الاستخدام</string>
+    <string name="tasbeeh_tip_body">انقر أو اسحب في أي مكان على منطقة المسبحة للتسبيح. يمكنك أيضاً تفعيل الشاهد كل ١١ تسبيحة أو كتم الصوت أو إيقاف الجلسة مؤقتاً من الشريط السفلي.</string>
+    <string name="prayers_tip_title">طريقة الاستخدام</string>
+    <string name="prayers_tip_body">انقر في أي مكان على نص الذكر للعدّ أو الانتقال للتالي، واسحب يميناً أو يساراً للتنقل بين الأذكار، أو اضغط «بدء التشغيل التلقائي» للاستماع المتواصل.</string>
 </resources>

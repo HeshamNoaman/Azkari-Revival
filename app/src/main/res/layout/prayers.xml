@@ -145,6 +145,20 @@
                 android:background="@drawable/native_share_prayers" />
 
             <ImageButton
+                android:id="@+id/btnPrayerInfo"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_toRightOf="@+id/imgbtnNativeShare"
+                android:layout_centerVertical="true"
+                android:layout_marginLeft="6dp"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_menu_about"
+                android:tint="@color/azkari_text_secondary"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/prayers_tip_title" />
+
+            <ImageButton
                 android:id="@+id/imgbtnGoToNextPrayer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -219,21 +233,22 @@
     <RelativeLayout
         android:id="@+id/contentlayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_above="@+id/llynavegation"
         android:layout_below="@+id/par">
 
         <ViewFlipper
             android:id="@+id/flipper"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="8dp"
             android:flipInterval="2000">
 
             <ScrollView
                 android:id="@+id/scrollviewText"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="match_parent"
+                android:fillViewport="true">
 
                 <LinearLayout
                     android:id="@+id/linearLayout2"

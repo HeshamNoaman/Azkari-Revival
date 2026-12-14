@@ -24,6 +24,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.Chronometer;
 import android.widget.CompoundButton;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import com.dot.adapter.database.Azkar_DB_Adapter;
@@ -54,6 +55,7 @@ public class TasabeehActivity extends Activity {
     private Timer timer;
     private Vibrator vibrator;
     private Dialog pauseDialog;
+    private Dialog tipDialog;
     private AnimationDrawable msbhaAnimation;
     private ImageView imgvMasbaha;
     private TextView tvCounter;
@@ -124,6 +126,7 @@ public class TasabeehActivity extends Activity {
         initializeTvTsabeehName();
         initializeTasbeehCountAndTime();
         initializePauseButton();
+        initializeInfoButton();
         initilizeCheckBox();
         initilalizeMuteButton();
         initializeMasbahaAnimation();
@@ -384,6 +387,34 @@ public class TasabeehActivity extends Activity {
         });
     }
 
+    private void initializeInfoButton() {
+        ImageButton infoBtn = (ImageButton) findViewById(R.id.btnTasbeehInfo);
+        if (infoBtn == null) {
+            return;
+        }
+        infoBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                TasabeehActivity.this.dismissTipDialog();
+                TasabeehActivity.this.tipDialog = DialogHelper.showInfoDialog(
+                        TasabeehActivity.this,
+                        getString(R.string.tasbeeh_tip_title),
+                        getString(R.string.tasbeeh_tip_body),
+                        getString(R.string.ok),
+                        null);
+            }
+        });
+    }
+
+    private void dismissTipDialog() {
+        if (this.tipDialog != null) {
+            if (this.tipDialog.isShowing()) {
+                this.tipDialog.dismiss();
+            }
+            this.tipDialog = null;
+        }
+    }
+
     private void pauseCurrentActivity() {
         this.activePointerId = MotionEvent.INVALID_POINTER_ID;
         resetMasbahaScale();
@@ -570,6 +601,7 @@ public class TasabeehActivity extends Activity {
     protected void onStop() {
         this.mainHandler.removeCallbacks(this.hideShahedRunnable);
         dismissPauseDialog();
+        dismissTipDialog();
         super.onStop();
     }
 
@@ -577,6 +609,7 @@ public class TasabeehActivity extends Activity {
     protected void onDestroy() {
         this.mainHandler.removeCallbacks(this.hideShahedRunnable);
         dismissPauseDialog();
+        dismissTipDialog();
         if (this.isTimerStarted) {
             pauseTimer();
             if (this.endTimeString == null || this.endTimeString.isEmpty() || this.endTimeString.contains(":")) {
