@@ -27,6 +27,7 @@
         <item>@string/help_menu_item_main</item>
         <item>@string/help_menu_item_tsbeeh</item>
         <item>@string/help_menu_item_azkar</item>
+        <item>@string/help_menu_ramadan</item>
         <item>@string/help_menu_addTasbeeha</item>
         <item>@string/help_menu_deleteTasbeeha</item>
         <item>@string/help_menu_log</item>

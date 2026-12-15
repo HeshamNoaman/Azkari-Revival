@@ -38,17 +38,17 @@
     <string name="show_shahed">Show Shahed</string>
     <string name="zero_time">00:00:00</string>
     <string name="FontType">Font Style</string>
-    <string name="help_tsbeeh">Start using Al-Masbaha with the tasbeeha you selected, complete with a live counter and timer. Tap or swipe anywhere on the beads area to count. You can mute or unmute sound from the bottom bar, toggle Shahed every 11 counts, or pause and resume anytime. When you press Back, your counts and time are saved to the Log screen.</string>
+    <string name="help_tsbeeh">Start using Al-Masbaha with the tasbeeha you selected, complete with a live counter and timer. Tap or swipe anywhere on the beads area to count. You can mute or unmute sound from the bottom bar, toggle Shahed every 11 counts, tap the (i) icon for usage tips, or pause and resume anytime. When you press Back, your counts and time are saved to the Log screen.</string>
     <string name="help_menu_item_azkar">Al-Azkar</string>
-    <string name="help_azkar">This screen shows the chosen prayers sequentially according to their repetitions. You can share any prayer via the share button in the bottom bar, listen to recitations one by one or continuously using Autoplay, and tap the star icon to view the virtue and authentic source of the prayer. When you finish, your counter and timer are saved to the Log screen.</string>
+    <string name="help_azkar">This screen shows the chosen prayers sequentially according to their repetitions.\n• Tap anywhere on the prayer text to count or advance, and swipe left or right to move between prayers.\n• Tap Start Autoplay for continuous listening, use the bottom bar to toggle sound, vibration, or pause, or tap the star icon for Virtue &amp; Source.\n• You can also share a prayer or tap the (i) icon for usage tips. Completed sessions are saved automatically to the Log screen.</string>
     <string name="help_menu_addTasbeeha">Add Tasbeeha</string>
-    <string name="help_addTasbeeha">You can add a new Tasbeeha by tapping Add Tasbeeha at the bottom of the Tasabeeh tab. Enter the text of your custom tasbeeha and confirm to start using it in Al-Masbaha.</string>
+    <string name="help_addTasbeeha">You can add a new Tasbeeha by tapping Add Tasbeeha at the bottom of the Tasabeeh tab. Enter your custom text and tap Save to start using it in Al-Masbaha.</string>
     <string name="help_notifications">In this screen you can schedule daily notifications for Morning Prayers, Evening Prayers, Remembrance before sleeping, and Remembrance when waking up.\n\nLong press any item to disable its notification.</string>
     <string name="help_menu_deleteTasbeeha">Delete Tasbeeha</string>
     <string name="help_deleteTasbeeha">You can delete custom tasbeehat that you added. Long press the item you want to remove and confirm in the dialog.</string>
-    <string name="help_log">Open the options menu and choose Log to view counters and timers for all your prayers and tasabeeh. Tap any item to reset its counters.</string>
+    <string name="help_log">Open the options menu and choose Log to view counters and timers for all your prayers and tasabeeh. Tap any item to reset it, or tap Reset All in the top bar to reset all entries to zero.</string>
     <string name="help_menu_item_setting">Settings</string>
-    <string name="help_setting">Customize Azkari from Settings:\n• Language: Switch between Arabic and English.\n• Prayers text font size: Choose Medium, Large, or Extra Large.\n• Font style: Pick your preferred Arabic typeface.\n• Volume &amp; Vibration: Toggle sound effects and haptic feedback.</string>
+    <string name="help_setting">Customize Azkari from Settings:\n• Language: Switch between Arabic and English.\n• Font style (Arabic): Pick your preferred Arabic typeface.\n• Prayers text font size: Choose Medium, Large, or Extra Large.\n• Volume &amp; Vibration: Toggle sound effects and haptic feedback.</string>
     <string name="mediumFont">Medium</string>
     <string name="largeFont">Large</string>
     <string name="extraFont">Extra Large</string>
@@ -110,7 +110,7 @@
     <string name="startAutoPlay">Start Autoplay</string>
     <string name="stopAutoPlay">Stop Autoplay</string>
     <string name="help_menu_item_main">Main Page</string>
-    <string name="help_main">On the main page of Azkari you will find two tabs: Prayers and Tasabeeh.\n\n• Prayers displays daily supplications such as Morning Prayers and Evening Prayers.\n• Tasabeeh displays remembrances for Al-Masbaha, where you can tap or swipe to count.\n• Tap the menu icon at the bottom corner to open Log, Settings, Daily Notifications, Help, and About Azkari.</string>
+    <string name="help_main">On the main page of Azkari you will find two tabs: Prayers and Tasabeeh (tap or swipe horizontally to switch).\n\n• Prayers displays daily supplications such as Morning Prayers and Evening Prayers.\n• Tasabeeh displays remembrances for Al-Masbaha, where you can tap or swipe to count.\n• In the bottom bar, tap Ramadan tasks to track your daily worship in Ramadan, Share to share the app, or the menu button to open Log, Settings, Daily Notifications, Help, and About Azkari.</string>
     <string name="help_menu_item_widget">Widget</string>
     <string name="help_widget">The Azkari home screen widget lets you choose a tasbeeha and count directly from your home screen without opening the app. After 5 seconds of inactivity, your count and session time are automatically saved to your Log.</string>
     <string name="copy_rights">Copyright laws do not apply to the Islamic content of this app.\nAnyone may freely share the contents of Azkari.\nPlease remember us in your prayers.</string>
@@ -161,4 +161,7 @@
     <string name="tasbeeh_tip_body">Tap or swipe anywhere on the beads area to count. You can also toggle Shahed every 11 counts, mute sound, or pause your session from the bottom bar.</string>
     <string name="prayers_tip_title">How to Use</string>
     <string name="prayers_tip_body">Tap anywhere on the prayer area to count or advance. Swipe left or right to move between prayers, or tap Start Autoplay to listen continuously.</string>
+    <string name="help_menu_ramadan">Ramadan Tasks</string>
+    <string name="help_ramadan">Ramadan Tasks helps you organize and track your daily worship across all 30 days of Ramadan.\n• Tap Ramadan tasks in the bottom bar on the Main Page to view all 30 days and each day\'s completion percentage.\n• Select any day to view worship categories (Prayers, Quran, Remembrance, Daily Tasks, and Other Tasks) with live progress bars.\n• Open any category to log your daily deeds using checkboxes and dropdown choices—your progress updates automatically.</string>
+    <string name="notification_permission_required">Notification permission is required to receive Azkar reminders</string>
 </resources>

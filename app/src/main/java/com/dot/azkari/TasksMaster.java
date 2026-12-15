@@ -1,6 +1,7 @@
 package com.dot.azkari;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -23,6 +24,7 @@ public class TasksMaster extends Activity implements AdapterView.OnItemClickList
     ListView lv;
     private ListDaysAdapter adapter;
     private boolean needsRefreshOnResume = false;
+    private Dialog infoDialog;
 
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,12 +59,30 @@ public class TasksMaster extends Activity implements AdapterView.OnItemClickList
     }
 
     protected void showDialogInfo() {
-        DialogHelper.showInfoDialog(
+        dismissInfoDialog();
+        this.infoDialog = DialogHelper.showInfoDialog(
                 this,
                 getString(R.string.info_title),
                 getString(R.string.info_msg),
                 getString(R.string.info_btn),
-                null);
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        TasksMaster.this.infoDialog = null;
+                    }
+                });
+    }
+
+    private void dismissInfoDialog() {
+        if (this.infoDialog != null) {
+            try {
+                if (this.infoDialog.isShowing()) {
+                    this.infoDialog.dismiss();
+                }
+            } catch (Exception ignored) {
+            }
+            this.infoDialog = null;
+        }
     }
 
     @Override // android.app.Activity
@@ -82,6 +102,12 @@ public class TasksMaster extends Activity implements AdapterView.OnItemClickList
             Log.i(PERF_TAG, "TasksMaster loaded 30 days progress in " + elapsedMs + " ms");
             this.adapter.updateProgressMap(progressMap);
         }
+    }
+
+    @Override // android.app.Activity
+    protected void onDestroy() {
+        dismissInfoDialog();
+        super.onDestroy();
     }
 
     @Override // android.widget.AdapterView.OnItemClickListener

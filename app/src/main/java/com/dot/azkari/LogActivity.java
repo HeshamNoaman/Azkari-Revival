@@ -1,6 +1,7 @@
 package com.dot.azkari;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -16,6 +17,19 @@ import com.dot.adapter.database.Azkar_DB_Adapter;
 public class LogActivity extends Activity {
     int catId;
     private LogItemCursorAdapter logAdapter;
+    private Dialog activeDialog;
+
+    private void dismissActiveDialog() {
+        if (this.activeDialog != null) {
+            try {
+                if (this.activeDialog.isShowing()) {
+                    this.activeDialog.dismiss();
+                }
+            } catch (Exception ignored) {
+            }
+            this.activeDialog = null;
+        }
+    }
 
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,7 +79,8 @@ public class LogActivity extends Activity {
     }
 
     private void showResetAllConfirmDialog() {
-        DialogHelper.showDangerConfirmDialog(
+        dismissActiveDialog();
+        this.activeDialog = DialogHelper.showDangerConfirmDialog(
                 this,
                 getString(R.string.reset_all_title),
                 getString(R.string.reset_all_body),
@@ -74,6 +89,7 @@ public class LogActivity extends Activity {
                 new Runnable() {
                     @Override
                     public void run() {
+                        LogActivity.this.activeDialog = null;
                         Azkar_DB_Adapter.reset_all_scores();
                         Cursor freshCursor = Azkar_DB_Adapter.selectCategoryLog();
                         if (LogActivity.this.logAdapter != null) {
@@ -94,7 +110,8 @@ public class LogActivity extends Activity {
     }
 
     private void showResetConfirmDialog() {
-        DialogHelper.showConfirmDialog(
+        dismissActiveDialog();
+        this.activeDialog = DialogHelper.showConfirmDialog(
                 this,
                 getString(R.string.rseset_dialog_title),
                 getString(R.string.reset_dialog_body),
@@ -103,6 +120,7 @@ public class LogActivity extends Activity {
                 new Runnable() {
                     @Override
                     public void run() {
+                        LogActivity.this.activeDialog = null;
                         Azkar_DB_Adapter.reset_Categories_TimeAndCount(LogActivity.this.catId);
                         Cursor freshCursor = Azkar_DB_Adapter.selectCategoryLog();
                         if (LogActivity.this.logAdapter != null) {
@@ -116,6 +134,7 @@ public class LogActivity extends Activity {
 
     @Override // android.app.Activity
     protected void onDestroy() {
+        dismissActiveDialog();
         if (this.logAdapter != null) {
             Cursor oldCursor = this.logAdapter.swapCursor(null);
             if (oldCursor != null && !oldCursor.isClosed()) {

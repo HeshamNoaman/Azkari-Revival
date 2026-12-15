@@ -1,5 +1,6 @@
 package com.arttech.ramadan;
 
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.text.Editable;
@@ -27,6 +28,7 @@ public class TasksDetailsAdapter extends BaseAdapter {
     public Context ctx;
     public ArrayList<DailyTask> list;
     private OnTaskProgressChangedListener progressChangedListener;
+    private Dialog activeDialog;
 
     public interface OnTaskProgressChangedListener {
         void onTaskProgressChanged();
@@ -39,6 +41,18 @@ public class TasksDetailsAdapter extends BaseAdapter {
 
     public void setOnTaskProgressChangedListener(OnTaskProgressChangedListener listener) {
         this.progressChangedListener = listener;
+    }
+
+    public void dismissDialog() {
+        if (this.activeDialog != null) {
+            try {
+                if (this.activeDialog.isShowing()) {
+                    this.activeDialog.dismiss();
+                }
+            } catch (Exception ignored) {
+            }
+            this.activeDialog = null;
+        }
     }
 
     private void notifyProgressChanged() {
@@ -192,7 +206,8 @@ public class TasksDetailsAdapter extends BaseAdapter {
                     if (selected < 0 || selected >= cleanOpts.length) {
                         selected = 0;
                     }
-                    DialogHelper.showSingleChoiceDialog(
+                    TasksDetailsAdapter.this.dismissDialog();
+                    TasksDetailsAdapter.this.activeDialog = DialogHelper.showSingleChoiceDialog(
                             TasksDetailsAdapter.this.ctx,
                             dTask2.getTask().getText(),
                             cleanOpts,
@@ -202,6 +217,7 @@ public class TasksDetailsAdapter extends BaseAdapter {
                             new DialogHelper.OnItemSelectedListener() {
                                 @Override
                                 public void onItemSelected(int index) {
+                                    TasksDetailsAdapter.this.activeDialog = null;
                                     dTask2.setWeightAnswer(index);
                                     dTask2.setCalculatedWeight(dTask2.getTask().getWeight() * index);
                                     TasksDBAdapter.getInstance(TasksDetailsAdapter.this.ctx).UpdateDailyTask(dTask2);

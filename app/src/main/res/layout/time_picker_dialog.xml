@@ -31,13 +31,25 @@
         android:textColor="@color/azkari_text_secondary"
         android:textSize="13sp" />
 
-    <TimePicker
-        android:id="@+id/tp_notification_time"
-        android:layout_width="wrap_content"
+    <FrameLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
         android:layout_marginBottom="20dp"
-        android:timePickerMode="spinner" />
+        android:background="@drawable/bg_dialog_input"
+        android:paddingStart="8dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
+
+        <TimePicker
+            android:id="@+id/tp_notification_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:descendantFocusability="blocksDescendants"
+            android:theme="@style/AzkariTimePickerTheme"
+            android:timePickerMode="spinner" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="match_parent"

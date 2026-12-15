@@ -147,8 +147,9 @@ public class Utils {
         ApplicationConstants.APPLICATION_LANGUAGE_ID = currentLanguageID;
         Locale locale = new Locale(localeSymbol);
         Locale.setDefault(locale);
-        Configuration config = new Configuration();
-        config.locale = locale;
+        Configuration config = new Configuration(activity.getApplicationContext().getResources().getConfiguration());
+        config.setLocale(locale);
+        config.setLayoutDirection(locale);
         activity.getApplicationContext().getResources().updateConfiguration(config, activity.getBaseContext().getResources().getDisplayMetrics());
         ApplicationConstants.CURRENT_LOCALE = locale;
     }
@@ -168,8 +169,9 @@ public class Utils {
         Azkar_DB_Adapter.close();
         Locale locale = new Locale(localeSymbol);
         Locale.setDefault(locale);
-        Configuration config = new Configuration();
-        config.locale = locale;
+        Configuration config = new Configuration(activity.getBaseContext().getResources().getConfiguration());
+        config.setLocale(locale);
+        config.setLayoutDirection(locale);
         activity.getBaseContext().getResources().updateConfiguration(config, activity.getBaseContext().getResources().getDisplayMetrics());
         if (languageDir.equals("RTL")) {
             ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION = ApplicationConstants.Direction.RTL;
@@ -180,8 +182,12 @@ public class Utils {
     }
 
     public static void setLocale(Context baseContext) {
-        Configuration config = new Configuration();
-        config.locale = ApplicationConstants.CURRENT_LOCALE;
+        if (ApplicationConstants.CURRENT_LOCALE == null) {
+            return;
+        }
+        Configuration config = new Configuration(baseContext.getResources().getConfiguration());
+        config.setLocale(ApplicationConstants.CURRENT_LOCALE);
+        config.setLayoutDirection(ApplicationConstants.CURRENT_LOCALE);
         baseContext.getResources().updateConfiguration(config, baseContext.getResources().getDisplayMetrics());
     }
 

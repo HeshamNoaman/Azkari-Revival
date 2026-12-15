@@ -96,4 +96,12 @@ public class DetailsTasks extends Activity {
             this.tvDetailsCategoryProgress.setTextColor(getColor(R.color.azkari_emerald_bright));
         }
     }
+
+    @Override // android.app.Activity
+    protected void onDestroy() {
+        if (this.mTasksDetailsDBAdapter != null) {
+            this.mTasksDetailsDBAdapter.dismissDialog();
+        }
+        super.onDestroy();
+    }
 }
