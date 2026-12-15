@@ -31,8 +31,11 @@ public class HelpActivity extends Activity {
             public void onItemClick(AdapterView<?> parent, View selectedItem, int postition, long arg3) {
                 TextView txt = (TextView) selectedItem.findViewById(R.id.txv_helpMenuItem);
                 if (txt != null && txt.getTag() != null) {
-                    HelpViewActivity.setHelpTopic(txt.getTag().toString());
-                    HelpActivity.this.startActivity(new Intent(HelpActivity.this, (Class<?>) HelpViewActivity.class));
+                    String topic = txt.getTag().toString();
+                    HelpViewActivity.setHelpTopic(topic);
+                    Intent intent = new Intent(HelpActivity.this, (Class<?>) HelpViewActivity.class);
+                    intent.putExtra(HelpViewActivity.EXTRA_HELP_TOPIC, topic);
+                    HelpActivity.this.startActivity(intent);
                 }
             }
         });

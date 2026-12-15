@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layoutDirection="ltr"
     android:orientation="vertical">
 
     <TextView
@@ -16,6 +17,7 @@
         android:paddingBottom="10dp"
         android:text=""
         android:textColor="@color/azkari_primary"
+        android:textDirection="ltr"
         android:textSize="13.5sp"
         android:textStyle="bold" />
 
@@ -45,12 +47,14 @@
             android:layout_height="wrap_content"
             android:layout_alignParentLeft="true"
             android:layout_toLeftOf="@+id/imgResest"
+            android:ellipsize="end"
             android:gravity="left|center_vertical"
             android:paddingLeft="18dp"
             android:paddingRight="8dp"
             android:paddingBottom="4dp"
             android:text=""
             android:textColor="@color/azkari_text_primary"
+            android:textDirection="ltr"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -60,6 +64,7 @@
             android:layout_below="@+id/tvTitle"
             android:layout_alignParentLeft="true"
             android:layout_toLeftOf="@+id/imgResest"
+            android:layoutDirection="ltr"
             android:orientation="horizontal"
             android:paddingLeft="18dp"
             android:paddingTop="2dp"
@@ -68,8 +73,9 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_weight="0.85"
                 android:gravity="left|center_vertical"
+                android:layoutDirection="ltr"
                 android:orientation="horizontal"
                 android:paddingRight="8dp">
 
@@ -80,6 +86,7 @@
                     android:layout_marginRight="6dp"
                     android:text=""
                     android:textColor="@color/azkari_text_secondary"
+                    android:textDirection="ltr"
                     android:textSize="13.5sp" />
 
                 <TextView
@@ -89,6 +96,7 @@
                     android:tag="false"
                     android:text="0"
                     android:textColor="@color/azkari_primary"
+                    android:textDirection="ltr"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -96,8 +104,9 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_weight="1.15"
                 android:gravity="left|center_vertical"
+                android:layoutDirection="ltr"
                 android:orientation="horizontal">
 
                 <TextView
@@ -107,6 +116,7 @@
                     android:layout_marginRight="6dp"
                     android:text=""
                     android:textColor="@color/azkari_text_secondary"
+                    android:textDirection="ltr"
                     android:textSize="13.5sp" />
 
                 <TextView
@@ -115,6 +125,7 @@
                     android:layout_height="wrap_content"
                     android:text="00:00:00"
                     android:textColor="@color/azkari_primary"
+                    android:textDirection="ltr"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>

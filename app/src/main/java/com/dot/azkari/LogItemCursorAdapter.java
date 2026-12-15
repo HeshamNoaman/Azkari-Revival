@@ -70,7 +70,9 @@ public class LogItemCursorAdapter extends CursorAdapter {
         } else {
             tvT.setVisibility(View.GONE);
         }
-        if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
+        boolean isRtl = ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION != ApplicationConstants.Direction.LTR;
+        rowView.setLayoutDirection(isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        if (!isRtl) {
             tvT.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
         } else {
             tvT.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
@@ -108,9 +110,11 @@ public class LogItemCursorAdapter extends CursorAdapter {
         String hour = ApplicationConstants.WrapTwoDigits(hours);
         String prd = hour + ":" + min + ":" + sec;
         Utils.setText(tvPeriod, prd);
+        tvPeriod.setTextDirection(View.TEXT_DIRECTION_LTR);
         tvPeriod.setLines(1);
         String countStr = cursor.getString(2);
         Utils.setText(tvCount, countStr != null ? countStr : "0");
+        tvCount.setTextDirection(View.TEXT_DIRECTION_LTR);
         tvCount.setLines(1);
     }
 

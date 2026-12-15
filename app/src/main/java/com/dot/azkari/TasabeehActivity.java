@@ -587,11 +587,20 @@ public class TasabeehActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (this.isBackFromPause && (this.pauseDialog == null || !this.pauseDialog.isShowing())) {
+            pauseCurrentActivity();
+        }
+    }
+
+    @Override
     protected void onPause() {
         this.activePointerId = MotionEvent.INVALID_POINTER_ID;
         resetMasbahaScale();
         if (!isFinishing() && !isChangingConfigurations()) {
-            pauseCurrentActivity();
+            pauseTimer();
+            this.isPaused = true;
             this.isBackFromPause = true;
         }
         super.onPause();

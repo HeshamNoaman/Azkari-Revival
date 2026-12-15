@@ -56,6 +56,7 @@ public class AboutActivity extends Activity {
         if (tvConnectHeader != null) {
             tvConnectHeader.setText(getString(R.string.about_connect_header));
             tvConnectHeader.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+            tvConnectHeader.setLetterSpacing(isRtl ? 0f : 0.06f);
         }
 
         int rowTextGravity = isRtl ? Gravity.RIGHT : Gravity.LEFT;

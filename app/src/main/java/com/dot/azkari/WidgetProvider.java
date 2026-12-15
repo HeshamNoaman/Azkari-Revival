@@ -7,10 +7,12 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.widget.RemoteViews;
 import com.dot.adapter.database.Azkar_DB_Adapter;
 import com.dot.constants.ApplicationConstants;
+import java.util.Locale;
 
 /* JADX INFO: loaded from: classes.dex */
 public class WidgetProvider extends AppWidgetProvider {
@@ -34,6 +36,17 @@ public class WidgetProvider extends AppWidgetProvider {
 
     static SharedPreferences getWidgetPrefs(Context context) {
         return context.getApplicationContext().getSharedPreferences(PREF_WIDGET, Context.MODE_PRIVATE);
+    }
+
+    private static Context getLocalizedContext(Context appContext) {
+        int langId = appContext.getSharedPreferences(ApplicationConstants.APPLICATION_PREFERENCES, Context.MODE_PRIVATE)
+                .getInt(ApplicationConstants.LANGUAGE_PREFERENCES, -1);
+        String langCode = (langId == 2) ? "en" : "ar";
+        Configuration config = new Configuration(appContext.getResources().getConfiguration());
+        Locale locale = new Locale(langCode);
+        config.setLocale(locale);
+        config.setLayoutDirection(locale);
+        return appContext.createConfigurationContext(config);
     }
 
     private static void ensureLanguageLoaded(Context context) {
@@ -138,12 +151,13 @@ public class WidgetProvider extends AppWidgetProvider {
             return;
         }
         Context appContext = context.getApplicationContext();
+        Context localizedContext = getLocalizedContext(appContext);
         ensureCategoryLoaded(appContext);
 
         SharedPreferences prefs = getWidgetPrefs(appContext);
         String catName = prefs.getString(KEY_CAT_NAME, "");
         if (catName == null || catName.trim().isEmpty()) {
-            catName = appContext.getString(R.string.appNamedata);
+            catName = localizedContext.getString(R.string.appNamedata);
         }
         int count = Math.max(0, prefs.getInt(KEY_COUNT, 0));
         int elapsedSec = Math.max(0, prefs.getInt(KEY_ELAPSED_SEC, 0));
@@ -158,7 +172,7 @@ public class WidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.txvWTsbeeh, catName);
         views.setTextViewText(R.id.txvWCount, String.valueOf(count));
         views.setTextViewText(R.id.txvWTime, formattedTime);
-        views.setTextViewText(R.id.btnWAdd, appContext.getString(R.string.widget_tap_add));
+        views.setTextViewText(R.id.btnWAdd, localizedContext.getString(R.string.widget_tap_add));
 
         int navAlpha = timerRunning ? NAV_ALPHA_DISABLED : NAV_ALPHA_ENABLED;
         views.setInt(R.id.btnWBack, "setImageAlpha", navAlpha);

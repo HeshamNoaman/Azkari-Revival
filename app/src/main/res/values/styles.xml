@@ -100,4 +100,13 @@
         <item name="android:gravity">center</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
+
+    <!-- Readable Alarm TimePicker Spinner Theme -->
+    <style name="AzkariTimePickerTheme" parent="android:Theme.Material">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColorPrimary">@color/azkari_text_primary</item>
+        <item name="android:textColorSecondary">@color/azkari_text_secondary</item>
+        <item name="android:colorControlNormal">@color/azkari_primary</item>
+        <item name="android:colorControlActivated">@color/azkari_primary</item>
+    </style>
 </resources>

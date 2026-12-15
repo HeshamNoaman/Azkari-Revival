@@ -11,10 +11,13 @@ import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.SoundPool;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.GestureDetector;
 import android.view.Gravity;
@@ -40,11 +43,20 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Stack;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.xmlpull.v1.XmlPullParser;
 
 /* JADX INFO: loaded from: classes.dex */
 public class Prayers extends Activity {
     private static boolean isPlayingAudio;
+    private final ExecutorService audioExecutor = Executors.newSingleThreadExecutor();
+    private final AtomicInteger audioGeneration = new AtomicInteger(0);
+    private volatile boolean activityDestroyed = false;
+    private volatile boolean hasPendingOrActivePlayer = false;
+    private AudioManager audioManager;
+    private AudioManager.OnAudioFocusChangeListener audioFocusListener;
     private MediaPlayer CustomPlayer;
     Date applicationPauseDate;
     Date applicationResumeDate;
@@ -155,28 +167,37 @@ public class Prayers extends Activity {
 
     private void initializeCallDetector() {
         try {
-            android.media.AudioManager am = (android.media.AudioManager) getSystemService(android.content.Context.AUDIO_SERVICE);
-            if (am != null) {
-                am.requestAudioFocus(new android.media.AudioManager.OnAudioFocusChangeListener() {
+            this.audioManager = (AudioManager) getSystemService(android.content.Context.AUDIO_SERVICE);
+            if (this.audioManager != null) {
+                this.audioFocusListener = new AudioManager.OnAudioFocusChangeListener() {
                     @Override
                     public void onAudioFocusChange(int focusChange) {
-                        if (focusChange == android.media.AudioManager.AUDIOFOCUS_LOSS
-                                || focusChange == android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-                            if (Prayers.isPlayingAudio && Prayers.this.player != null) {
-                                Prayers.this.callReceived = true;
-                                try {
-                                    if (Prayers.this.player.isPlaying()) {
-                                        Prayers.this.applicationResumeDate = new Date();
-                                        if (Prayers.this.timer != null) Prayers.this.timer.stop();
-                                        Prayers.this.mustShowDialog = true;
-                                        Prayers.this.player.pause();
+                        if (focusChange == AudioManager.AUDIOFOCUS_LOSS
+                                || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                            Prayers.this.applicationHandler.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (Prayers.this.activityDestroyed) {
+                                        return;
                                     }
-                                } catch (Exception ignored) {
+                                    if (Prayers.isPlayingAudio) {
+                                        Prayers.this.callReceived = true;
+                                        Prayers.this.applicationResumeDate = new Date();
+                                        if (Prayers.this.timer != null) {
+                                            Prayers.this.timer.stop();
+                                        }
+                                        Prayers.this.mustShowDialog = true;
+                                        Prayers.this.pauseAudioAsync();
+                                    }
                                 }
-                            }
+                            });
                         }
                     }
-                }, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+                };
+                this.audioManager.requestAudioFocus(
+                        this.audioFocusListener,
+                        AudioManager.STREAM_MUSIC,
+                        AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
             }
         } catch (Exception ignored) {
         }
@@ -203,69 +224,232 @@ public class Prayers extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void playAudio() {
-        stopAudio();
+        if (this.activityDestroyed || isFinishing() || isDestroyed() || this.audioExecutor.isShutdown()) {
+            return;
+        }
+        final int gen = this.audioGeneration.incrementAndGet();
         Object tag = this.audioBtn != null ? this.audioBtn.getTag() : null;
-        if (tag == null) {
-            return;
-        }
-        String audioName = tag.toString().trim();
+        final String audioName = tag != null ? tag.toString().trim() : "";
         if (audioName.isEmpty()) {
+            isPlayingAudio = false;
+            this.hasPendingOrActivePlayer = false;
+            try {
+                this.audioExecutor.execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        Prayers.this.releasePlayerSync();
+                    }
+                });
+            } catch (Exception ignored) {
+            }
             return;
         }
-        int resId = getResources().getIdentifier(audioName, "raw", getPackageName());
-        if (resId == 0) {
-            return;
-        }
-        MediaPlayer mp = MediaPlayer.create(this, resId);
-        if (mp == null) {
-            return;
-        }
-        this.player = mp;
-        this.player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() { // from class: com.dot.azkari.Prayers.6
-            @Override // android.media.MediaPlayer.OnCompletionListener
-            public void onCompletion(MediaPlayer arg0) {
-                Prayers.isPlayingAudio = false;
-                if (!Prayers.this.isAutoPlayEnabled) {
-                    if (Prayers.this.isSpeaking) {
-                        Prayers.this.isSpeaking = false;
-                        Prayers.this.audioBtn.setBackgroundDrawable(Prayers.this.getResources().getDrawable(R.drawable.speech));
+        isPlayingAudio = true;
+        this.hasPendingOrActivePlayer = true;
+        final android.content.Context appCtx = getApplicationContext();
+        final String pkgName = getPackageName();
+        try {
+            this.audioExecutor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    Prayers.this.releasePlayerSync();
+                    if (Prayers.this.activityDestroyed || Prayers.this.audioGeneration.get() != gen) {
                         return;
                     }
-                    return;
+                    int resId = appCtx.getResources().getIdentifier(audioName, "raw", pkgName);
+                    if (resId == 0) {
+                        Prayers.this.applicationHandler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (!Prayers.this.activityDestroyed && Prayers.this.audioGeneration.get() == gen) {
+                                    Prayers.isPlayingAudio = false;
+                                    Prayers.this.hasPendingOrActivePlayer = false;
+                                }
+                            }
+                        });
+                        return;
+                    }
+                    MediaPlayer mp = null;
+                    try {
+                        mp = MediaPlayer.create(appCtx, resId);
+                    } catch (Exception ignored) {
+                    }
+                    if (mp == null) {
+                        Prayers.this.applicationHandler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (!Prayers.this.activityDestroyed && Prayers.this.audioGeneration.get() == gen) {
+                                    Prayers.isPlayingAudio = false;
+                                    Prayers.this.hasPendingOrActivePlayer = false;
+                                }
+                            }
+                        });
+                        return;
+                    }
+                    if (Prayers.this.activityDestroyed || Prayers.this.audioGeneration.get() != gen) {
+                        try {
+                            mp.release();
+                        } catch (Exception ignored) {
+                        }
+                        return;
+                    }
+                    final MediaPlayer createdMp = mp;
+                    createdMp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() { // from class: com.dot.azkari.Prayers.6
+                        @Override // android.media.MediaPlayer.OnCompletionListener
+                        public void onCompletion(MediaPlayer arg0) {
+                            Prayers.this.applicationHandler.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (Prayers.this.activityDestroyed
+                                            || Prayers.this.isFinishing()
+                                            || Prayers.this.isDestroyed()
+                                            || Prayers.this.audioGeneration.get() != gen) {
+                                        return;
+                                    }
+                                    Prayers.isPlayingAudio = false;
+                                    if (!Prayers.this.isAutoPlayEnabled) {
+                                        if (Prayers.this.isSpeaking) {
+                                            Prayers.this.isSpeaking = false;
+                                            if (Prayers.this.audioBtn != null) {
+                                                Prayers.this.audioBtn.setBackgroundDrawable(
+                                                        Prayers.this.getResources().getDrawable(R.drawable.speech));
+                                            }
+                                            return;
+                                        }
+                                        return;
+                                    }
+                                    Prayers.this.loadNextPrayer(false);
+                                }
+                            });
+                        }
+                    });
+                    createdMp.setOnErrorListener(new MediaPlayer.OnErrorListener() { // from class: com.dot.azkari.Prayers.7
+                        @Override // android.media.MediaPlayer.OnErrorListener
+                        public boolean onError(MediaPlayer mp2, int what, int extra) {
+                            Prayers.this.applicationHandler.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (!Prayers.this.activityDestroyed && Prayers.this.audioGeneration.get() == gen) {
+                                        Prayers.isPlayingAudio = false;
+                                        Prayers.this.hasPendingOrActivePlayer = false;
+                                    }
+                                }
+                            });
+                            return true;
+                        }
+                    });
+                    try {
+                        Prayers.this.player = createdMp;
+                        createdMp.start();
+                    } catch (Exception e) {
+                        Prayers.this.releasePlayerSync();
+                        Prayers.this.applicationHandler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (!Prayers.this.activityDestroyed && Prayers.this.audioGeneration.get() == gen) {
+                                    Prayers.isPlayingAudio = false;
+                                    Prayers.this.hasPendingOrActivePlayer = false;
+                                }
+                            }
+                        });
+                    }
                 }
-                Prayers.this.loadNextPrayer(false);
+            });
+        } catch (Exception ignored) {
+            isPlayingAudio = false;
+            this.hasPendingOrActivePlayer = false;
+        }
+    }
+
+    private void releasePlayerSync() {
+        MediaPlayer mp = this.player;
+        this.player = null;
+        if (mp != null) {
+            try {
+                mp.setOnCompletionListener(null);
+                mp.setOnErrorListener(null);
+                if (mp.isPlaying()) {
+                    mp.stop();
+                }
+            } catch (Exception ignored) {
             }
-        });
-        this.player.setOnErrorListener(new MediaPlayer.OnErrorListener() { // from class: com.dot.azkari.Prayers.7
-            @Override // android.media.MediaPlayer.OnErrorListener
-            public boolean onError(MediaPlayer mp2, int what, int extra) {
-                Prayers.isPlayingAudio = false;
-                return false;
+            try {
+                mp.release();
+            } catch (Exception ignored) {
             }
-        });
+        }
+    }
+
+    private void pauseAudioAsync() {
+        final int gen = this.audioGeneration.get();
+        if (!this.hasPendingOrActivePlayer || this.audioExecutor.isShutdown()) {
+            return;
+        }
         try {
-            isPlayingAudio = true;
-            this.player.start();
-        } catch (Exception e) {
-            stopAudio();
+            this.audioExecutor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    if (Prayers.this.activityDestroyed || Prayers.this.audioGeneration.get() != gen) {
+                        return;
+                    }
+                    MediaPlayer mp = Prayers.this.player;
+                    if (mp != null) {
+                        try {
+                            if (mp.isPlaying()) {
+                                mp.pause();
+                            }
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            });
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void resumeAudioAsync() {
+        final int gen = this.audioGeneration.get();
+        if (!isPlayingAudio || !this.hasPendingOrActivePlayer || this.audioExecutor.isShutdown()) {
+            return;
+        }
+        try {
+            this.audioExecutor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    if (Prayers.this.activityDestroyed || Prayers.this.audioGeneration.get() != gen) {
+                        return;
+                    }
+                    MediaPlayer mp = Prayers.this.player;
+                    if (mp != null) {
+                        try {
+                            mp.start();
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            });
+        } catch (Exception ignored) {
         }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public void stopAudio() {
+        this.audioGeneration.incrementAndGet();
         isPlayingAudio = false;
-        if (this.player != null) {
+        if (!this.hasPendingOrActivePlayer) {
+            return;
+        }
+        this.hasPendingOrActivePlayer = false;
+        if (!this.audioExecutor.isShutdown()) {
             try {
-                if (this.player.isPlaying()) {
-                    this.player.stop();
-                }
+                this.audioExecutor.execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        Prayers.this.releasePlayerSync();
+                    }
+                });
             } catch (Exception ignored) {
             }
-            try {
-                this.player.release();
-            } catch (Exception ignored) {
-            }
-            this.player = null;
         }
     }
 
@@ -277,17 +461,12 @@ public class Prayers extends Activity {
                 Prayers.this.isAutoPlayEnabled = isChecked;
                 Prayers.this.updateAutoPlayButtonVisual(Prayers.this.tbtAutoPlay, isChecked);
                 if (isChecked) {
-                    if (Prayers.isPlayingAudio) {
-                        Prayers.this.stopAudio();
-                    }
                     Prayers.this.playAudio();
                     Prayers.this.audioBtn.setEnabled(false);
                     Prayers.this.audioBtn.setBackgroundDrawable(Prayers.this.getResources().getDrawable(R.drawable.disable_speech));
                     return;
                 }
-                if (Prayers.isPlayingAudio) {
-                    Prayers.this.stopAudio();
-                }
+                Prayers.this.stopAudio();
                 Prayers.this.audioBtn.setEnabled(true);
                 Prayers.this.audioBtn.setBackgroundDrawable(Prayers.this.getResources().getDrawable(R.drawable.speech));
             }
@@ -510,14 +689,17 @@ public class Prayers extends Activity {
             this.progress.incrementProgressBy(1);
             setEnabledBackButton(false);
         } else {
+            if (this.prayersCursor != null && !this.prayersCursor.isClosed()) {
+                this.prayersCursor.close();
+            }
+            this.prayersCursor = null;
             Azkar_DB_Adapter.close();
             finish();
         }
-        Azkar_DB_Adapter.close();
     }
 
     public void loadNextPrayer(boolean SkipCurrent) {
-        if (isPlayingAudio || this.player != null) {
+        if (isPlayingAudio || this.hasPendingOrActivePlayer) {
             stopAudio();
         }
         if (!this.isAutoPlayEnabled) {
@@ -757,12 +939,7 @@ public class Prayers extends Activity {
     @Override // android.app.Activity
     protected void onPause() {
         if (isPlayingAudio && !this.isAutoPlayEnabled) {
-            if (this.player != null) {
-                try {
-                    this.player.pause();
-                } catch (Exception ignored) {
-                }
-            }
+            pauseAudioAsync();
             if (this.timer != null) {
                 this.timer.stop();
             }
@@ -784,17 +961,19 @@ public class Prayers extends Activity {
     @Override // android.app.Activity
     protected void onResume() {
         if (this.isAutoPlayEnabled && this.applicationPauseDate != null && !this.pauseDialogShown) {
-            if (!this.callReceived) {
+            if (!this.callReceived || this.applicationResumeDate == null) {
                 this.applicationResumeDate = new Date();
             }
             long totalTime = this.applicationResumeDate.getTime() - this.applicationPauseDate.getTime();
             Calendar c = Calendar.getInstance();
             c.setTimeInMillis(totalTime);
-            long milesDiff = totalTime + (Long.parseLong(this.timer.getSeconds()) * 1000);
-            this.timer.setTime(Long.valueOf(milesDiff));
+            if (this.timer != null) {
+                long milesDiff = totalTime + (Long.parseLong(this.timer.getSeconds()) * 1000);
+                this.timer.setTime(Long.valueOf(milesDiff));
+                c.setTimeInMillis(milesDiff);
+            }
             c.setTimeInMillis(this.applicationResumeDate.getTime());
             c.setTimeInMillis(this.applicationPauseDate.getTime());
-            c.setTimeInMillis(milesDiff);
         }
         if (this.mustShowDialog.booleanValue()) {
             showPauseDialog();
@@ -815,11 +994,8 @@ public class Prayers extends Activity {
                 if (Prayers.this.timer != null) {
                     Prayers.this.timer.stop();
                 }
-                if (Prayers.isPlayingAudio && Prayers.this.player != null) {
-                    try {
-                        Prayers.this.player.pause();
-                    } catch (Exception ignored) {
-                    }
+                if (Prayers.isPlayingAudio) {
+                    Prayers.this.pauseAudioAsync();
                 }
                 Prayers.this.showPauseDialog();
             }
@@ -911,11 +1087,8 @@ public class Prayers extends Activity {
                     }
                     Prayers.this.pauseDialog = null;
                     Prayers.this.pauseDialogShown = false;
-                    if (Prayers.isPlayingAudio && Prayers.this.player != null) {
-                        try {
-                            Prayers.this.player.start();
-                        } catch (Exception ignored) {
-                        }
+                    if (Prayers.isPlayingAudio) {
+                        Prayers.this.resumeAudioAsync();
                     }
                     if (Prayers.this.timer != null) {
                         Prayers.this.timer.start();
@@ -963,7 +1136,6 @@ public class Prayers extends Activity {
         TextView tvPreTxt = (TextView) layout.findViewById(R.id.tvPreferTxt);
         Azkar_DB_Adapter.open();
         String preferText = Azkar_DB_Adapter.select_prayer_prefer_by_prayerId(prayerID);
-        Azkar_DB_Adapter.close();
         if (tvPreTxt != null) {
             tvPreTxt.setText(preferText != null ? preferText : XmlPullParser.NO_NAMESPACE);
             tvPreTxt.setGravity(Gravity.START);
@@ -1011,7 +1183,7 @@ public class Prayers extends Activity {
 
     public void loadPreviousPrayer() {
         if (this.progressList.size() != 0) {
-            if (isPlayingAudio || this.player != null) {
+            if (isPlayingAudio || this.hasPendingOrActivePlayer) {
                 stopAudio();
             }
             if (!this.isAutoPlayEnabled) {
@@ -1054,8 +1226,14 @@ public class Prayers extends Activity {
     }
 
     private void vibrateDevice() {
-        if (this.canVibrate.booleanValue()) {
-            this.vibrator.vibrate(500L);
+        if (this.canVibrate != null && this.canVibrate.booleanValue()
+                && this.vibrator != null && this.vibrator.hasVibrator()) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                this.vibrator.vibrate(VibrationEffect.createOneShot(
+                        500L, VibrationEffect.DEFAULT_AMPLITUDE));
+            } else {
+                this.vibrator.vibrate(500L);
+            }
         }
     }
 
@@ -1071,6 +1249,9 @@ public class Prayers extends Activity {
 
     @Override // android.app.Activity
     protected void onDestroy() {
+        this.activityDestroyed = true;
+        this.audioGeneration.incrementAndGet();
+        this.applicationHandler.removeCallbacksAndMessages(null);
         if (this.pauseDialog != null && this.pauseDialog.isShowing()) {
             this.pauseDialog.dismiss();
         }
@@ -1080,7 +1261,15 @@ public class Prayers extends Activity {
         }
         this.preferDialog = null;
         dismissTipDialog();
+        if (this.audioManager != null && this.audioFocusListener != null) {
+            try {
+                this.audioManager.abandonAudioFocus(this.audioFocusListener);
+            } catch (Exception ignored) {
+            }
+            this.audioFocusListener = null;
+        }
         stopAudio();
+        this.audioExecutor.shutdown();
         releaseSfxPool();
         if (this.flipPagePlayer != null) {
             try {
@@ -1100,6 +1289,7 @@ public class Prayers extends Activity {
             this.prayersCursor.close();
         }
         this.prayersCursor = null;
+        Azkar_DB_Adapter.close();
         super.onDestroy();
     }
 

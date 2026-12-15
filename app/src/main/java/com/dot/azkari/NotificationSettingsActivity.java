@@ -2,15 +2,20 @@ package com.dot.azkari;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.graphics.Typeface;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ListAdapter;
 import android.widget.ListView;
+import android.widget.NumberPicker;
 import android.widget.TextView;
 import android.widget.TimePicker;
 import com.arttech.alarm.preferences.Notifications;
@@ -77,7 +82,7 @@ public class NotificationSettingsActivity extends Activity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == 101) {
             if (grantResults.length > 0 && grantResults[0] != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                Utils.getToast(this, "Notification permission is required to receive Azkar reminders", R.drawable.failed, 1).show();
+                Utils.getToast(this, getString(R.string.notification_permission_required), R.drawable.failed, 1).show();
             }
         }
     }
@@ -171,6 +176,7 @@ public class NotificationSettingsActivity extends Activity {
         }
         timePicker.setHour(initHour);
         timePicker.setMinute(initMinute);
+        styleTimePicker(timePicker);
 
         final Dialog dialog = DialogHelper.createDialog(this, timePickerDialogLayout, false);
         dialog.setCancelable(true);
@@ -212,5 +218,68 @@ public class NotificationSettingsActivity extends Activity {
 
         this.timePickerDialog = dialog;
         DialogHelper.showCentered(dialog, this);
+    }
+
+    private void styleTimePicker(View view) {
+        if (view == null) {
+            return;
+        }
+        float density = getResources().getDisplayMetrics().density;
+        int screenWidthDp = density > 0f
+                ? Math.round(getResources().getDisplayMetrics().widthPixels / density)
+                : 360;
+        boolean compactWidth = screenWidthDp <= 340;
+        float digitSp = compactWidth ? 22f : 26f;
+        float amPmSp = compactWidth ? 17f : 20f;
+        int digitWidthDp = compactWidth ? 58 : 70;
+        int amPmWidthDp = compactWidth ? 64 : 76;
+
+        if (view instanceof NumberPicker) {
+            NumberPicker np = (NumberPicker) view;
+            String[] displayed = np.getDisplayedValues();
+            boolean isAmPm = (np.getMaxValue() <= 1) || (displayed != null && displayed.length == 2);
+            float textSp = isAmPm ? amPmSp : digitSp;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                np.setTextSize(TypedValue.applyDimension(
+                        TypedValue.COMPLEX_UNIT_SP, textSp, getResources().getDisplayMetrics()));
+                np.setTextColor(getColor(R.color.azkari_text_primary));
+                np.setSelectionDividerHeight(DialogHelper.dp(this, 2));
+            }
+            np.setPadding(
+                    DialogHelper.dp(this, 4),
+                    np.getPaddingTop(),
+                    DialogHelper.dp(this, 4),
+                    np.getPaddingBottom());
+            ViewGroup.LayoutParams lp = np.getLayoutParams();
+            if (lp != null) {
+                lp.width = DialogHelper.dp(this, isAmPm ? amPmWidthDp : digitWidthDp);
+                np.setLayoutParams(lp);
+            }
+            for (int i = 0; i < np.getChildCount(); i++) {
+                View child = np.getChildAt(i);
+                if (child instanceof EditText) {
+                    EditText et = (EditText) child;
+                    et.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp);
+                    et.setTextColor(getColor(R.color.azkari_text_primary));
+                    et.setTypeface(Typeface.DEFAULT_BOLD);
+                    et.setGravity(Gravity.CENTER);
+                    et.setPadding(0, et.getPaddingTop(), 0, et.getPaddingBottom());
+                }
+            }
+            return;
+        }
+        if (view instanceof TextView && !(view instanceof EditText)) {
+            TextView tv = (TextView) view;
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, digitSp);
+            tv.setTextColor(getColor(R.color.azkari_primary));
+            tv.setTypeface(Typeface.DEFAULT_BOLD);
+            return;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) view;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                styleTimePicker(vg.getChildAt(i));
+            }
+        }
     }
 }

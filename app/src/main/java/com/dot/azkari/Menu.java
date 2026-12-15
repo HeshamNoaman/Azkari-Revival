@@ -641,6 +641,7 @@ public class Menu extends Activity {
             tvMaxCharsHint.setText(getString(R.string.add_tasbeeh_max_chars));
         }
         if (tvCharCount != null) {
+            tvCharCount.setTextDirection(View.TEXT_DIRECTION_LTR);
             tvCharCount.setText("0 / 50");
             tvCharCount.setTextColor(getColor(R.color.azkari_text_muted));
         }
