@@ -782,10 +782,14 @@ public class Prayers extends Activity {
         int prayerFontSize = pref.getInt(ApplicationConstants.PRAYERS_TEXT_FONT_SIZE, 17);
         this.txvPrayers.setTextSize(prayerFontSize);
         this.txvPrayerTitle.setTextSize(19.0f);
+        final int touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+        final boolean[] verticalScrollStarted = new boolean[]{false};
         this.gestureDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onSingleTapUp(MotionEvent e) {
-                if (!Prayers.this.pauseDialogShown) {
+                ScrollView sv = (ScrollView) Prayers.this.findViewById(R.id.scrollviewText);
+                boolean inBounds = sv == null || (e != null && e.getY() >= 0.0f && e.getY() <= sv.getHeight());
+                if (!Prayers.this.pauseDialogShown && !verticalScrollStarted[0] && inBounds) {
                     Prayers.this.loadNextPrayer(false);
                     return true;
                 }
@@ -794,7 +798,7 @@ public class Prayers extends Activity {
 
             @Override
             public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
-                if (e1 == null || e2 == null) {
+                if (e1 == null || e2 == null || Prayers.this.pauseDialogShown || verticalScrollStarted[0]) {
                     return false;
                 }
                 float dx = e2.getX() - e1.getX();
@@ -820,16 +824,32 @@ public class Prayers extends Activity {
 
                 @Override
                 public boolean onTouch(View v, MotionEvent event) {
-                    if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    int action = event.getActionMasked();
+                    if (action == MotionEvent.ACTION_DOWN) {
                         this.downX = event.getX();
                         this.downY = event.getY();
                         this.gestureHandled = false;
+                        verticalScrollStarted[0] = false;
+                    } else if (action == MotionEvent.ACTION_MOVE && !verticalScrollStarted[0]) {
+                        float dx = event.getX() - this.downX;
+                        float dy = event.getY() - this.downY;
+                        if (Math.abs(dy) > touchSlop && Math.abs(dy) > Math.abs(dx)) {
+                            verticalScrollStarted[0] = true;
+                        }
+                    } else if (action == MotionEvent.ACTION_CANCEL) {
+                        verticalScrollStarted[0] = false;
+                        return false;
                     }
-                    if (Prayers.this.gestureDetector != null && Prayers.this.gestureDetector.onTouchEvent(event)) {
+                    if (!verticalScrollStarted[0]
+                            && Prayers.this.gestureDetector != null
+                            && Prayers.this.gestureDetector.onTouchEvent(event)) {
                         this.gestureHandled = true;
                         return true;
                     }
-                    if (event.getActionMasked() == MotionEvent.ACTION_UP && !this.gestureHandled) {
+                    if (action == MotionEvent.ACTION_UP
+                            && !this.gestureHandled
+                            && !verticalScrollStarted[0]
+                            && !Prayers.this.pauseDialogShown) {
                         float dx = event.getX() - this.downX;
                         float dy = event.getY() - this.downY;
                         int minDrag = DialogHelper.dp(Prayers.this, 64);
@@ -964,16 +984,12 @@ public class Prayers extends Activity {
             if (!this.callReceived || this.applicationResumeDate == null) {
                 this.applicationResumeDate = new Date();
             }
-            long totalTime = this.applicationResumeDate.getTime() - this.applicationPauseDate.getTime();
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(totalTime);
+            long totalTime = Math.max(0L, this.applicationResumeDate.getTime() - this.applicationPauseDate.getTime());
             if (this.timer != null) {
-                long milesDiff = totalTime + (Long.parseLong(this.timer.getSeconds()) * 1000);
+                long milesDiff = totalTime + this.timer.getElapsedMillis();
                 this.timer.setTime(Long.valueOf(milesDiff));
-                c.setTimeInMillis(milesDiff);
             }
-            c.setTimeInMillis(this.applicationResumeDate.getTime());
-            c.setTimeInMillis(this.applicationPauseDate.getTime());
+            this.applicationPauseDate = null;
         }
         if (this.mustShowDialog.booleanValue()) {
             showPauseDialog();
@@ -1003,24 +1019,10 @@ public class Prayers extends Activity {
     }
 
     private String formatElapsedTime() {
-        long totalSeconds = 0L;
         if (this.timer != null) {
-            String raw = this.timer.getSeconds();
-            if (raw != null && !raw.trim().isEmpty()) {
-                try {
-                    totalSeconds = Math.max(0L, Long.parseLong(raw.trim()));
-                } catch (NumberFormatException ignored) {
-                    totalSeconds = 0L;
-                }
-            }
+            return this.timer.getFormattedTime();
         }
-        long hours = totalSeconds / 3600L;
-        long minutes = (totalSeconds % 3600L) / 60L;
-        long seconds = totalSeconds % 60L;
-        if (hours > 0L) {
-            return String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds);
-        }
-        return String.format(Locale.US, "%02d:%02d", minutes, seconds);
+        return Timer.formatSeconds(0L);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -1350,13 +1352,5 @@ public class Prayers extends Activity {
             }
         }
         return String.valueOf(returnedMessage) + linkURL + "?id=" + id.toString() + "&c=3";
-    }
-
-    @Override // android.app.Activity
-    public boolean onTouchEvent(MotionEvent event) {
-        if (this.gestureDetector != null && this.gestureDetector.onTouchEvent(event)) {
-            return true;
-        }
-        return super.onTouchEvent(event);
     }
 }

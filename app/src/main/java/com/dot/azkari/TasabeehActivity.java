@@ -194,9 +194,9 @@ public class TasabeehActivity extends Activity {
     }
 
     private void initializeTouchArea() {
-        View upper = findViewById(R.id.rlvUpper);
-        if (upper != null) {
-            upper.setOnTouchListener(new View.OnTouchListener() {
+        View touchArea = findViewById(R.id.tasbeehTouchArea);
+        if (touchArea != null) {
+            touchArea.setOnTouchListener(new View.OnTouchListener() {
                 @Override
                 public boolean onTouch(View v, MotionEvent event) {
                     int action = event.getActionMasked();
@@ -210,14 +210,24 @@ public class TasabeehActivity extends Activity {
                             animateMasbahaPress();
                             return true;
                         case MotionEvent.ACTION_MOVE:
-                            return TasabeehActivity.this.activePointerId != MotionEvent.INVALID_POINTER_ID;
+                            if (TasabeehActivity.this.activePointerId == MotionEvent.INVALID_POINTER_ID) {
+                                return false;
+                            }
+                            boolean insideMove = event.getY() >= 0.0f && event.getY() <= v.getHeight();
+                            if (!insideMove) {
+                                resetMasbahaScale();
+                            }
+                            return true;
                         case MotionEvent.ACTION_UP:
                             if (TasabeehActivity.this.activePointerId != MotionEvent.INVALID_POINTER_ID
                                     && event.getPointerId(actionIndex) == TasabeehActivity.this.activePointerId) {
                                 TasabeehActivity.this.activePointerId = MotionEvent.INVALID_POINTER_ID;
                                 resetMasbahaScale();
-                                performTasbeehIncrement();
-                                v.performClick();
+                                boolean insideUp = event.getY() >= 0.0f && event.getY() <= v.getHeight();
+                                if (insideUp) {
+                                    performTasbeehIncrement();
+                                    v.performClick();
+                                }
                                 return true;
                             }
                             return false;
@@ -424,22 +434,21 @@ public class TasabeehActivity extends Activity {
     }
 
     private String formatElapsedTime() {
-        long totalSeconds = 0L;
-        String raw = this.timer != null ? this.timer.getSeconds() : this.endTimeString;
-        if (raw != null && !raw.trim().isEmpty()) {
-            try {
-                totalSeconds = Math.max(0L, Long.parseLong(raw.trim()));
-            } catch (NumberFormatException ignored) {
-                totalSeconds = 0L;
-            }
+        if (this.timer != null) {
+            return this.timer.getFormattedTime();
         }
-        long hours = totalSeconds / 3600L;
-        long minutes = (totalSeconds % 3600L) / 60L;
-        long seconds = totalSeconds % 60L;
-        if (hours > 0L) {
-            return String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds);
+        return Timer.formatSeconds(parseFallbackSeconds(this.endTimeString));
+    }
+
+    private static long parseFallbackSeconds(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return 0L;
         }
-        return String.format(Locale.US, "%02d:%02d", minutes, seconds);
+        try {
+            return Math.max(0L, Long.parseLong(raw.trim()));
+        } catch (NumberFormatException ignored) {
+            return 0L;
+        }
     }
 
     private void showPauseDialog() {

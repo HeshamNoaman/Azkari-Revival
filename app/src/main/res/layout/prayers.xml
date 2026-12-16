@@ -11,7 +11,9 @@
         android:id="@+id/par"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentTop="true">
+        android:layout_alignParentTop="true"
+        android:clickable="true"
+        android:focusable="false">
 
         <LinearLayout
             android:id="@+id/header"
@@ -87,6 +89,7 @@
             android:shadowColor="#AA000000"
             android:shadowRadius="2"
             android:textColor="@color/azkari_text_primary"
+            android:textDirection="ltr"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -118,6 +121,8 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:background="@drawable/footer_menu"
+        android:clickable="true"
+        android:focusable="false"
         android:orientation="horizontal"
         android:tileMode="repeat">
 
@@ -183,6 +188,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_above="@+id/lnyText"
+        android:clickable="true"
+        android:focusable="false"
         android:paddingLeft="6dp"
         android:paddingTop="4dp"
         android:paddingRight="6dp"
@@ -248,6 +255,8 @@
                 android:id="@+id/scrollviewText"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:clickable="true"
+                android:focusable="false"
                 android:fillViewport="true">
 
                 <LinearLayout
