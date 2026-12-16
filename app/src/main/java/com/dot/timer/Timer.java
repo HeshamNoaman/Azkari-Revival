@@ -1,57 +1,105 @@
 package com.dot.timer;
 
+import android.os.SystemClock;
 import android.widget.Chronometer;
-import org.xmlpull.v1.XmlPullParser;
+import java.util.Locale;
 
 /* JADX INFO: loaded from: classes.dex */
 public class Timer {
-    private Chronometer chrone;
-    private long elapsedTime = 0;
-    private String currentTime = XmlPullParser.NO_NAMESPACE;
-    private boolean isStarted = false;
+    private final Chronometer chrone;
+    private long accumulatedMs = 0L;
+    private long startRealtimeMs = 0L;
+    private boolean isRunning = false;
+    private String currentTime = "00:00";
 
-    public Timer(Chronometer Chrone) {
-        this.chrone = Chrone;
+    public Timer(Chronometer chrone) {
+        this.chrone = chrone;
         setChronometerListener();
+        updateDisplay();
     }
 
     private void setChronometerListener() {
         this.chrone.setOnChronometerTickListener(new Chronometer.OnChronometerTickListener() { // from class: com.dot.timer.Timer.1
             @Override // android.widget.Chronometer.OnChronometerTickListener
             public void onChronometerTick(Chronometer chronometer) {
-                long minutes = ((Timer.this.elapsedTime - Timer.this.chrone.getBase()) / 1000) / 60;
-                long seconds = ((Timer.this.elapsedTime - Timer.this.chrone.getBase()) / 1000) % 60;
-                Timer.this.currentTime = String.valueOf(minutes) + ":" + seconds;
-                chronometer.setText(Timer.this.currentTime);
-                Timer.this.elapsedTime += 1000;
+                Timer.this.updateDisplay();
             }
         });
     }
 
-    public void start() {
-        if (!this.isStarted) {
-            this.chrone.setBase(0L);
-            this.isStarted = true;
+    public static String formatSeconds(long totalSeconds) {
+        long safeSeconds = Math.max(0L, totalSeconds);
+        long hours = safeSeconds / 3600L;
+        long minutes = (safeSeconds % 3600L) / 60L;
+        long seconds = safeSeconds % 60L;
+        if (hours > 0L) {
+            return String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds);
         }
+        return String.format(Locale.US, "%02d:%02d", minutes, seconds);
+    }
+
+    public long getElapsedMillis() {
+        if (!this.isRunning) {
+            return this.accumulatedMs;
+        }
+        return this.accumulatedMs + Math.max(0L, SystemClock.elapsedRealtime() - this.startRealtimeMs);
+    }
+
+    public long getElapsedSeconds() {
+        return getElapsedMillis() / 1000L;
+    }
+
+    public String getFormattedTime() {
+        return formatSeconds(getElapsedSeconds());
+    }
+
+    private void updateDisplay() {
+        this.currentTime = getFormattedTime();
+        this.chrone.setText(this.currentTime);
+    }
+
+    public void start() {
+        if (this.isRunning) {
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        this.startRealtimeMs = now;
+        this.isRunning = true;
+        this.chrone.setBase(now - this.accumulatedMs);
+        updateDisplay();
         this.chrone.start();
     }
 
     public void stop() {
+        if (this.isRunning) {
+            this.accumulatedMs += Math.max(0L, SystemClock.elapsedRealtime() - this.startRealtimeMs);
+            this.isRunning = false;
+        }
         this.chrone.stop();
-        this.chrone.setText(this.currentTime);
+        updateDisplay();
     }
 
     public void reset() {
+        this.isRunning = false;
+        this.accumulatedMs = 0L;
+        this.startRealtimeMs = 0L;
         this.chrone.stop();
-        this.chrone.setText("0:0");
+        this.chrone.setBase(SystemClock.elapsedRealtime());
+        updateDisplay();
     }
 
     public void setTime(Long miles) {
-        this.elapsedTime = miles.longValue();
+        long value = miles != null ? Math.max(0L, miles.longValue()) : 0L;
+        this.accumulatedMs = value;
+        if (this.isRunning) {
+            long now = SystemClock.elapsedRealtime();
+            this.startRealtimeMs = now;
+            this.chrone.setBase(now - this.accumulatedMs);
+        }
+        updateDisplay();
     }
 
     public String getSeconds() {
-        Long period = Long.valueOf(this.elapsedTime / 1000);
-        return period.toString();
+        return String.valueOf(getElapsedSeconds());
     }
 }

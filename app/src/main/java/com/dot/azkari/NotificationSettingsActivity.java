@@ -2,14 +2,21 @@ package com.dot.azkari;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.EditText;
@@ -176,7 +183,15 @@ public class NotificationSettingsActivity extends Activity {
         }
         timePicker.setHour(initHour);
         timePicker.setMinute(initMinute);
-        styleTimePicker(timePicker);
+        styleTimePicker(timePicker, timePickerDialogLayout);
+
+        timePickerDialogLayout.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                NotificationSettingsActivity.this.commitTimePickerEdits(timePicker, timePickerDialogLayout);
+            }
+        });
+        timePickerDialogLayout.requestFocus();
 
         final Dialog dialog = DialogHelper.createDialog(this, timePickerDialogLayout, false);
         dialog.setCancelable(true);
@@ -187,6 +202,7 @@ public class NotificationSettingsActivity extends Activity {
         cancelBtn.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.NotificationSettingsActivity.3
             @Override // android.view.View.OnClickListener
             public void onClick(View v) {
+                NotificationSettingsActivity.this.hideSoftInput(timePickerDialogLayout);
                 dialog.dismiss();
                 NotificationSettingsActivity.this.timePickerDialog = null;
             }
@@ -194,12 +210,12 @@ public class NotificationSettingsActivity extends Activity {
         okBtn.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.NotificationSettingsActivity.4
             @Override // android.view.View.OnClickListener
             public void onClick(View v) {
+                NotificationSettingsActivity.this.commitTimePickerEdits(timePicker, timePickerDialogLayout);
                 if (targetNotification == null) {
                     dialog.dismiss();
                     NotificationSettingsActivity.this.timePickerDialog = null;
                     return;
                 }
-                timePicker.clearFocus();
                 int hour = timePicker.getHour();
                 int minute = timePicker.getMinute();
                 dialog.dismiss();
@@ -218,9 +234,37 @@ public class NotificationSettingsActivity extends Activity {
 
         this.timePickerDialog = dialog;
         DialogHelper.showCentered(dialog, this);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                    | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+            window.setSoftInputMode(
+                    WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN
+                            | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
     }
 
-    private void styleTimePicker(View view) {
+    private void commitTimePickerEdits(TimePicker timePicker, View focusSink) {
+        if (timePicker != null) {
+            timePicker.clearFocus();
+        }
+        if (focusSink != null) {
+            focusSink.requestFocus();
+            hideSoftInput(focusSink);
+        }
+    }
+
+    private void hideSoftInput(View view) {
+        if (view == null) {
+            return;
+        }
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+        }
+    }
+
+    private void styleTimePicker(View view, final View focusSink) {
         if (view == null) {
             return;
         }
@@ -255,6 +299,11 @@ public class NotificationSettingsActivity extends Activity {
                 lp.width = DialogHelper.dp(this, isAmPm ? amPmWidthDp : digitWidthDp);
                 np.setLayoutParams(lp);
             }
+            if (isAmPm) {
+                np.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
+            } else {
+                np.setDescendantFocusability(NumberPicker.FOCUS_AFTER_DESCENDANTS);
+            }
             for (int i = 0; i < np.getChildCount(); i++) {
                 View child = np.getChildAt(i);
                 if (child instanceof EditText) {
@@ -264,6 +313,31 @@ public class NotificationSettingsActivity extends Activity {
                     et.setTypeface(Typeface.DEFAULT_BOLD);
                     et.setGravity(Gravity.CENTER);
                     et.setPadding(0, et.getPaddingTop(), 0, et.getPaddingBottom());
+                    if (isAmPm) {
+                        et.setFocusable(false);
+                        et.setFocusableInTouchMode(false);
+                        et.setInputType(InputType.TYPE_NULL);
+                    } else {
+                        et.setFocusable(true);
+                        et.setFocusableInTouchMode(true);
+                        et.setCursorVisible(true);
+                        et.setSelectAllOnFocus(true);
+                        et.setHighlightColor(0x557CC4FA);
+                        et.setInputType(InputType.TYPE_CLASS_NUMBER);
+                        et.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+                            @Override
+                            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                                if (actionId == EditorInfo.IME_ACTION_DONE) {
+                                    TimePicker tp = focusSink != null
+                                            ? (TimePicker) focusSink.findViewById(R.id.tp_notification_time)
+                                            : null;
+                                    NotificationSettingsActivity.this.commitTimePickerEdits(tp, focusSink);
+                                    return true;
+                                }
+                                return false;
+                            }
+                        });
+                    }
                 }
             }
             return;
@@ -278,7 +352,7 @@ public class NotificationSettingsActivity extends Activity {
         if (view instanceof ViewGroup) {
             ViewGroup vg = (ViewGroup) view;
             for (int i = 0; i < vg.getChildCount(); i++) {
-                styleTimePicker(vg.getChildAt(i));
+                styleTimePicker(vg.getChildAt(i), focusSink);
             }
         }
     }

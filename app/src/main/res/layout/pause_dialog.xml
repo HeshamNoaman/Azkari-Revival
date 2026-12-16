@@ -99,6 +99,7 @@
                 android:gravity="center"
                 android:text="00:00"
                 android:textColor="@color/azkari_text_primary"
+                android:textDirection="ltr"
                 android:textSize="20sp"
                 android:textStyle="bold" />
         </LinearLayout>
