@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical"
     android:background="@drawable/bg"
+    android:fitsSystemWindows="true"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
     <TabHost
@@ -15,7 +16,9 @@
             <TabWidget
                 android:id="@android:id/tabs"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:background="@color/azkari_surface_bar"
+                android:elevation="0dp"/>
             <FrameLayout
                 android:id="@android:id/tabcontent"
                 android:layout_width="match_parent"
@@ -65,8 +68,13 @@
                         android:scrollbars="vertical"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:horizontalSpacing="10dp"
-                        android:verticalSpacing="10dp"
+                        android:paddingTop="20dp"
+                        android:paddingBottom="16dp"
+                        android:paddingLeft="12dp"
+                        android:paddingRight="12dp"
+                        android:clipToPadding="false"
+                        android:horizontalSpacing="12dp"
+                        android:verticalSpacing="16dp"
                         android:columnWidth="100dp"
                         android:numColumns="2"
                         android:layout_above="@+id/rlly1"/>
@@ -115,8 +123,13 @@
                         android:scrollbars="vertical"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:horizontalSpacing="10dp"
-                        android:verticalSpacing="10dp"
+                        android:paddingTop="20dp"
+                        android:paddingBottom="16dp"
+                        android:paddingLeft="12dp"
+                        android:paddingRight="12dp"
+                        android:clipToPadding="false"
+                        android:horizontalSpacing="12dp"
+                        android:verticalSpacing="16dp"
                         android:columnWidth="100dp"
                         android:numColumns="2"
                         android:layout_above="@+id/rlly"/>

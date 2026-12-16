@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Unified Material 3 Oceanic Blue App Theme (API 26-36) -->
+    <style name="AzkariAppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/azkari_bg_navy</item>
+        <item name="android:colorBackground">@color/azkari_bg_navy</item>
+        <item name="android:colorPrimary">@color/azkari_cta_blue</item>
+        <item name="android:colorPrimaryDark">@color/azkari_bg_navy</item>
+        <item name="android:colorAccent">@color/azkari_primary</item>
+        <item name="android:statusBarColor">@color/azkari_bg_navy</item>
+        <item name="android:navigationBarColor">@color/azkari_surface_bar</item>
+        <item name="android:textColorPrimary">@color/azkari_text_primary</item>
+        <item name="android:textColorSecondary">@color/azkari_text_secondary</item>
+        <item name="android:textColorHint">@color/azkari_text_muted</item>
+        <item name="android:textColorLink">@color/azkari_link</item>
+        <item name="android:colorControlActivated">@color/azkari_primary</item>
+        <item name="android:colorControlNormal">@color/azkari_text_secondary</item>
+    </style>
+
+    <!-- Unified Material 3 Matte Dialog Theme -->
+    <style name="AzkariDialogTheme" parent="android:Theme.Material.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.62</item>
+        <item name="android:colorAccent">@color/azkari_primary</item>
+        <item name="android:textColorPrimary">@color/azkari_text_primary</item>
+        <item name="android:textColorSecondary">@color/azkari_text_secondary</item>
+        <item name="android:textColorHint">@color/azkari_text_muted</item>
+        <item name="android:colorControlActivated">@color/azkari_primary</item>
+        <item name="android:colorControlNormal">@color/azkari_text_secondary</item>
+    </style>
+
+    <style name="AzkariScreenHeader">
+        <item name="android:textColor">@color/azkari_text_primary</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+    </style>
+
+    <style name="AzkariDialogTitle">
+        <item name="android:textColor">@color/azkari_text_primary</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">true</item>
+    </style>
+
+    <style name="AzkariDialogBody">
+        <item name="android:textColor">@color/azkari_text_body</item>
+        <item name="android:textSize">15.5sp</item>
+        <item name="android:lineSpacingMultiplier">1.42</item>
+    </style>
+
+    <!-- Flat M3 Filled CTA Button (Calm Royal Azure + White Text) -->
+    <style name="AzkariButtonPrimary">
+        <item name="android:background">@drawable/bg_btn_primary</item>
+        <item name="android:textColor">@color/azkari_text_primary</item>
+        <item name="android:textSize">14.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">42dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- Flat M3 Tonal Button -->
+    <style name="AzkariButtonSecondary">
+        <item name="android:background">@drawable/bg_btn_secondary</item>
+        <item name="android:textColor">@color/azkari_on_primary_container</item>
+        <item name="android:textSize">14.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">42dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- Flat M3 Text Button (Cancel / Close) -->
+    <style name="AzkariButtonText">
+        <item name="android:background">@drawable/bg_btn_text</item>
+        <item name="android:textColor">@color/azkari_primary</item>
+        <item name="android:textSize">14.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">42dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- Readable Alarm TimePicker Spinner Theme -->
+    <style name="AzkariTimePickerTheme" parent="android:Theme.Material">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColorPrimary">@color/azkari_text_primary</item>
+        <item name="android:textColorSecondary">@color/azkari_text_secondary</item>
+        <item name="android:colorControlNormal">@color/azkari_primary</item>
+        <item name="android:colorControlActivated">@color/azkari_primary</item>
+    </style>
+</resources>

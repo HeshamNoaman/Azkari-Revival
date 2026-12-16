@@ -1,40 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_gravity="right"
-    android:orientation="vertical"
     android:id="@+id/deleteConfirmRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog_card"
+    android:orientation="vertical"
+    android:padding="24dp">
+
     <RelativeLayout
         android:id="@+id/relativeLayout1"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content">
+
         <TextView
-            android:gravity="center"
             android:id="@+id/tvConfirm"
-            android:paddingLeft="10dp"
-            android:paddingRight="10dp"
+            style="@style/AzkariDialogBody"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_alignParentTop="true"/>
+            android:layout_alignParentTop="true"
+            android:gravity="start"
+            android:textAlignment="viewStart"
+            android:textColor="@color/azkari_text_body"
+            android:textSize="15.5sp" />
+
         <TextView
             android:id="@+id/tvEmptyText"
-            android:paddingLeft="10dp"
-            android:paddingRight="10dp"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/tvConfirm"/>
+            android:layout_height="18dp"
+            android:layout_below="@+id/tvConfirm"
+            android:text="" />
+
         <TableLayout
-            android:gravity="right"
             android:id="@+id/tableLayout1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/tvEmptyText">
+            android:layout_below="@+id/tvEmptyText"
+            android:gravity="end">
+
             <TableRow
-                android:gravity="center"
                 android:id="@+id/tableRow1"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:gravity="end" />
         </TableLayout>
     </RelativeLayout>
 </LinearLayout>

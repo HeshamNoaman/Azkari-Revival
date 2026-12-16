@@ -12,11 +12,12 @@
     <application
         android:label="@string/app_name"
         android:icon="@drawable/icon"
+        android:theme="@style/AzkariAppTheme"
         android:supportsRtl="true">
 
         <activity
             android:name="com.dot.azkari.StartupActivity"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@style/AzkariAppTheme"
             android:label="@string/app_name"
             android:screenOrientation="nosensor"
             android:noHistory="true"
@@ -29,7 +30,7 @@
 
         <activity
             android:name="com.dot.azkari.SplashActivity"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@style/AzkariAppTheme"
             android:label="@string/app_name"
             android:screenOrientation="nosensor"
             android:noHistory="true"
@@ -37,7 +38,7 @@
 
         <activity
             android:name="com.dot.azkari.Menu"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@style/AzkariAppTheme"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"
             android:exported="false"/>
@@ -45,14 +46,14 @@
 
         <activity
             android:name="com.dot.azkari.Prayers"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@style/AzkariAppTheme"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.TasabeehActivity"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@style/AzkariAppTheme"
             android:label="Tasbeeh"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"
@@ -60,60 +61,61 @@
 
         <activity
             android:name="com.dot.azkari.SettingsActivity"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@style/AzkariAppTheme"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.NotificationSettingsActivity"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@style/AzkariAppTheme"
             android:configChanges="orientation|keyboardHidden"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.HelpActivity"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@style/AzkariAppTheme"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.LogActivity"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@style/AzkariAppTheme"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.HelpViewActivity"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@style/AzkariAppTheme"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.AboutActivity"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@style/AzkariAppTheme"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"
             android:exported="false"/>
 
         <activity
             android:name="com.arttech.custom.dialogs.CustomSpinnerDialog"
-            android:theme="@android:style/Theme.Dialog"
+            android:theme="@style/AzkariDialogTheme"
             android:label="@string/app_name"
             android:exported="false"/>
 
         <activity
             android:name="com.arttech.custom.dialogs.CustomUpdateDialog"
-            android:theme="@android:style/Theme.Dialog"
+            android:theme="@style/AzkariDialogTheme"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.TasksMaster"
+            android:theme="@style/AzkariAppTheme"
             android:label="@string/title_activity_tasks_master"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"
@@ -121,6 +123,7 @@
 
         <activity
             android:name="com.dot.azkari.MasterCategories"
+            android:theme="@style/AzkariAppTheme"
             android:label="@string/title_activity_master_categories"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"
@@ -129,6 +132,7 @@
 
         <activity
             android:name="com.dot.azkari.DetailsTasks"
+            android:theme="@style/AzkariAppTheme"
             android:label="@string/title_activity_details_tasks"
             android:screenOrientation="nosensor"
             android:configChanges="orientation|keyboardHidden"

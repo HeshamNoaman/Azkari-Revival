@@ -53,9 +53,17 @@ public class ApplicationConstants {
     }
 
     public static void SetTypeFace(AssetManager assetManager, Activity activity) {
+        if (SYSTEM_TYPE_FACES.isEmpty() && activity != null) {
+            initTypeFaces(activity.getApplicationContext());
+        }
         SharedPreferences pref = activity.getSharedPreferences(APPLICATION_PREFERENCES, 0);
         int typeFaceIndex = pref.getInt(FONT_TYPE_FACE_PREFERENCES, 0);
-        ARABIC_TYPE_FACE = SYSTEM_TYPE_FACES.get(typeFaceIndex);
+        if (!SYSTEM_TYPE_FACES.isEmpty()) {
+            if (typeFaceIndex < 0 || typeFaceIndex >= SYSTEM_TYPE_FACES.size()) {
+                typeFaceIndex = 0;
+            }
+            ARABIC_TYPE_FACE = SYSTEM_TYPE_FACES.get(typeFaceIndex);
+        }
     }
 
     public static String WrapTwoDigits(long number) {
@@ -68,6 +76,12 @@ public class ApplicationConstants {
     }
 
     public static void initTypeFaces(Context ctx) {
+        if (ctx == null) {
+            return;
+        }
+        if (!SYSTEM_TYPE_FACES.isEmpty()) {
+            return;
+        }
         for (int i = 0; i < SYSTEM_FONTS.length; i++) {
             SYSTEM_TYPE_FACES.add(Typeface.createFromAsset(ctx.getAssets(), "fonts/" + SYSTEM_FONTS[i]));
         }

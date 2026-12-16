@@ -1,19 +1,130 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
     android:id="@+id/pauseRoot"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog_card"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/tvPauseTitle"
+        style="@style/AzkariDialogTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start"
+        android:text="@string/pause_dialog_title"
+        android:textAlignment="viewStart" />
+
+    <TextView
+        android:id="@+id/tvPauseSessionName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:gravity="start"
+        android:maxLines="2"
+        android:text=""
+        android:textAlignment="viewStart"
+        android:textColor="@color/azkari_text_secondary"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:id="@+id/llPauseSessionRecap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/bg_surface_tonal"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvPauseCountLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/pause_label_count"
+                android:textColor="@color/azkari_text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvPauseSessionCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="0"
+                android:textColor="@color/azkari_text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="#24FFFFFF" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvPauseTimeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/pause_label_time"
+                android:textColor="@color/azkari_text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvPauseSessionTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="00:00"
+                android:textColor="@color/azkari_text_primary"
+                android:textDirection="ltr"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnPauseResume"
+        style="@style/AzkariButtonPrimary"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:drawableStart="@drawable/ic_play_white"
+        android:drawablePadding="8dp"
+        android:text="@string/pause_dialog_resume" />
+
     <RelativeLayout
-        android:layout_gravity="center"
         android:id="@+id/relativeLayout1"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content">
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone">
+
         <ImageView
             android:id="@+id/imgPlay"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:src="@drawable/playdialog"
-            android:layout_centerInParent="true"/>
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@string/pause_dialog_resume"
+            android:visibility="gone" />
     </RelativeLayout>
 </LinearLayout>

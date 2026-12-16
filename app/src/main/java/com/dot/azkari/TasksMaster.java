@@ -1,25 +1,30 @@
 package com.dot.azkari;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
+import android.app.Dialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.Button;
-import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
+import com.arttech.ramadan.Day;
 import com.arttech.ramadan.ListDaysAdapter;
 import com.arttech.ramadan.RamadanPreferences;
 import com.arttech.ramadan.TasksDBAdapter;
+import java.util.ArrayList;
+import java.util.Map;
 
 /* JADX INFO: loaded from: classes.dex */
 public class TasksMaster extends Activity implements AdapterView.OnItemClickListener {
-    Button infoBtn;
+    private static final String PERF_TAG = "AzkariPerf";
+    View infoBtn;
     ListView lv;
+    private ListDaysAdapter adapter;
+    private boolean needsRefreshOnResume = false;
+    private Dialog infoDialog;
 
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,9 +37,17 @@ public class TasksMaster extends Activity implements AdapterView.OnItemClickList
             shared.edit().putBoolean(RamadanPreferences.PreferencesRamadanIsHintShown, true).commit();
         }
         this.lv = (ListView) findViewById(R.id.ListTasksDays);
-        this.lv.setAdapter((ListAdapter) new ListDaysAdapter(this, TasksDBAdapter.getInstance(this).getDays()));
+        long startNs = System.nanoTime();
+        TasksDBAdapter dbAdapter = TasksDBAdapter.getInstance(this);
+        ArrayList<Day> days = dbAdapter.getDays();
+        Map<Integer, Integer> progressMap = dbAdapter.getAllDaysProgress();
+        long elapsedMs = (System.nanoTime() - startNs) / 1000000L;
+        Log.i(PERF_TAG, "TasksMaster loaded 30 days progress in " + elapsedMs + " ms");
+
+        this.adapter = new ListDaysAdapter(this, days, progressMap);
+        this.lv.setAdapter(this.adapter);
         this.lv.setOnItemClickListener(this);
-        this.infoBtn = (Button) findViewById(R.id.Info);
+        this.infoBtn = findViewById(R.id.Info);
         this.infoBtn.setOnClickListener(new View.OnClickListener() { // from class: com.dot.azkari.TasksMaster.1
             @Override // android.view.View.OnClickListener
             public void onClick(View v) {
@@ -46,29 +59,65 @@ public class TasksMaster extends Activity implements AdapterView.OnItemClickList
     }
 
     protected void showDialogInfo() {
-        AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
-        alertDialogBuilder.setMessage(R.string.info_msg);
-        alertDialogBuilder.setTitle(R.string.info_title);
-        alertDialogBuilder.setPositiveButton(getResources().getString(R.string.info_btn), new DialogInterface.OnClickListener() { // from class: com.dot.azkari.TasksMaster.2
-            @Override // android.content.DialogInterface.OnClickListener
-            public void onClick(DialogInterface dialog, int which) {
-                dialog.cancel();
+        dismissInfoDialog();
+        this.infoDialog = DialogHelper.showInfoDialog(
+                this,
+                getString(R.string.info_title),
+                getString(R.string.info_msg),
+                getString(R.string.info_btn),
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        TasksMaster.this.infoDialog = null;
+                    }
+                });
+    }
+
+    private void dismissInfoDialog() {
+        if (this.infoDialog != null) {
+            try {
+                if (this.infoDialog.isShowing()) {
+                    this.infoDialog.dismiss();
+                }
+            } catch (Exception ignored) {
             }
-        });
-        AlertDialog alertDialog = alertDialogBuilder.create();
-        alertDialog.show();
+            this.infoDialog = null;
+        }
+    }
+
+    @Override // android.app.Activity
+    protected void onPause() {
+        super.onPause();
+        this.needsRefreshOnResume = true;
     }
 
     @Override // android.app.Activity
     protected void onResume() {
         super.onResume();
-        ((ListDaysAdapter) this.lv.getAdapter()).notifyDataSetChanged();
+        if (this.needsRefreshOnResume && this.adapter != null) {
+            this.needsRefreshOnResume = false;
+            long startNs = System.nanoTime();
+            Map<Integer, Integer> progressMap = TasksDBAdapter.getInstance(this).getAllDaysProgress();
+            long elapsedMs = (System.nanoTime() - startNs) / 1000000L;
+            Log.i(PERF_TAG, "TasksMaster loaded 30 days progress in " + elapsedMs + " ms");
+            this.adapter.updateProgressMap(progressMap);
+        }
+    }
+
+    @Override // android.app.Activity
+    protected void onDestroy() {
+        dismissInfoDialog();
+        super.onDestroy();
     }
 
     @Override // android.widget.AdapterView.OnItemClickListener
     public void onItemClick(AdapterView<?> arg0, View arg1, int idx, long arg3) {
+        Object tag = arg1 != null ? arg1.getTag() : null;
+        if (tag == null) {
+            return;
+        }
         Intent i = new Intent(this, (Class<?>) MasterCategories.class);
-        i.putExtra(RamadanPreferences.ExtrasSelectedDay, arg1.getTag().toString());
+        i.putExtra(RamadanPreferences.ExtrasSelectedDay, tag.toString());
         startActivity(i);
     }
 }

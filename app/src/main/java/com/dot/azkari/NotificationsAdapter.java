@@ -43,21 +43,31 @@ class NotificationsAdapter extends BaseAdapter {
     public View getView(int position, View convertView, ViewGroup parent) {
         View v;
         if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
-            v = this.inflater.inflate(R.layout.notification_list_item_english, (ViewGroup) null);
+            v = this.inflater.inflate(R.layout.notification_list_item_english, parent, false);
         } else {
-            v = this.inflater.inflate(R.layout.notification_list_item_arabic, (ViewGroup) null);
+            v = this.inflater.inflate(R.layout.notification_list_item_arabic, parent, false);
         }
+        Notifications item = this.notificationsSet.get(position);
         TextView tvNotificationTime = (TextView) v.findViewById(R.id.tv_notification_time);
         TextView tvZekerTitle = (TextView) v.findViewById(R.id.tv_zeker_title);
         ImageView notification_Icon = (ImageView) v.findViewById(R.id.notification_icon);
-        tvNotificationTime.setTag(this.notificationsSet.get(position));
-        tvZekerTitle.setTag(this.notificationsSet.get(position));
-        notification_Icon.setImageResource(this.notificationsSet.get(position).getNotificationIcon());
-        Utils.setText(tvZekerTitle, this.notificationsSet.get(position).getNotificationName());
-        if (this.notificationsSet.get(position).getNotificationIsEnabled().booleanValue()) {
-            Utils.setText(tvNotificationTime, this.notificationsSet.get(position).getNotificationTime());
+        TextView tvStatus = (TextView) v.findViewById(R.id.tv_notification_status);
+        tvNotificationTime.setTag(item);
+        tvZekerTitle.setTag(item);
+        notification_Icon.setImageResource(item.getNotificationIcon());
+        Utils.setText(tvZekerTitle, item.getNotificationName());
+        boolean enabled = Boolean.TRUE.equals(item.getNotificationIsEnabled());
+        if (enabled) {
+            Utils.setText(tvNotificationTime, item.getNotificationTime());
+            tvNotificationTime.setTextColor(this.ctx.getColor(R.color.azkari_primary));
         } else {
             Utils.setText(tvNotificationTime, this.ctx.getString(R.string.NotificationNotSet));
+            tvNotificationTime.setTextColor(this.ctx.getColor(R.color.azkari_text_secondary));
+        }
+        if (tvStatus != null) {
+            tvStatus.setBackgroundResource(enabled ? R.drawable.bg_toggle_on : R.drawable.bg_toggle_off);
+            tvStatus.setTextColor(this.ctx.getColor(enabled ? R.color.azkari_text_primary : R.color.azkari_text_secondary));
+            Utils.setText(tvStatus, this.ctx.getString(enabled ? R.string.setting_on : R.string.setting_off));
         }
         return v;
     }

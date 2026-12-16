@@ -1,49 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
-    android:background="@drawable/bg"
+    android:id="@+id/helpViewRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@drawable/bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
     <TextView
-        android:textSize="20dp"
-        android:gravity="center"
         android:id="@+id/txv_helpViewHeader"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
+        style="@style/AzkariScreenHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="TextView"/>
+        android:background="@color/azkari_surface_bar"
+        android:text="" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@drawable/divider_gold_subtle" />
+
     <ScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="20dp">
+
         <LinearLayout
-            android:orientation="vertical"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
             <TextView
-                android:textSize="12dp"
                 android:id="@+id/txv_helpViewText"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:paddingBottom="20dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="TextView"/>
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_card_surface"
+                android:lineSpacingMultiplier="1.45"
+                android:padding="18dp"
+                android:text=""
+                android:textColor="#D0E3F7"
+                android:textSize="15.5sp" />
+
             <ImageView
                 android:id="@+id/imv_helpViewSnap1"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:paddingBottom="15dp"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="14dp"
+                android:adjustViewBounds="true"
+                android:contentDescription="@null"
+                android:maxHeight="460dp"
+                android:scaleType="fitCenter" />
+
             <ImageView
                 android:id="@+id/imv_helpViewSnap2"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:paddingBottom="15dp"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="14dp"
+                android:adjustViewBounds="true"
+                android:contentDescription="@null"
+                android:maxHeight="460dp"
+                android:scaleType="fitCenter" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
