@@ -28,6 +28,8 @@ public class DetailsTasks extends Activity {
         Bundle bundle = getIntent().getExtras();
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_details_tasks);
+        getWindow().getDecorView().setLayoutDirection(
+                DialogHelper.isRtlLanguage() ? android.view.View.LAYOUT_DIRECTION_RTL : android.view.View.LAYOUT_DIRECTION_LTR);
         this.lv = (ListView) findViewById(R.id.list);
         this.pbDetailsCategoryProgress = (ProgressBar) findViewById(R.id.pbDetailsCategoryProgress);
         this.tvDetailsCategoryProgress = (TextView) findViewById(R.id.tvDetailsCategoryProgress);

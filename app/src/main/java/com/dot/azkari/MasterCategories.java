@@ -31,6 +31,8 @@ public class MasterCategories extends Activity {
         final Bundle bundle = getIntent().getExtras();
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_master_categories);
+        getWindow().getDecorView().setLayoutDirection(
+                DialogHelper.isRtlLanguage() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         this.lv = (ListView) findViewById(R.id.listTasksMaster);
         this.tvDayOverallProgress = (TextView) findViewById(R.id.tvDayOverallProgress);
 

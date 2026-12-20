@@ -556,8 +556,13 @@ public class Prayers extends Activity {
     }
 
     private void setLayoutDirection() {
+        boolean isRtl = DialogHelper.isRtlLanguage();
+        int dir = isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR;
+        this.txvPrayers.setLayoutDirection(dir);
+        this.txvPrayers.setTextDirection(isRtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
         this.txvPrayers.setGravity(Gravity.START);
         this.txvPrayers.invalidate();
+        this.mFlipper.setLayoutDirection(dir);
         this.mFlipper.setForegroundGravity(Gravity.START);
         this.mFlipper.invalidate();
     }

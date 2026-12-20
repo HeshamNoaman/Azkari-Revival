@@ -11,23 +11,33 @@ import android.widget.TextView;
 import com.dot.azkari.R;
 import com.dot.azkari.Utils;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/* JADX INFO: loaded from: classes.dex */
 public class ListTasksCategoriesMaster extends BaseAdapter {
-    Context ctx;
-    ArrayList<TaskType> list;
+    private static final Map<String, Integer> ICON_CACHE = new HashMap<>();
+
+    private final Context ctx;
+    private final LayoutInflater inflater;
+    private final ArrayList<TaskType> list;
     private Map<Integer, TasksDBAdapter.CategoryProgress> progressMap;
+
+    private static class ViewHolder {
+        TextView tvMaster;
+        ImageView imgIcon;
+        TextView tvCatSummary;
+        TextView tvCatPercent;
+        ProgressBar pbCatProgress;
+    }
 
     public ListTasksCategoriesMaster(Context ctx, ArrayList<TaskType> list) {
         this(ctx, list, null);
     }
 
     public ListTasksCategoriesMaster(Context ctx, ArrayList<TaskType> list, Map<Integer, TasksDBAdapter.CategoryProgress> progressMap) {
-        this.list = null;
-        this.ctx = null;
         this.ctx = ctx;
+        this.inflater = LayoutInflater.from(ctx);
         this.list = list;
         this.progressMap = progressMap;
     }
@@ -35,6 +45,19 @@ public class ListTasksCategoriesMaster extends BaseAdapter {
     public void updateProgressMap(Map<Integer, TasksDBAdapter.CategoryProgress> progressMap) {
         this.progressMap = progressMap;
         notifyDataSetChanged();
+    }
+
+    private int resolveIcon(String iconName) {
+        if (iconName == null || iconName.isEmpty()) {
+            return 0;
+        }
+        Integer cached = ICON_CACHE.get(iconName);
+        if (cached != null) {
+            return cached.intValue();
+        }
+        int resId = this.ctx.getResources().getIdentifier(iconName, "drawable", this.ctx.getPackageName());
+        ICON_CACHE.put(iconName, Integer.valueOf(resId));
+        return resId;
     }
 
     @Override // android.widget.Adapter
@@ -49,24 +72,36 @@ public class ListTasksCategoriesMaster extends BaseAdapter {
 
     @Override // android.widget.Adapter
     public long getItemId(int position) {
-        return position;
+        return this.list != null && position >= 0 && position < this.list.size() ? this.list.get(position).getID() : position;
     }
 
     @Override // android.widget.Adapter
-    public View getView(int position, View view, ViewGroup parent) {
-        TaskType type = this.list.get(position);
-        if (view == null) {
-            view = LayoutInflater.from(this.ctx).inflate(R.layout.tasks_master_details_item_ar, parent, false);
+    public View getView(int position, View convertView, ViewGroup parent) {
+        ViewHolder holder;
+        if (convertView == null || !(convertView.getTag(R.id.tvMaster) instanceof ViewHolder)) {
+            convertView = this.inflater.inflate(R.layout.tasks_master_details_item_ar, parent, false);
+            holder = new ViewHolder();
+            holder.tvMaster = (TextView) convertView.findViewById(R.id.tvMaster);
+            holder.imgIcon = (ImageView) convertView.findViewById(R.id.img_icon);
+            holder.tvCatSummary = (TextView) convertView.findViewById(R.id.tvCatSummary);
+            holder.tvCatPercent = (TextView) convertView.findViewById(R.id.tvCatPercent);
+            holder.pbCatProgress = (ProgressBar) convertView.findViewById(R.id.pbCatProgress);
+            convertView.setTag(R.id.tvMaster, holder);
+        } else {
+            holder = (ViewHolder) convertView.getTag(R.id.tvMaster);
         }
-        TextView tv = (TextView) view.findViewById(R.id.tvMaster);
-        view.setTag(Integer.valueOf(type.getID()));
+        TaskType type = this.list.get(position);
+        convertView.setTag(Integer.valueOf(type.getID()));
         String title = type.getText() != null ? type.getText().trim() : "";
-        Utils.setText(tv, title);
+        Utils.setText(holder.tvMaster, title);
 
-        int resId = this.ctx.getResources().getIdentifier(String.valueOf(type.getIconName()), "drawable", this.ctx.getPackageName());
-        ImageView img = (ImageView) view.findViewById(R.id.img_icon);
-        if (img != null && resId != 0) {
-            img.setImageResource(resId);
+        if (holder.imgIcon != null) {
+            int resId = resolveIcon(String.valueOf(type.getIconName()));
+            if (resId != 0) {
+                holder.imgIcon.setImageResource(resId);
+            } else {
+                holder.imgIcon.setImageDrawable(null);
+            }
         }
 
         TasksDBAdapter.CategoryProgress progress = this.progressMap != null
@@ -76,26 +111,23 @@ public class ListTasksCategoriesMaster extends BaseAdapter {
         int startedCount = progress != null ? progress.startedCount : 0;
         int totalCount = progress != null ? progress.totalCount : 0;
 
-        TextView tvCatSummary = (TextView) view.findViewById(R.id.tvCatSummary);
-        if (tvCatSummary != null) {
+        if (holder.tvCatSummary != null) {
             String summaryPattern = this.ctx.getString(R.string.ramadan_tasks_summary);
             String summary = String.format(Locale.US, summaryPattern, Integer.valueOf(startedCount), Integer.valueOf(totalCount));
-            Utils.setText(tvCatSummary, summary);
+            Utils.setText(holder.tvCatSummary, summary);
         }
 
-        TextView tvCatPercent = (TextView) view.findViewById(R.id.tvCatPercent);
-        if (tvCatPercent != null) {
-            tvCatPercent.setText(String.format(Locale.US, "%d%%", Integer.valueOf(percent)));
-            tvCatPercent.setTextColor(this.ctx.getColor(
+        if (holder.tvCatPercent != null) {
+            holder.tvCatPercent.setText(String.format(Locale.US, "%d%%", Integer.valueOf(percent)));
+            holder.tvCatPercent.setTextColor(this.ctx.getColor(
                     percent > 0 ? R.color.azkari_emerald_bright : R.color.azkari_text_muted));
         }
 
-        ProgressBar pbCatProgress = (ProgressBar) view.findViewById(R.id.pbCatProgress);
-        if (pbCatProgress != null) {
-            pbCatProgress.setMax(100);
-            pbCatProgress.setProgress(percent);
+        if (holder.pbCatProgress != null) {
+            holder.pbCatProgress.setMax(100);
+            holder.pbCatProgress.setProgress(percent);
         }
 
-        return view;
+        return convertView;
     }
 }

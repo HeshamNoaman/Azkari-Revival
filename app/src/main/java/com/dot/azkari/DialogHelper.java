@@ -113,8 +113,8 @@ public final class DialogHelper {
         btn.setTextColor(ctx.getColor(R.color.azkari_text_primary));
         btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         btn.setTypeface(Typeface.DEFAULT_BOLD);
-        btn.setMinimumHeight(dp(ctx, 42));
-        btn.setMinHeight(dp(ctx, 42));
+        btn.setMinimumHeight(dp(ctx, 48));
+        btn.setMinHeight(dp(ctx, 48));
         btn.setMinimumWidth(0);
         btn.setMinWidth(0);
         btn.setPadding(dp(ctx, 20), dp(ctx, 8), dp(ctx, 20), dp(ctx, 8));
@@ -130,8 +130,8 @@ public final class DialogHelper {
         btn.setTextColor(ctx.getColor(R.color.azkari_on_primary_container));
         btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         btn.setTypeface(Typeface.DEFAULT_BOLD);
-        btn.setMinimumHeight(dp(ctx, 42));
-        btn.setMinHeight(dp(ctx, 42));
+        btn.setMinimumHeight(dp(ctx, 48));
+        btn.setMinHeight(dp(ctx, 48));
         btn.setMinimumWidth(0);
         btn.setMinWidth(0);
         btn.setPadding(dp(ctx, 18), dp(ctx, 8), dp(ctx, 18), dp(ctx, 8));
@@ -147,8 +147,8 @@ public final class DialogHelper {
         btn.setTextColor(ctx.getColor(R.color.azkari_primary));
         btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         btn.setTypeface(Typeface.DEFAULT_BOLD);
-        btn.setMinimumHeight(dp(ctx, 42));
-        btn.setMinHeight(dp(ctx, 42));
+        btn.setMinimumHeight(dp(ctx, 48));
+        btn.setMinHeight(dp(ctx, 48));
         btn.setMinimumWidth(0);
         btn.setMinWidth(0);
         btn.setPadding(dp(ctx, 14), dp(ctx, 8), dp(ctx, 14), dp(ctx, 8));
@@ -314,8 +314,8 @@ public final class DialogHelper {
         btnDanger.setTextColor(ctx.getColor(R.color.azkari_text_primary));
         btnDanger.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         btnDanger.setTypeface(Typeface.DEFAULT_BOLD);
-        btnDanger.setMinimumHeight(dp(ctx, 42));
-        btnDanger.setMinHeight(dp(ctx, 42));
+        btnDanger.setMinimumHeight(dp(ctx, 48));
+        btnDanger.setMinHeight(dp(ctx, 48));
         btnDanger.setMinimumWidth(0);
         btnDanger.setMinWidth(0);
         btnDanger.setPadding(dp(ctx, 20), dp(ctx, 8), dp(ctx, 20), dp(ctx, 8));
@@ -394,6 +394,7 @@ public final class DialogHelper {
             LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             rowLp.bottomMargin = dp(ctx, 4);
+            row.setSelected(isSelected);
             row.setLayoutParams(rowLp);
 
             RadioButton rb = new RadioButton(ctx);
@@ -439,7 +440,7 @@ public final class DialogHelper {
 
         scroll.addView(listContainer);
         LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         scrollLp.bottomMargin = dp(ctx, 8);
         scroll.setLayoutParams(scrollLp);
         root.addView(scroll);
@@ -476,8 +477,10 @@ public final class DialogHelper {
         LinearLayout sheet = new LinearLayout(ctx);
         sheet.setOrientation(LinearLayout.VERTICAL);
         sheet.setBackgroundResource(R.drawable.bg_bottom_sheet);
-        sheet.setPadding(0, dp(ctx, 12), 0, dp(ctx, 20));
+        int baseBottomPad = dp(ctx, 20);
+        sheet.setPadding(0, dp(ctx, 12), 0, baseBottomPad);
         sheet.setLayoutDirection(isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        Utils.applyBottomNavigationInset(sheet, baseBottomPad);
 
         // Subtle centered drag handle
         View handle = new View(ctx);
@@ -563,15 +566,5 @@ public final class DialogHelper {
             window.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         }
         return dialog;
-    }
-
-    public static Dialog showActionMenuDialog(
-            Context ctx,
-            String title,
-            String[] labels,
-            int[] iconResIds,
-            boolean isRtl,
-            final OnItemSelectedListener listener) {
-        return showBottomSheetMenu(ctx, labels, iconResIds, 2, isRtl, listener);
     }
 }

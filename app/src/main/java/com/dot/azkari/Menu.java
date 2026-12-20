@@ -87,6 +87,7 @@ public class Menu extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.menu);
         Utils.setLocale(getBaseContext());
+        applyLayoutDirection();
         initializeConstants();
         initializeAddButtonHandler();
         initializeNativeShareIconHandler();
@@ -869,6 +870,20 @@ public class Menu extends Activity {
                 rtf2.setBackgroundResource(R.drawable.rtf_selector_english);
             }
             this.currentLocale = ApplicationConstants.CURRENT_LOCALE;
+            applyLayoutDirection();
+        }
+    }
+
+    private void applyLayoutDirection() {
+        int dir = DialogHelper.isRtlLanguage()
+                ? View.LAYOUT_DIRECTION_RTL
+                : View.LAYOUT_DIRECTION_LTR;
+        getWindow().getDecorView().setLayoutDirection(dir);
+        if (this.gvPrayers != null) {
+            this.gvPrayers.setLayoutDirection(dir);
+        }
+        if (this.gvTasabeh != null) {
+            this.gvTasabeh.setLayoutDirection(dir);
         }
     }
 }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="azkariNativeShareingBody">تطبيق أذكاري (Azkari) — رفيقك اليومي لأذكار الصباح والمساء بالتشغيل التلقائي الصوتي، والمسبحة التفاعلية، ومهام رمضان مجاناً وبدون إنترنت.\n\nالموقع الرسمي والتحميل:\nhttps://heshamnoaman.github.io/Azkari-Revival/\n\nفيديو التعريف بالتطبيق:\nhttps://www.youtube.com/watch?v=59vJJOiJ6xQ\n\nصفحة المشروع على GitHub:\nhttps://github.com/HeshamNoaman/Azkari-Revival</string>
-    <string name="hello">Hello World, Menu!</string>
+    <string name="hello" translatable="false">Hello World, Menu!</string>
     <string name="azkariShareingVia">مشاركة تطبيق أذكاري عبر</string>
     <string name="shareingVia">مشاركة الذكر عبر</string>
     <string name="updateText">تحديث متوفر</string>
@@ -50,11 +50,11 @@
     <string name="help_log">يمكنك الوصول إلى شاشة السجل من زر القائمة أسفل الشاشة الرئيسية ثم اختيار «السجل».\n• تعرض هذه الشاشة إحصاءات العدد والمدة لجميع الأذكار والتسابيح.\n• انقر على أي ذكر لتصفير عدّاده ووقته، أو اضغط «تصفير الكل» أعلى الشاشة لتصفير السجل بالكامل.</string>
     <string name="help_menu_item_setting">الإعدادات</string>
     <string name="help_setting">يمكنك تخصيص تطبيق أذكاري من شاشة الإعدادات عبر الخيارات التالية:\n• اللغة: التبديل بين اللغة العربية واللغة الإنجليزية.\n• نوع الخط: اختيار خط العرض المناسب لنصوص الأذكار.\n• حجم خط الأذكار: اختيار حجم الخط المريح للقراءة (متوسط، كبير، كبير جداً).\n• الصوت: تفعيل أو كتم المؤثرات الصوتية.\n• الاهتزاز: تفعيل أو إيقاف الاهتزاز عند التفاعل.</string>
-    <string name="settings_fb">يمكنك مسح بيانات حساب الفيس بوك عن طريق زر القائمة ثم اختيار الاعدادات ثم حساب الفيس بوك اضغط على زر مسح</string>
+    <string name="settings_fb" translatable="false">يمكنك مسح بيانات حساب الفيس بوك عن طريق زر القائمة ثم اختيار الاعدادات ثم حساب الفيس بوك اضغط على زر مسح</string>
     <string name="mediumFont">متوسط</string>
     <string name="largeFont">كبير</string>
     <string name="extraFont">كبير جدا</string>
-    <string name="settings_tw">يمكنك مسح بيانات حساب تويتر عن طريق زر القائمة ثم اختيار الاعدادات ثم حساب تويتر ثم اضغط على زر مسح</string>
+    <string name="settings_tw" translatable="false">يمكنك مسح بيانات حساب تويتر عن طريق زر القائمة ثم اختيار الاعدادات ثم حساب تويتر ثم اضغط على زر مسح</string>
     <string name="help_menu_item_tsbeeh">التسبيحات</string>
     <string name="help_menu">التعليمات</string>
     <string name="preferDialogTitle">فضل الدعاء</string>
@@ -108,9 +108,9 @@
     <string name="period">المدة:</string>
     <string name="about_us_body">برنامج أذكاري يمكنك من قراءة الاذكار و الادعية كما وردت عن النبي - صلى الله عليه و سلم- بالاضافة الى المسبحة التي تماثل المسبحة الحقيقية . لمزيد من المعلومات و التطبيقات يمكنك زيارة موقعنا على الرابط التالي :</string>
     <string name="about_Option_Item">عن أذكاري</string>
-    <string name="about_us_Link">http://azkari.arttech.ps</string>
+    <string name="about_us_Link" translatable="false">http://azkari.arttech.ps</string>
     <string name="about_developer">تم تطوير هذا البرنامج بواسطة : شركة ارت تكنولوجيز .</string>
-    <string name="about_developer_Link">http://www.arttech.ps</string>
+    <string name="about_developer_Link" translatable="false">http://www.arttech.ps</string>
     <string name="shahedShown">تم إظهار الشاهد</string>
     <string name="startAutoPlay">بدء التشغيل التلقائي</string>
     <string name="stopAutoPlay">ايقاف التشغيل التلقائي</string>
@@ -119,11 +119,11 @@
     <string name="help_menu_item_widget">الويدجت</string>
     <string name="help_widget">الويدجت عبارة عن أداة مصغرة تُعرض في الشاشة الرئيسية وتظهر اسم التسبيحة والعداد والمؤقت مع زر للتسبيح مباشرة دون فتح التطبيق.\nملاحظة: بعد 5 ثوانٍ من عدم التفاعل تُحفظ القيم الجديدة تلقائياً في السجل.</string>
     <string name="copy_rights">محتوى هذا البرنامج لايخضع لقوانين حقوق الطبع والنشر. \n بإمكان أي شخص استخدام محتوى أذكاري . \n لا تنسونا من صالح دعائكم .</string>
-    <string name="title_activity_tasks_master">TasksMaster</string>
-    <string name="action_settings">Settings</string>
-    <string name="hello_world">Hello world!</string>
-    <string name="title_activity_master_categories">MasterCategories</string>
-    <string name="title_activity_details_tasks">DetailsTasks</string>
+    <string name="title_activity_tasks_master" translatable="false">TasksMaster</string>
+    <string name="action_settings" translatable="false">Settings</string>
+    <string name="hello_world" translatable="false">Hello world!</string>
+    <string name="title_activity_master_categories" translatable="false">MasterCategories</string>
+    <string name="title_activity_details_tasks" translatable="false">DetailsTasks</string>
     <string name="taskCatsListTitle">تصنيفات المهام الرمضانية</string>
     <string name="taskDaysListTitle">أيام شهر رمضان</string>
     <string name="taskListItemsTitle">قائمة المهام</string>
@@ -134,24 +134,19 @@
     <string name="font9">ياقوت</string>
 
     <!-- Modern UI labels -->
-    <string name="tasbeeh_tap_hint">انقر أو اسحب الخرز للتسبيح</string>
     <string name="pause_dialog_title">إيقاف مؤقت</string>
-    <string name="pause_dialog_subtitle">تم إيقاف المؤقت — يمكنك المتابعة في أي وقت</string>
     <string name="pause_dialog_resume">متابعة</string>
-    <string name="pause_dialog_finish">إنهاء وحفظ</string>
     <string name="pause_label_count">العدد</string>
     <string name="pause_label_time">الوقت</string>
-    <string name="options_menu_title">القائمة</string>
     <string name="setting_on">مفعّل</string>
     <string name="setting_off">متوقف</string>
     <string name="widget_tap_add">+1 تسبيح</string>
-    <string name="tasbeeh_input_hint">أدخل نص التسبيحة الجديدة...</string>
-    <string name="add_tasbeeh_subtitle">أضف ذكراً مخصصاً إلى قائمة التسبيحات</string>
-    <string name="add_tasbeeh_label">نص التسبيحة</string>
+    <string name="widget_prev">التسبيحة السابقة</string>
+    <string name="widget_next">التسبيحة التالية</string>
+    <string name="tasbeeh_input_hint">أدخل نص التسبيحة الجديدة…</string>
     <string name="add_tasbeeh_max_chars">الحد الأقصى 50 حرفاً</string>
     <string name="add_tasbeeh_save">حفظ</string>
     <string name="alarm_subtitle">اختر وقت التنبيه اليومي</string>
-    <string name="alarm_daily_at">يومياً الساعة %1$s</string>
     <string name="alarm_set_btn">ضبط التنبيه</string>
     <string name="about_connect_header">تواصل وشاهد</string>
     <string name="about_watch_youtube">شاهد الفيديو على يوتيوب</string>
@@ -174,4 +169,17 @@
     <string name="help_menu_ramadan">المهام الرمضانية</string>
     <string name="help_ramadan">تساعدك ميزة المهام الرمضانية على تنظيم عباداتك اليومية ومتابعة إنجازك طوال أيام شهر رمضان المبارك.\n• اضغط على زر «مهام رمضانية» في الشريط السفلي من الصفحة الرئيسية لعرض أيام الشهر الثلاثين ونسبة إنجاز كل يوم.\n• اختر أي يوم لعرض تصنيفات العبادات (الصلاة، القرآن، الأذكار، أعمال يومية، وأعمال متفرقة) مع شريط ونسبة الإنجاز لكل تصنيف.\n• افتح أي تصنيف لتسجيل ما أنجزته يومياً عبر مربعات التحديد وقوائم الاختيار، ويُحدَّث شريط التقدم تلقائياً.</string>
     <string name="notification_permission_required">إذن الإشعارات مطلوب لتلقي تنبيهات الأذكار</string>
+    <string name="notification_channel_name">تنبيهات أذكاري</string>
+    <string name="notification_channel_desc">تنبيهات أذكار الصباح والمساء والأذكار اليومية</string>
+    <string name="exact_alarm_fallback_hint">قد تتأخر التنبيهات قليلاً لعدم تفعيل إذن المنبهات الدقيقة</string>
+    <string name="unable_to_open_link">تعذر فتح الرابط</string>
+    <string name="cd_options_menu">فتح القائمة</string>
+    <string name="cd_ramadan_tasks">مهام رمضان</string>
+    <string name="cd_pause">إيقاف مؤقت</string>
+    <string name="cd_share">مشاركة</string>
+    <string name="cd_skip_next">تخطي إلى الذكر التالي</string>
+    <string name="cd_virtue">فضل الدعاء</string>
+    <string name="cd_previous">السابق</string>
+    <string name="cd_next">التالي</string>
+    <string name="cd_toggle_setting">تبديل الإعداد</string>
 </resources>
