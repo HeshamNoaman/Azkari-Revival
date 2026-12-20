@@ -17,6 +17,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.TypedValue;
@@ -53,24 +54,18 @@ import org.xmlpull.v1.XmlPullParser;
 
 /* JADX INFO: loaded from: classes.dex */
 public class Menu extends Activity {
-    private static final int ADD_DIALOG_ID = 0;
-    private static final int CONFIRM_DELETE_DIALOGE_ID = 1;
     private Dialog activeDialog;
     private Cursor azkarCursor;
     ImageButton btnAdd;
     private Locale currentLocale;
     private GridView gvPrayers;
     private TabHost host;
-    ImageView imgFacebook;
     ImageView imgNativeShare;
-    ImageView imgTwitter;
     private View selectedTasbeha;
     private Cursor tasabeehCursor;
-    private Thread updateThread;
     private Boolean wasPosted;
     GridView gvTasabeh = null;
-    private final Handler applicationHandler = new Handler();
-    private Boolean stopCheckingUpdate = false;
+    private final Handler applicationHandler = new Handler(Looper.getMainLooper());
     Runnable notificationRunnable = new Runnable() { // from class: com.dot.azkari.Menu.1
         @Override // java.lang.Runnable
         public void run() {
@@ -84,12 +79,6 @@ public class Menu extends Activity {
                 }
             }
             Utils.getToast(Menu.this, Menu.this.getString(R.string.successfully_Posted), R.drawable.success, 1).show();
-        }
-    };
-    public Runnable checkApplicationUpdate = new Runnable() { // from class: com.dot.azkari.Menu.2
-        @Override // java.lang.Runnable
-        public void run() {
-            // Offline-first: no remote update check
         }
     };
 
@@ -346,11 +335,12 @@ public class Menu extends Activity {
         this.gvPrayers.setOnItemClickListener(new AdapterView.OnItemClickListener() { // from class: com.dot.azkari.Menu.13
             @Override // android.widget.AdapterView.OnItemClickListener
             public void onItemClick(AdapterView<?> arg0, View view, int arg2, long arg3) {
-                String catId = view.getTag().toString();
-                Menu.this.startPrayersActivity(catId);
+                if (view != null && view.getTag() != null) {
+                    String catId = view.getTag().toString();
+                    Menu.this.startPrayersActivity(catId);
+                }
             }
         });
-        Azkar_DB_Adapter.close();
     }
 
     private void initializeConstants() {
@@ -418,11 +408,11 @@ public class Menu extends Activity {
             public void onTabChanged(String tabId) {
                 Menu.this.styleTabWidget();
                 if (tabId.equals("PrayerTab")) {
-                    Menu.this.imgNativeShare.setVisibility(0);
-                    Menu.this.btnAdd.setVisibility(8);
+                    Menu.this.imgNativeShare.setVisibility(View.VISIBLE);
+                    Menu.this.btnAdd.setVisibility(View.GONE);
                 } else if (tabId.equals("TasabehTab")) {
-                    Menu.this.imgNativeShare.setVisibility(8);
-                    Menu.this.btnAdd.setVisibility(0);
+                    Menu.this.imgNativeShare.setVisibility(View.GONE);
+                    Menu.this.btnAdd.setVisibility(View.VISIBLE);
                 }
             }
         });
@@ -482,9 +472,8 @@ public class Menu extends Activity {
             }
             ImageView icon = (ImageView) tabView.findViewById(android.R.id.icon);
             if (icon != null) {
-                icon.setColorFilter(
-                        isSelected ? activeIndicatorColor : inactiveTextColor,
-                        PorterDuff.Mode.SRC_IN);
+                icon.setImageTintList(android.content.res.ColorStateList.valueOf(
+                        isSelected ? activeIndicatorColor : inactiveTextColor));
                 icon.setAlpha(isSelected ? 1.0f : 0.72f);
             }
         }
@@ -509,6 +498,7 @@ public class Menu extends Activity {
             private float downX;
             private float downY;
             private boolean swiping;
+            private int activePointerId = MotionEvent.INVALID_POINTER_ID;
 
             @Override
             public boolean onTouch(View v, MotionEvent event) {
@@ -517,11 +507,24 @@ public class Menu extends Activity {
                 }
                 switch (event.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
+                        this.activePointerId = event.getPointerId(0);
                         this.downX = event.getRawX();
                         this.downY = event.getRawY();
                         this.swiping = false;
                         return false;
+                    case MotionEvent.ACTION_POINTER_UP: {
+                        int pointerIndex = event.getActionIndex();
+                        int pointerId = event.getPointerId(pointerIndex);
+                        if (pointerId == this.activePointerId) {
+                            this.activePointerId = MotionEvent.INVALID_POINTER_ID;
+                            this.swiping = false;
+                        }
+                        return false;
+                    }
                     case MotionEvent.ACTION_MOVE: {
+                        if (this.activePointerId == MotionEvent.INVALID_POINTER_ID) {
+                            return false;
+                        }
                         float dx = event.getRawX() - this.downX;
                         float dy = event.getRawY() - this.downY;
                         if (!this.swiping && Math.abs(dx) > touchSlop && Math.abs(dx) > Math.abs(dy) * 1.4f) {
@@ -531,6 +534,11 @@ public class Menu extends Activity {
                         return this.swiping;
                     }
                     case MotionEvent.ACTION_UP: {
+                        if (this.activePointerId == MotionEvent.INVALID_POINTER_ID) {
+                            this.swiping = false;
+                            return false;
+                        }
+                        this.activePointerId = MotionEvent.INVALID_POINTER_ID;
                         float dx = event.getRawX() - this.downX;
                         float dy = event.getRawY() - this.downY;
                         boolean wasSwiping = this.swiping;
@@ -568,9 +576,11 @@ public class Menu extends Activity {
                             cancelEvent.recycle();
                             return true;
                         }
+                        v.performClick();
                         return false;
                     }
                     case MotionEvent.ACTION_CANCEL:
+                        this.activePointerId = MotionEvent.INVALID_POINTER_ID;
                         this.swiping = false;
                         return false;
                     default:
@@ -621,7 +631,7 @@ public class Menu extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public void showAddTasbeehDialog() {
         dismissActiveDialog();
-        LayoutInflater layoutInflater = (LayoutInflater) getSystemService("layout_inflater");
+        LayoutInflater layoutInflater = LayoutInflater.from(this);
         final View layout = layoutInflater.inflate(R.layout.add_new_tasbeeh_dialog, (ViewGroup) null);
         boolean isRtl = DialogHelper.isRtlLanguage();
         layout.setLayoutDirection(isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
@@ -652,7 +662,7 @@ public class Menu extends Activity {
             btnSave.setText(getString(R.string.add_tasbeeh_save));
         }
 
-        edt.setGravity((isRtl ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL);
+        edt.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         edt.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -737,12 +747,15 @@ public class Menu extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void insertTasbeha(String tasbehaTxt) {
-        String sanitized = tasbehaTxt.trim()
-                .replace("\"", XmlPullParser.NO_NAMESPACE)
-                .replace("--", " ");
+        if (tasbehaTxt == null) {
+            return;
+        }
+        String trimmed = tasbehaTxt.trim();
+        if (trimmed.isEmpty()) {
+            return;
+        }
         Azkar_DB_Adapter.open();
-        Azkar_DB_Adapter.insert_Tasbeeh_Categories(sanitized, "0", "masbaha_user_defined", 0, 1);
-        Azkar_DB_Adapter.close();
+        Azkar_DB_Adapter.insert_Tasbeeh_Categories(trimmed, "0", "masbaha_user_defined", 0, 1);
         refreshTasabeehAdapter();
     }
 
@@ -805,19 +818,16 @@ public class Menu extends Activity {
         closeCursor(this.azkarCursor);
         this.azkarCursor = null;
         super.onDestroy();
-        this.stopCheckingUpdate = true;
     }
 
     @Override // android.app.Activity
     protected void onPause() {
         super.onPause();
-        this.stopCheckingUpdate = true;
     }
 
     @Override // android.app.Activity
     protected void onStop() {
         super.onStop();
-        this.stopCheckingUpdate = true;
     }
 
     @Override
@@ -860,33 +870,5 @@ public class Menu extends Activity {
             }
             this.currentLocale = ApplicationConstants.CURRENT_LOCALE;
         }
-    }
-
-    @Override // android.app.Activity, android.view.View.OnCreateContextMenuListener
-    public void onCreateContextMenu(ContextMenu menu, View v, ContextMenu.ContextMenuInfo menuInfo) {
-        super.onCreateContextMenu(menu, v, menuInfo);
-        MenuInflater menuInflater = new MenuInflater(this);
-        menuInflater.inflate(R.menu.azkar_options_menu, menu);
-        MenuItem helpItem = menu.findItem(R.id.mi_help);
-        helpItem.setIntent(new Intent(this, (Class<?>) HelpActivity.class));
-        MenuItem settingsItem = menu.findItem(R.id.mi_settings);
-        settingsItem.setIntent(new Intent(this, (Class<?>) SettingsActivity.class));
-        MenuItem notificationsSettingsItem = menu.findItem(R.id.notifications_settings);
-        notificationsSettingsItem.setIntent(new Intent(this, (Class<?>) NotificationSettingsActivity.class));
-        MenuItem scoresItem = menu.findItem(R.id.mi_scores);
-        scoresItem.setIntent(new Intent(this, (Class<?>) LogActivity.class));
-        MenuItem aboutItem = menu.findItem(R.id.mi_aboutUs);
-        aboutItem.setIntent(new Intent(this, (Class<?>) AboutActivity.class));
-        helpItem.setTitle(getString(R.string.help_Option_Item));
-        settingsItem.setTitle(getString(R.string.settings_Option_Item));
-        scoresItem.setTitle(getString(R.string.log_Option_Item));
-        notificationsSettingsItem.setTitle(getString(R.string.notificationsSettings));
-        aboutItem.setTitle(getResources().getString(R.string.about_Option_Item));
-    }
-
-    @Override // android.app.Activity
-    public boolean onContextItemSelected(MenuItem item) {
-        startActivity(item.getIntent());
-        return true;
     }
 }

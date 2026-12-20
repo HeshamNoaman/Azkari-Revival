@@ -14,11 +14,16 @@ public class Timer {
 
     public Timer(Chronometer chrone) {
         this.chrone = chrone;
-        setChronometerListener();
-        updateDisplay();
+        if (this.chrone != null) {
+            setChronometerListener();
+            updateDisplay();
+        }
     }
 
     private void setChronometerListener() {
+        if (this.chrone == null) {
+            return;
+        }
         this.chrone.setOnChronometerTickListener(new Chronometer.OnChronometerTickListener() { // from class: com.dot.timer.Timer.1
             @Override // android.widget.Chronometer.OnChronometerTickListener
             public void onChronometerTick(Chronometer chronometer) {
@@ -55,7 +60,9 @@ public class Timer {
 
     private void updateDisplay() {
         this.currentTime = getFormattedTime();
-        this.chrone.setText(this.currentTime);
+        if (this.chrone != null) {
+            this.chrone.setText(this.currentTime);
+        }
     }
 
     public void start() {
@@ -65,9 +72,13 @@ public class Timer {
         long now = SystemClock.elapsedRealtime();
         this.startRealtimeMs = now;
         this.isRunning = true;
-        this.chrone.setBase(now - this.accumulatedMs);
+        if (this.chrone != null) {
+            this.chrone.setBase(now - this.accumulatedMs);
+        }
         updateDisplay();
-        this.chrone.start();
+        if (this.chrone != null) {
+            this.chrone.start();
+        }
     }
 
     public void stop() {
@@ -75,7 +86,9 @@ public class Timer {
             this.accumulatedMs += Math.max(0L, SystemClock.elapsedRealtime() - this.startRealtimeMs);
             this.isRunning = false;
         }
-        this.chrone.stop();
+        if (this.chrone != null) {
+            this.chrone.stop();
+        }
         updateDisplay();
     }
 
@@ -83,8 +96,10 @@ public class Timer {
         this.isRunning = false;
         this.accumulatedMs = 0L;
         this.startRealtimeMs = 0L;
-        this.chrone.stop();
-        this.chrone.setBase(SystemClock.elapsedRealtime());
+        if (this.chrone != null) {
+            this.chrone.stop();
+            this.chrone.setBase(SystemClock.elapsedRealtime());
+        }
         updateDisplay();
     }
 
@@ -94,7 +109,9 @@ public class Timer {
         if (this.isRunning) {
             long now = SystemClock.elapsedRealtime();
             this.startRealtimeMs = now;
-            this.chrone.setBase(now - this.accumulatedMs);
+            if (this.chrone != null) {
+                this.chrone.setBase(now - this.accumulatedMs);
+            }
         }
         updateDisplay();
     }

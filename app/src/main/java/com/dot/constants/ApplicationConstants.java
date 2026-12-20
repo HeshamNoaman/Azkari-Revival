@@ -14,21 +14,14 @@ public class ApplicationConstants {
     public static int APPLICATION_LANGUAGE_ID = 0;
     public static Typeface ARABIC_TYPE_FACE = null;
     public static String CATEGORY_ID = null;
-    public static final String CONSUMER_KEY = "cgSIavTVNL6tQ9vbblDbg";
-    public static final String CONSUMER_SECRET = "ovNCYHBDVtniOZ8QHEqMGohusOkWUgFI3JI4i8KeHc";
     public static final String CONTENT_LINK_AR = "http://azkari.arttech.ps/ar.php";
     public static final String CONTENT_LINK_EN = "http://azkari.arttech.ps/en.php";
     public static Locale CURRENT_LOCALE = null;
-    public static final String FACEBOOK_APPLICATION_ID = "149734775042501";
     public static final String FIRST_TIME_PREFERENCES = "isFirstTime";
     public static final String FONT_TYPE_FACE_PREFERENCES = "FontType";
     public static final String LANGUAGE_PREFERENCES = "Language";
     public static final String PRAYER_CAT_ID_NOTIFICATION_BAR = "PRAYER_CAT_ID_FROM_NOTIFICATION";
     public static final String SOUND_PREFERENCES = "Sound";
-    public static final String TWITTER_ACCESS_SECRET_PREF = "ACCESS_SECRET_PREF";
-    public static final String TWITTER_ACCESS_TOKEN_PREF = "ACCESS_TOCKEN_PREF";
-    public static final String TWITTER_CALLBACK_URL = "twitter://callback";
-    public static final String TWITTER_CANCELBACK_URL = "twitter://cancel";
     public static final String VIBRATE_PREFERENCES = "Vibration";
     public static Boolean isCheckApplicationUpdate = true;
     public static Long application_ID = 1L;
@@ -75,15 +68,17 @@ public class ApplicationConstants {
         return digit2;
     }
 
-    public static void initTypeFaces(Context ctx) {
-        if (ctx == null) {
+    public static synchronized void initTypeFaces(Context ctx) {
+        if (ctx == null || !SYSTEM_TYPE_FACES.isEmpty()) {
             return;
         }
-        if (!SYSTEM_TYPE_FACES.isEmpty()) {
-            return;
-        }
+        AssetManager assets = ctx.getApplicationContext().getAssets();
         for (int i = 0; i < SYSTEM_FONTS.length; i++) {
-            SYSTEM_TYPE_FACES.add(Typeface.createFromAsset(ctx.getAssets(), "fonts/" + SYSTEM_FONTS[i]));
+            try {
+                SYSTEM_TYPE_FACES.add(Typeface.createFromAsset(assets, "fonts/" + SYSTEM_FONTS[i]));
+            } catch (Exception ignored) {
+                SYSTEM_TYPE_FACES.add(Typeface.DEFAULT);
+            }
         }
     }
 }

@@ -48,15 +48,15 @@ public class NotificationsManager {
     }
 
     public static void ensureNotificationChannel(Context ctx) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O && ctx != null) {
+        if (ctx != null) {
             android.app.NotificationManager nm = (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) {
                 android.app.NotificationChannel channel = new android.app.NotificationChannel(
                     com.buzzbox.mob.android.scheduler.ScheduledService.NOTIFICATION_CHANNEL_ID,
-                    "Azkari Reminders",
+                    ctx.getString(R.string.notification_channel_name),
                     android.app.NotificationManager.IMPORTANCE_DEFAULT
                 );
-                channel.setDescription("Reminders for morning, evening, and daily Azkar");
+                channel.setDescription(ctx.getString(R.string.notification_channel_desc));
                 nm.createNotificationChannel(channel);
             }
         }

@@ -29,12 +29,11 @@ public class TasksMaster extends Activity implements AdapterView.OnItemClickList
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        requestWindowFeature(1);
         setContentView(R.layout.activity_tasks_master);
         SharedPreferences shared = getSharedPreferences(RamadanPreferences.AZKARI_PREFERENCES, 0);
         if (!shared.getBoolean(RamadanPreferences.PreferencesRamadanIsHintShown, false)) {
             showDialogInfo();
-            shared.edit().putBoolean(RamadanPreferences.PreferencesRamadanIsHintShown, true).commit();
+            shared.edit().putBoolean(RamadanPreferences.PreferencesRamadanIsHintShown, true).apply();
         }
         this.lv = (ListView) findViewById(R.id.ListTasksDays);
         long startNs = System.nanoTime();

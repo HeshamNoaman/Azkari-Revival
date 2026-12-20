@@ -32,7 +32,6 @@ public class HelpActivity extends Activity {
                 TextView txt = (TextView) selectedItem.findViewById(R.id.txv_helpMenuItem);
                 if (txt != null && txt.getTag() != null) {
                     String topic = txt.getTag().toString();
-                    HelpViewActivity.setHelpTopic(topic);
                     Intent intent = new Intent(HelpActivity.this, (Class<?>) HelpViewActivity.class);
                     intent.putExtra(HelpViewActivity.EXTRA_HELP_TOPIC, topic);
                     HelpActivity.this.startActivity(intent);
@@ -43,10 +42,7 @@ public class HelpActivity extends Activity {
 
     private void initializeHelpHeader() {
         TextView txv = (TextView) findViewById(R.id.txv_helpHeader);
-        boolean isRtl = DialogHelper.isRtlLanguage();
-        txv.setGravity(isRtl
-                ? (Gravity.RIGHT | Gravity.CENTER_VERTICAL)
-                : (Gravity.LEFT | Gravity.CENTER_VERTICAL));
+        txv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         Utils.setText(txv, getResources().getString(R.string.help_menu));
     }
 
@@ -83,11 +79,7 @@ public class HelpActivity extends Activity {
             convertView.setLayoutDirection(isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
             TextView txv = (TextView) convertView.findViewById(R.id.txv_helpMenuItem);
             txv.setTag(this.dataSet[position]);
-            if (isRtl) {
-                txv.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-            } else {
-                txv.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-            }
+            txv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             Utils.setText(txv, this.dataSet[position]);
             return convertView;
         }

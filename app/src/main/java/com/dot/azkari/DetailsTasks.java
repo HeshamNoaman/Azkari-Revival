@@ -1,7 +1,6 @@
 package com.dot.azkari;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ListAdapter;
 import android.widget.ListView;
@@ -25,20 +24,9 @@ public class DetailsTasks extends Activity {
     private TextView tvDetailsCategoryProgress;
 
     @Override // android.app.Activity
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == 1) {
-            super.onActivityResult(requestCode, resultCode, data);
-            if (this.mTasksDetailsDBAdapter != null && this.lv != null) {
-                this.mTasksDetailsDBAdapter.onActivityResult(requestCode, resultCode, data, this.lv);
-            }
-        }
-    }
-
-    @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         Bundle bundle = getIntent().getExtras();
         super.onCreate(savedInstanceState);
-        requestWindowFeature(1);
         setContentView(R.layout.activity_details_tasks);
         this.lv = (ListView) findViewById(R.id.list);
         this.pbDetailsCategoryProgress = (ProgressBar) findViewById(R.id.pbDetailsCategoryProgress);

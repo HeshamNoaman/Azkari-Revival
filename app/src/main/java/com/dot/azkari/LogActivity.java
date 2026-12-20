@@ -45,9 +45,7 @@ public class LogActivity extends Activity {
         TextView tvHistoryTitle = (TextView) findViewById(R.id.tvHistoryTitle);
         if (tvHistoryTitle != null) {
             tvHistoryTitle.setText(getString(R.string.history_title));
-            tvHistoryTitle.setGravity(isRtl
-                    ? (Gravity.RIGHT | Gravity.CENTER_VERTICAL)
-                    : (Gravity.LEFT | Gravity.CENTER_VERTICAL));
+            tvHistoryTitle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         }
 
         Button btnResetAll = (Button) findViewById(R.id.btnResetAllHistory);
@@ -70,8 +68,11 @@ public class LogActivity extends Activity {
         lsvAzkar.setOnItemClickListener(new AdapterView.OnItemClickListener() { // from class: com.dot.azkari.LogActivity.1
             @Override // android.widget.AdapterView.OnItemClickListener
             public void onItemClick(AdapterView<?> parent, View rowView, int position, long id) {
-                if (rowView != null && rowView.getTag() != null) {
-                    LogActivity.this.catId = Integer.parseInt(rowView.getTag().toString());
+                if (id > 0) {
+                    LogActivity.this.catId = (int) id;
+                    LogActivity.this.showResetConfirmDialog();
+                } else if (rowView != null && rowView.getTag() instanceof Integer) {
+                    LogActivity.this.catId = ((Integer) rowView.getTag()).intValue();
                     LogActivity.this.showResetConfirmDialog();
                 }
             }
@@ -141,7 +142,6 @@ public class LogActivity extends Activity {
                 oldCursor.close();
             }
         }
-        Azkar_DB_Adapter.close();
         super.onDestroy();
     }
 }

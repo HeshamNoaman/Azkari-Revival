@@ -73,18 +73,8 @@ public class ArabicUtilities {
     }
 
     public static String reshape(String allText) {
-        if (allText != null) {
-            StringBuffer result = new StringBuffer();
-            String[] sentences = allText.split("\n", -1);
-            for (int i = 0; i < sentences.length; i++) {
-                if (i > 0) {
-                    result.append('\n');
-                }
-                result.append(reshapeSentence(sentences[i]));
-            }
-            return result.toString();
-        }
-        return null;
+        // minSdk is 26: HarfBuzz handles native Arabic shaping, ligatures, diacritics, and TalkBack cleanly.
+        return allText;
     }
 
     public static String reshapeSentence(String sentence) {

@@ -7,7 +7,6 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
 
     <application
         android:label="@string/app_name"
@@ -18,8 +17,6 @@
         <activity
             android:name="com.dot.azkari.StartupActivity"
             android:theme="@style/AzkariAppTheme"
-            android:label="@string/app_name"
-            android:screenOrientation="nosensor"
             android:noHistory="true"
             android:exported="true">
             <intent-filter>
@@ -31,102 +28,83 @@
         <activity
             android:name="com.dot.azkari.SplashActivity"
             android:theme="@style/AzkariAppTheme"
-            android:label="@string/app_name"
-            android:screenOrientation="nosensor"
             android:noHistory="true"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.Menu"
             android:theme="@style/AzkariAppTheme"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
 
         <activity
             android:name="com.dot.azkari.Prayers"
             android:theme="@style/AzkariAppTheme"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.TasabeehActivity"
             android:theme="@style/AzkariAppTheme"
-            android:label="Tasbeeh"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
+            android:label="@string/tasbeeh"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.SettingsActivity"
             android:theme="@style/AzkariAppTheme"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.NotificationSettingsActivity"
             android:theme="@style/AzkariAppTheme"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.HelpActivity"
             android:theme="@style/AzkariAppTheme"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.LogActivity"
             android:theme="@style/AzkariAppTheme"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.HelpViewActivity"
             android:theme="@style/AzkariAppTheme"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.AboutActivity"
             android:theme="@style/AzkariAppTheme"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
-            android:exported="false"/>
-
-        <activity
-            android:name="com.arttech.custom.dialogs.CustomSpinnerDialog"
-            android:theme="@style/AzkariDialogTheme"
-            android:label="@string/app_name"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
         <activity
             android:name="com.arttech.custom.dialogs.CustomUpdateDialog"
             android:theme="@style/AzkariDialogTheme"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.TasksMaster"
             android:theme="@style/AzkariAppTheme"
             android:label="@string/title_activity_tasks_master"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
         <activity
             android:name="com.dot.azkari.MasterCategories"
             android:theme="@style/AzkariAppTheme"
             android:label="@string/title_activity_master_categories"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:windowSoftInputMode="stateHidden"
             android:exported="false"/>
 
@@ -134,8 +112,7 @@
             android:name="com.dot.azkari.DetailsTasks"
             android:theme="@style/AzkariAppTheme"
             android:label="@string/title_activity_details_tasks"
-            android:screenOrientation="nosensor"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"/>
 
         <activity
@@ -155,24 +132,11 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-                <action android:name="com.dot.azkari.WIDGET_ADD"/>
-                <action android:name="com.dot.azkari.WIDGET_NEXT"/>
-                <action android:name="com.dot.azkari.WIDGET_PREV"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_provider"/>
         </receiver>
-
-        <service
-            android:name="com.dot.azkari.WidgetSelectTsbeehService"
-            android:exported="false"/>
-        <service
-            android:name="com.dot.azkari.WidgetSelectPrevTsbeehService"
-            android:exported="false"/>
-        <service
-            android:name="com.dot.azkari.WidgetTimerService"
-            android:exported="false"/>
 
         <receiver
             android:name="com.buzzbox.mob.android.scheduler.SchedulerReceiver"

@@ -26,9 +26,7 @@ public class AboutActivity extends Activity {
 
         TextView txvHeader = (TextView) findViewById(R.id.txv_aboutUs_header);
         txvHeader.setText(getString(R.string.about_Option_Item));
-        txvHeader.setGravity(isRtl
-                ? (Gravity.RIGHT | Gravity.CENTER_VERTICAL)
-                : (Gravity.LEFT | Gravity.CENTER_VERTICAL));
+        txvHeader.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
 
         TextView tvAppName = (TextView) findViewById(R.id.tvAboutAppName);
         if (tvAppName != null) {
@@ -55,11 +53,11 @@ public class AboutActivity extends Activity {
         TextView tvConnectHeader = (TextView) findViewById(R.id.tvConnectHeader);
         if (tvConnectHeader != null) {
             tvConnectHeader.setText(getString(R.string.about_connect_header));
-            tvConnectHeader.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+            tvConnectHeader.setGravity(Gravity.START);
             tvConnectHeader.setLetterSpacing(isRtl ? 0f : 0.06f);
         }
 
-        int rowTextGravity = isRtl ? Gravity.RIGHT : Gravity.LEFT;
+        int rowTextGravity = Gravity.START;
         configureConnectRowText(R.id.tvYouTubeTitle, R.id.tvYouTubeSubtitle,
                 getString(R.string.about_watch_youtube), rowTextGravity);
         configureConnectRowText(R.id.tvWebsiteTitle, R.id.tvWebsiteSubtitle,
@@ -132,6 +130,7 @@ public class AboutActivity extends Activity {
             Intent browse = new Intent(Intent.ACTION_VIEW, Uri.parse(inURL));
             startActivity(browse);
         } catch (Exception ignored) {
+            Utils.getToast(this, getString(R.string.unable_to_open_link), R.drawable.failed, 0).show();
         }
     }
 }

@@ -33,14 +33,13 @@ import java.util.ArrayList;
 /* JADX INFO: loaded from: classes.dex */
 public class NotificationSettingsActivity extends Activity {
     Notifications SelectedNotification = null;
-    final int TIME_PICKER_DIALOG_ID = 100;
     private Dialog timePickerDialog;
 
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.notification_settings);
-        ensureNotificationChannel();
+        NotificationsManager.ensureNotificationChannel(this);
         checkNotificationPermission();
         setListViewProperties();
     }
@@ -59,21 +58,6 @@ public class NotificationSettingsActivity extends Activity {
             }
         }
         this.timePickerDialog = null;
-    }
-
-    private void ensureNotificationChannel() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(android.content.Context.NOTIFICATION_SERVICE);
-            if (nm != null) {
-                android.app.NotificationChannel channel = new android.app.NotificationChannel(
-                    com.buzzbox.mob.android.scheduler.ScheduledService.NOTIFICATION_CHANNEL_ID,
-                    "Azkari Reminders",
-                    android.app.NotificationManager.IMPORTANCE_DEFAULT
-                );
-                channel.setDescription("Reminders for morning, evening, and daily Azkar");
-                nm.createNotificationChannel(channel);
-            }
-        }
     }
 
     private void checkNotificationPermission() {
@@ -95,21 +79,14 @@ public class NotificationSettingsActivity extends Activity {
     }
 
     private void setListViewProperties() {
-        boolean isRtl = DialogHelper.isRtlLanguage();
         TextView TvActivityTitle = (TextView) findViewById(R.id.txv_notification_settings_Header);
-        TvActivityTitle.setGravity(isRtl
-                ? (Gravity.RIGHT | Gravity.CENTER_VERTICAL)
-                : (Gravity.LEFT | Gravity.CENTER_VERTICAL));
+        TvActivityTitle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         Utils.setText(TvActivityTitle, getString(R.string.notificationsSettings));
         TextView txv_disable_hint = (TextView) findViewById(R.id.txv_disable_hint);
-        if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
-            txv_disable_hint.setGravity(Gravity.LEFT);
-        } else {
-            txv_disable_hint.setGravity(Gravity.RIGHT);
-        }
+        txv_disable_hint.setGravity(Gravity.START);
         Utils.setText(txv_disable_hint, getString(R.string.disableNotifications));
         final ListView lv_items = (ListView) findViewById(R.id.lv_notifications);
-        ArrayList<Notifications> notifications = NotificationsManager.getNotifications(getBaseContext());
+        ArrayList<Notifications> notifications = NotificationsManager.getNotifications(this);
         lv_items.setOnItemClickListener(new AdapterView.OnItemClickListener() { // from class: com.dot.azkari.NotificationSettingsActivity.1
             @Override // android.widget.AdapterView.OnItemClickListener
             public void onItemClick(AdapterView<?> arg0, View view, int position, long arg3) {
@@ -129,14 +106,14 @@ public class NotificationSettingsActivity extends Activity {
                 }
                 selected.setNotificationIsEnabled(false);
                 Utils.getToast(NotificationSettingsActivity.this, NotificationSettingsActivity.this.getString(R.string.NotificationDisabled), R.drawable.success, 0).show();
-                NotificationsManager.saveChanges(NotificationSettingsActivity.this.getBaseContext(), selected, null);
+                NotificationsManager.saveChanges(NotificationSettingsActivity.this, selected, null);
                 ListView lv = (ListView) NotificationSettingsActivity.this.findViewById(R.id.lv_notifications);
-                ArrayList<Notifications> notifications2 = NotificationsManager.getNotifications(NotificationSettingsActivity.this.getBaseContext());
-                lv.setAdapter((ListAdapter) new NotificationsAdapter(notifications2, NotificationSettingsActivity.this.getBaseContext()));
+                ArrayList<Notifications> notifications2 = NotificationsManager.getNotifications(NotificationSettingsActivity.this);
+                lv.setAdapter((ListAdapter) new NotificationsAdapter(notifications2, NotificationSettingsActivity.this));
                 return true;
             }
         });
-        lv_items.setAdapter((ListAdapter) new NotificationsAdapter(notifications, getBaseContext()));
+        lv_items.setAdapter((ListAdapter) new NotificationsAdapter(notifications, this));
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -147,7 +124,7 @@ public class NotificationSettingsActivity extends Activity {
         dismissTimePickerDialog();
         final Notifications targetNotification = this.SelectedNotification;
         boolean isRtl = DialogHelper.isRtlLanguage();
-        LayoutInflater layoutInflater = (LayoutInflater) getSystemService("layout_inflater");
+        LayoutInflater layoutInflater = LayoutInflater.from(this);
         final View timePickerDialogLayout = layoutInflater.inflate(R.layout.time_picker_dialog, (ViewGroup) null);
         timePickerDialogLayout.setLayoutDirection(isRtl
                 ? View.LAYOUT_DIRECTION_RTL
@@ -160,12 +137,12 @@ public class NotificationSettingsActivity extends Activity {
                 notifTitle = getString(R.string.setAlarm);
             }
             tvTitle.setText(notifTitle);
-            tvTitle.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+            tvTitle.setGravity(Gravity.START);
         }
 
         TextView tvSubtitle = (TextView) timePickerDialogLayout.findViewById(R.id.tvAlarmDialogSubtitle);
         if (tvSubtitle != null) {
-            tvSubtitle.setGravity(isRtl ? Gravity.RIGHT : Gravity.LEFT);
+            tvSubtitle.setGravity(Gravity.START);
         }
 
         final TimePicker timePicker = (TimePicker) timePickerDialogLayout.findViewById(R.id.tp_notification_time);
@@ -223,10 +200,20 @@ public class NotificationSettingsActivity extends Activity {
                 String _12HourFormat = Utils.convertTo12Hour(hour, Integer.valueOf(minute));
                 targetNotification.setNotificationTime(_12HourFormat);
                 targetNotification.setNotificationIsEnabled(true);
-                NotificationsManager.saveChanges(NotificationSettingsActivity.this.getBaseContext(), targetNotification, timePicker);
+                NotificationsManager.saveChanges(NotificationSettingsActivity.this, targetNotification, timePicker);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                    if (am != null && !am.canScheduleExactAlarms()) {
+                        Utils.getToast(
+                                NotificationSettingsActivity.this,
+                                NotificationSettingsActivity.this.getString(R.string.exact_alarm_fallback_hint),
+                                R.drawable.success,
+                                1).show();
+                    }
+                }
                 ListView lv = (ListView) NotificationSettingsActivity.this.findViewById(R.id.lv_notifications);
-                ArrayList<Notifications> notifications = NotificationsManager.getNotifications(NotificationSettingsActivity.this.getBaseContext());
-                lv.setAdapter((ListAdapter) new NotificationsAdapter(notifications, NotificationSettingsActivity.this.getBaseContext()));
+                ArrayList<Notifications> notifications = NotificationsManager.getNotifications(NotificationSettingsActivity.this);
+                lv.setAdapter((ListAdapter) new NotificationsAdapter(notifications, NotificationSettingsActivity.this));
                 Utils.getToast(NotificationSettingsActivity.this, NotificationSettingsActivity.this.getString(R.string.DoneNotificationSet), R.drawable.success, 0).show();
                 NotificationSettingsActivity.this.SelectedNotification = null;
             }
@@ -238,9 +225,7 @@ public class NotificationSettingsActivity extends Activity {
         if (window != null) {
             window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                     | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
-            window.setSoftInputMode(
-                    WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN
-                            | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
         }
     }
 
