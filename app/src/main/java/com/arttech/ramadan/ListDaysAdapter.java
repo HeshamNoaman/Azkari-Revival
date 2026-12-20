@@ -11,14 +11,24 @@ import android.widget.TextView;
 import com.dot.azkari.R;
 import com.dot.azkari.Utils;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/* JADX INFO: loaded from: classes.dex */
 public class ListDaysAdapter extends BaseAdapter {
+    private static final Map<Integer, Integer> DAY_ICON_CACHE = new HashMap<>();
+
     private final Context ctx;
+    private final LayoutInflater inflater;
     private final ArrayList<Day> list;
     private Map<Integer, Integer> progressMap;
+
+    private static class ViewHolder {
+        TextView tvDay;
+        ProgressBar progress;
+        ImageView imgIcon;
+        TextView tvPercentage;
+    }
 
     public ListDaysAdapter(Context ctx, ArrayList<Day> list) {
         this(ctx, list, null);
@@ -26,6 +36,7 @@ public class ListDaysAdapter extends BaseAdapter {
 
     public ListDaysAdapter(Context ctx, ArrayList<Day> list, Map<Integer, Integer> progressMap) {
         this.ctx = ctx;
+        this.inflater = LayoutInflater.from(ctx);
         this.list = list;
         this.progressMap = progressMap;
     }
@@ -33,6 +44,16 @@ public class ListDaysAdapter extends BaseAdapter {
     public void updateProgressMap(Map<Integer, Integer> progressMap) {
         this.progressMap = progressMap;
         notifyDataSetChanged();
+    }
+
+    private int resolveDayIcon(int dayId) {
+        Integer cached = DAY_ICON_CACHE.get(Integer.valueOf(dayId));
+        if (cached != null) {
+            return cached.intValue();
+        }
+        int resId = this.ctx.getResources().getIdentifier("ramadan" + dayId, "drawable", this.ctx.getPackageName());
+        DAY_ICON_CACHE.put(Integer.valueOf(dayId), Integer.valueOf(resId));
+        return resId;
     }
 
     @Override // android.widget.Adapter
@@ -47,40 +68,45 @@ public class ListDaysAdapter extends BaseAdapter {
 
     @Override // android.widget.Adapter
     public long getItemId(int idx) {
-        return idx;
+        return this.list != null && idx >= 0 && idx < this.list.size() ? this.list.get(idx).getID() : idx;
     }
 
     @Override // android.widget.Adapter
     public View getView(int position, View convertView, ViewGroup parent) {
-        if (convertView == null) {
-            convertView = LayoutInflater.from(this.ctx).inflate(R.layout.task_days, parent, false);
+        ViewHolder holder;
+        if (convertView == null || !(convertView.getTag(R.id.tvDay) instanceof ViewHolder)) {
+            convertView = this.inflater.inflate(R.layout.task_days, parent, false);
+            holder = new ViewHolder();
+            holder.tvDay = (TextView) convertView.findViewById(R.id.tvDay);
+            holder.progress = (ProgressBar) convertView.findViewById(R.id.Progress);
+            holder.imgIcon = (ImageView) convertView.findViewById(R.id.img_icon);
+            holder.tvPercentage = (TextView) convertView.findViewById(R.id.tvPrecentage);
+            convertView.setTag(R.id.tvDay, holder);
+        } else {
+            holder = (ViewHolder) convertView.getTag(R.id.tvDay);
         }
         Day day = this.list.get(position);
-        TextView tv = (TextView) convertView.findViewById(R.id.tvDay);
         convertView.setTag(Integer.valueOf(day.getID()));
-        ProgressBar progress = (ProgressBar) convertView.findViewById(R.id.Progress);
-        progress.setMax(100);
-        Utils.setTypeFace(tv);
-        Utils.setText(tv, day.getName());
+        holder.progress.setMax(100);
+        Utils.setTypeFace(holder.tvDay);
+        Utils.setText(holder.tvDay, day.getName());
 
-        int percentage;
+        int percentage = 0;
         if (this.progressMap != null) {
             Integer cached = this.progressMap.get(Integer.valueOf(day.getID()));
             percentage = cached != null ? cached.intValue() : 0;
-        } else {
-            percentage = (int) (TasksDBAdapter.getInstance(this.ctx).GetDayProgress(day) / 10.0f);
         }
         percentage = Math.max(0, Math.min(100, percentage));
 
-        progress.setProgress(percentage);
-        ImageView imgIcon = (ImageView) convertView.findViewById(R.id.img_icon);
-        int resId = this.ctx.getResources().getIdentifier("ramadan" + day.getID(), "drawable", this.ctx.getPackageName());
+        holder.progress.setProgress(percentage);
+        int resId = resolveDayIcon(day.getID());
         if (resId != 0) {
-            imgIcon.setImageResource(resId);
+            holder.imgIcon.setImageResource(resId);
+        } else {
+            holder.imgIcon.setImageDrawable(null);
         }
-        TextView tvPrecentage = (TextView) convertView.findViewById(R.id.tvPrecentage);
-        tvPrecentage.setText(String.format(Locale.US, "%d%%", Integer.valueOf(percentage)));
-        tvPrecentage.setTextColor(this.ctx.getColor(
+        holder.tvPercentage.setText(String.format(Locale.US, "%d%%", Integer.valueOf(percentage)));
+        holder.tvPercentage.setTextColor(this.ctx.getColor(
                 percentage > 0 ? R.color.azkari_emerald_bright : R.color.azkari_text_muted));
         return convertView;
     }

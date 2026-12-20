@@ -39,6 +39,8 @@ public class NotificationSettingsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.notification_settings);
+        getWindow().getDecorView().setLayoutDirection(
+                DialogHelper.isRtlLanguage() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         NotificationsManager.ensureNotificationChannel(this);
         checkNotificationPermission();
         setListViewProperties();

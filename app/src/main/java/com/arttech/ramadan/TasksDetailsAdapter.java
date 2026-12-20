@@ -2,10 +2,10 @@ package com.arttech.ramadan;
 
 import android.app.Dialog;
 import android.content.Context;
-import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,20 +13,26 @@ import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.ListView;
 import android.widget.TextView;
-import com.arttech.custom.dialogs.CustomSpinnerDialogExtras;
 import com.dot.azkari.DetailsTasks;
 import com.dot.azkari.DialogHelper;
 import com.dot.azkari.R;
 import com.dot.azkari.Utils;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
-/* JADX INFO: loaded from: classes.dex */
 public class TasksDetailsAdapter extends BaseAdapter {
-    public static final int REQUESTCODE = 1;
+    private static final int VIEW_TYPE_NUMERIC = 0;
+    private static final int VIEW_TYPE_CHECKBOX = 1;
+    private static final int VIEW_TYPE_SPINNER = 2;
+    private static final long NUMERIC_SAVE_DEBOUNCE_MS = 300L;
+
     public Context ctx;
     public ArrayList<DailyTask> list;
+    private final LayoutInflater inflater;
+    private final Handler debounceHandler = new Handler(Looper.getMainLooper());
+    private final Map<Integer, Runnable> pendingSaves = new HashMap<>();
     private OnTaskProgressChangedListener progressChangedListener;
     private Dialog activeDialog;
 
@@ -34,9 +40,26 @@ public class TasksDetailsAdapter extends BaseAdapter {
         void onTaskProgressChanged();
     }
 
+    private static class NumericHolder {
+        TextView tvTitle;
+        EditText etValue;
+        TextWatcher watcher;
+    }
+
+    private static class CheckBoxHolder {
+        TextView tvTaskName;
+        CheckBox chkIsDone;
+    }
+
+    private static class SpinnerHolder {
+        TextView tvTaskName;
+        Button spinnerOptions;
+    }
+
     public TasksDetailsAdapter(DetailsTasks detailsTasks, ArrayList<DailyTask> listTasksTypes) {
         this.list = listTasksTypes;
         this.ctx = detailsTasks;
+        this.inflater = LayoutInflater.from(detailsTasks);
     }
 
     public void setOnTaskProgressChangedListener(OnTaskProgressChangedListener listener) {
@@ -44,6 +67,7 @@ public class TasksDetailsAdapter extends BaseAdapter {
     }
 
     public void dismissDialog() {
+        flushPendingSaves();
         if (this.activeDialog != null) {
             try {
                 if (this.activeDialog.isShowing()) {
@@ -53,6 +77,41 @@ public class TasksDetailsAdapter extends BaseAdapter {
             }
             this.activeDialog = null;
         }
+    }
+
+    private void flushPendingSaves() {
+        for (Runnable r : this.pendingSaves.values()) {
+            this.debounceHandler.removeCallbacks(r);
+            r.run();
+        }
+        this.pendingSaves.clear();
+    }
+
+    private void saveTaskAsync(final DailyTask dTask) {
+        final Context appCtx = this.ctx.getApplicationContext();
+        TasksDBAdapter.runAsync(new Runnable() {
+            @Override
+            public void run() {
+                TasksDBAdapter.getInstance(appCtx).UpdateDailyTask(dTask);
+            }
+        });
+    }
+
+    private void scheduleNumericSave(final DailyTask dTask) {
+        final Integer key = Integer.valueOf(dTask.getDailyTaskID());
+        Runnable existing = this.pendingSaves.remove(key);
+        if (existing != null) {
+            this.debounceHandler.removeCallbacks(existing);
+        }
+        Runnable task = new Runnable() {
+            @Override
+            public void run() {
+                TasksDetailsAdapter.this.pendingSaves.remove(key);
+                TasksDetailsAdapter.this.saveTaskAsync(dTask);
+            }
+        };
+        this.pendingSaves.put(key, task);
+        this.debounceHandler.postDelayed(task, NUMERIC_SAVE_DEBOUNCE_MS);
     }
 
     private void notifyProgressChanged() {
@@ -67,58 +126,58 @@ public class TasksDetailsAdapter extends BaseAdapter {
     }
 
     @Override // android.widget.Adapter
-    public Object getItem(int arg0) {
-        return this.list.get(arg0);
+    public Object getItem(int position) {
+        return this.list.get(position);
     }
 
     @Override // android.widget.Adapter
-    public long getItemId(int arg0) {
-        return arg0;
+    public long getItemId(int position) {
+        return position;
+    }
+
+    @Override // android.widget.BaseAdapter, android.widget.Adapter
+    public int getViewTypeCount() {
+        return 3;
+    }
+
+    @Override // android.widget.BaseAdapter, android.widget.Adapter
+    public int getItemViewType(int position) {
+        Task task = this.list.get(position).getTask();
+        if (task.getViewType() == Task.ViewType.Numeric) {
+            return VIEW_TYPE_NUMERIC;
+        }
+        if (task.getViewType() == Task.ViewType.CheckBox) {
+            return VIEW_TYPE_CHECKBOX;
+        }
+        return VIEW_TYPE_SPINNER;
     }
 
     @Override // android.widget.Adapter
-    public View getView(final int position, View view, ViewGroup parent) {
-        LayoutInflater mInflater = LayoutInflater.from(this.ctx);
+    public View getView(final int position, View convertView, ViewGroup parent) {
         final DailyTask dTask = this.list.get(position);
         final Task task = dTask.getTask();
-        if (view == null) {
-            if (task.getViewType() == Task.ViewType.Numeric) {
-                view = mInflater.inflate(R.layout.tasksnumericitem_ar, parent, false);
-                view.setTag(Task.ViewType.Numeric);
-            } else if (task.getViewType() == Task.ViewType.CheckBox) {
-                view = mInflater.inflate(R.layout.tasks_checkbox_item_ar, parent, false);
-                view.setTag(Task.ViewType.CheckBox);
-            } else if (task.getViewType() == Task.ViewType.Spinner) {
-                view = mInflater.inflate(R.layout.tasksdropdownitem_ar, parent, false);
-                view.setTag(Task.ViewType.Spinner);
-            }
-        } else if (task.getViewType() == Task.ViewType.Numeric && !Task.ViewType.Numeric.equals(view.getTag())) {
-            view = mInflater.inflate(R.layout.tasksnumericitem_ar, parent, false);
-            view.setTag(Task.ViewType.Numeric);
-        } else if (task.getViewType() == Task.ViewType.CheckBox && !Task.ViewType.CheckBox.equals(view.getTag())) {
-            view = mInflater.inflate(R.layout.tasks_checkbox_item_ar, parent, false);
-            view.setTag(Task.ViewType.CheckBox);
-        } else if (task.getViewType() == Task.ViewType.Spinner && !Task.ViewType.Spinner.equals(view.getTag())) {
-            view = mInflater.inflate(R.layout.tasksdropdownitem_ar, parent, false);
-            view.setTag(Task.ViewType.Spinner);
-        } else {
-            Log.i("ListTasks", "  reused");
-        }
-
         String taskTitle = task.getText() != null ? task.getText().trim() : "";
+        int viewType = getItemViewType(position);
 
-        if (task.getViewType() == Task.ViewType.Numeric) {
-            TextView tvTitle = (TextView) view.findViewById(R.id.tvTitle);
-            if (tvTitle != null) {
-                Utils.setText(tvTitle, taskTitle);
+        if (viewType == VIEW_TYPE_NUMERIC) {
+            NumericHolder holder;
+            if (convertView == null || !(convertView.getTag() instanceof NumericHolder)) {
+                convertView = this.inflater.inflate(R.layout.tasksnumericitem_ar, parent, false);
+                holder = new NumericHolder();
+                holder.tvTitle = (TextView) convertView.findViewById(R.id.tvTitle);
+                holder.etValue = (EditText) convertView.findViewById(R.id.etValue);
+                convertView.setTag(holder);
+            } else {
+                holder = (NumericHolder) convertView.getTag();
             }
-            EditText t2v = (EditText) view.findViewById(R.id.etValue);
-            if (t2v != null) {
-                Object prevWatcher = t2v.getTag();
-                if (prevWatcher instanceof TextWatcher) {
-                    t2v.removeTextChangedListener((TextWatcher) prevWatcher);
+            if (holder.tvTitle != null) {
+                Utils.setText(holder.tvTitle, taskTitle);
+            }
+            if (holder.etValue != null) {
+                if (holder.watcher != null) {
+                    holder.etValue.removeTextChangedListener(holder.watcher);
                 }
-                t2v.setText(dTask.getWeightAnswer() > 0 ? String.valueOf(dTask.getWeightAnswer()) : "");
+                holder.etValue.setText(dTask.getWeightAnswer() > 0 ? String.valueOf(dTask.getWeightAnswer()) : "");
                 TextWatcher watcher = new TextWatcher() {
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -144,57 +203,73 @@ public class TasksDetailsAdapter extends BaseAdapter {
                         if (dTask.getWeightAnswer() != val) {
                             dTask.setWeightAnswer(val);
                             dTask.setCalculatedWeight(task.getWeight() * val);
-                            TasksDBAdapter.getInstance(TasksDetailsAdapter.this.ctx).UpdateDailyTask(dTask);
-                            notifyProgressChanged();
+                            TasksDetailsAdapter.this.scheduleNumericSave(dTask);
+                            TasksDetailsAdapter.this.notifyProgressChanged();
                         }
                     }
                 };
-                t2v.setTag(watcher);
-                t2v.addTextChangedListener(watcher);
+                holder.watcher = watcher;
+                holder.etValue.addTextChangedListener(watcher);
             }
-        } else if (task.getViewType() == Task.ViewType.CheckBox) {
-            CheckBox tsv = (CheckBox) view.findViewById(R.id.ChkIsDone);
-            tsv.setTag(dTask);
-            TextView taskNameTextView = (TextView) view.findViewById(R.id.tvTaskName);
-            Utils.setText(taskNameTextView, taskTitle);
-            tsv.setOnClickListener(new View.OnClickListener() { // from class: com.arttech.ramadan.TasksDetailsAdapter.1
-                @Override // android.view.View.OnClickListener
+        } else if (viewType == VIEW_TYPE_CHECKBOX) {
+            CheckBoxHolder holder;
+            if (convertView == null || !(convertView.getTag() instanceof CheckBoxHolder)) {
+                convertView = this.inflater.inflate(R.layout.tasks_checkbox_item_ar, parent, false);
+                holder = new CheckBoxHolder();
+                holder.tvTaskName = (TextView) convertView.findViewById(R.id.tvTaskName);
+                holder.chkIsDone = (CheckBox) convertView.findViewById(R.id.ChkIsDone);
+                convertView.setTag(holder);
+            } else {
+                holder = (CheckBoxHolder) convertView.getTag();
+            }
+            Utils.setText(holder.tvTaskName, taskTitle);
+            holder.chkIsDone.setTag(dTask);
+            holder.chkIsDone.setChecked(dTask.getWeightAnswer() != 0);
+            holder.chkIsDone.setOnClickListener(new View.OnClickListener() {
+                @Override
                 public void onClick(View v) {
-                    DailyTask dTask2 = (DailyTask) ((CheckBox) v).getTag();
+                    DailyTask target = (DailyTask) v.getTag();
                     if (((CheckBox) v).isChecked()) {
-                        dTask2.setWeightAnswer(1);
-                        dTask2.setCalculatedWeight(dTask2.getTask().getWeight());
+                        target.setWeightAnswer(1);
+                        target.setCalculatedWeight(target.getTask().getWeight());
                     } else {
-                        dTask2.setWeightAnswer(0);
-                        dTask2.setCalculatedWeight(0);
+                        target.setWeightAnswer(0);
+                        target.setCalculatedWeight(0);
                     }
-                    TasksDBAdapter.getInstance(TasksDetailsAdapter.this.ctx).UpdateDailyTask(dTask2);
-                    notifyProgressChanged();
+                    TasksDetailsAdapter.this.saveTaskAsync(target);
+                    TasksDetailsAdapter.this.notifyProgressChanged();
                 }
             });
-            tsv.setChecked(dTask.getWeightAnswer() != 0);
-        } else if (task.getViewType() == Task.ViewType.Spinner) {
-            Button spin = (Button) view.findViewById(R.id.spinnerOptions);
-            TextView tv = (TextView) view.findViewById(R.id.tvTaskName);
-            Utils.setText(tv, taskTitle);
-            String[] rawOptions = dTask.getTask().getOption();
-            int currentIdx = (rawOptions.length > 0 && dTask.getWeightAnswer() >= 0 && dTask.getWeightAnswer() < rawOptions.length)
+        } else {
+            SpinnerHolder holder;
+            if (convertView == null || !(convertView.getTag() instanceof SpinnerHolder)) {
+                convertView = this.inflater.inflate(R.layout.tasksdropdownitem_ar, parent, false);
+                holder = new SpinnerHolder();
+                holder.tvTaskName = (TextView) convertView.findViewById(R.id.tvTaskName);
+                holder.spinnerOptions = (Button) convertView.findViewById(R.id.spinnerOptions);
+                convertView.setTag(holder);
+            } else {
+                holder = (SpinnerHolder) convertView.getTag();
+            }
+            Utils.setText(holder.tvTaskName, taskTitle);
+            String[] rawOptions = task.getOption();
+            int currentIdx = (rawOptions != null && rawOptions.length > 0 && dTask.getWeightAnswer() >= 0 && dTask.getWeightAnswer() < rawOptions.length)
                     ? dTask.getWeightAnswer()
                     : 0;
-            spin.setBackgroundResource(currentIdx > 0
+            holder.spinnerOptions.setBackgroundResource(currentIdx > 0
                     ? R.drawable.bg_dropdown_selector_selected
                     : R.drawable.bg_dropdown_selector);
-            spin.setTextColor(this.ctx.getColor(currentIdx > 0
+            holder.spinnerOptions.setTextColor(this.ctx.getColor(currentIdx > 0
                     ? R.color.azkari_text_primary
                     : R.color.azkari_text_body));
-            spin.setTextSize(13.5f);
-            String currentLabel = rawOptions.length > 0 ? rawOptions[currentIdx].trim() : "";
-            Utils.setText(spin, currentLabel);
-            spin.setOnClickListener(new View.OnClickListener() { // from class: com.arttech.ramadan.TasksDetailsAdapter.2
-                @Override // android.view.View.OnClickListener
+            holder.spinnerOptions.setTextSize(13.5f);
+            String currentLabel = (rawOptions != null && rawOptions.length > 0) ? rawOptions[currentIdx].trim() : "";
+            Utils.setText(holder.spinnerOptions, currentLabel);
+            holder.spinnerOptions.setOnClickListener(new View.OnClickListener() {
+                @Override
                 public void onClick(View arg0) {
-                    final DailyTask dTask2 = TasksDetailsAdapter.this.list.get(position);
-                    String[] opts = dTask2.getTask().getOption();
+                    final DailyTask target = TasksDetailsAdapter.this.list.get(position);
+                    String[] opts = target.getTask().getOption();
                     if (opts == null || opts.length == 0) {
                         return;
                     }
@@ -202,14 +277,14 @@ public class TasksDetailsAdapter extends BaseAdapter {
                     for (int i = 0; i < opts.length; i++) {
                         cleanOpts[i] = opts[i] != null ? opts[i].trim() : "";
                     }
-                    int selected = dTask2.getWeightAnswer();
+                    int selected = target.getWeightAnswer();
                     if (selected < 0 || selected >= cleanOpts.length) {
                         selected = 0;
                     }
                     TasksDetailsAdapter.this.dismissDialog();
                     TasksDetailsAdapter.this.activeDialog = DialogHelper.showSingleChoiceDialog(
                             TasksDetailsAdapter.this.ctx,
-                            dTask2.getTask().getText(),
+                            target.getTask().getText(),
                             cleanOpts,
                             selected,
                             DialogHelper.isRtlLanguage(),
@@ -218,9 +293,9 @@ public class TasksDetailsAdapter extends BaseAdapter {
                                 @Override
                                 public void onItemSelected(int index) {
                                     TasksDetailsAdapter.this.activeDialog = null;
-                                    dTask2.setWeightAnswer(index);
-                                    dTask2.setCalculatedWeight(dTask2.getTask().getWeight() * index);
-                                    TasksDBAdapter.getInstance(TasksDetailsAdapter.this.ctx).UpdateDailyTask(dTask2);
+                                    target.setWeightAnswer(index);
+                                    target.setCalculatedWeight(target.getTask().getWeight() * index);
+                                    TasksDetailsAdapter.this.saveTaskAsync(target);
                                     TasksDetailsAdapter.this.notifyDataSetChanged();
                                     TasksDetailsAdapter.this.notifyProgressChanged();
                                 }
@@ -228,60 +303,6 @@ public class TasksDetailsAdapter extends BaseAdapter {
                 }
             });
         }
-        return view;
-    }
-
-    private View GetVisibleItemAtPostion(ListView listView, int Position) {
-        if (listView == null) {
-            return null;
-        }
-        int firstPosition = listView.getFirstVisiblePosition() - listView.getHeaderViewsCount();
-        int wantedChild = Position - firstPosition;
-        if (wantedChild < 0 || wantedChild >= listView.getChildCount()) {
-            return null;
-        }
-        return listView.getChildAt(wantedChild);
-    }
-
-    public boolean onActivityResult(int requestCode, int resultCode, Intent data, ListView lv) {
-        if (requestCode == 1 && data != null) {
-            String checkedStr = data.getStringExtra(CustomSpinnerDialogExtras.CHECKED_INDEX);
-            String posStr = data.getStringExtra(CustomSpinnerDialogExtras.ITEM_POSITION);
-            if (checkedStr == null || posStr == null) {
-                return false;
-            }
-            int index = Integer.parseInt(checkedStr);
-            int pos = Integer.parseInt(posStr);
-            if (pos < 0 || pos >= this.list.size()) {
-                return false;
-            }
-            DailyTask dTask = this.list.get(pos);
-            String[] options = dTask.getTask().getOption();
-            if (index < 0 || index >= options.length) {
-                return false;
-            }
-            dTask.setWeightAnswer(index);
-            dTask.setCalculatedWeight(dTask.getTask().getWeight() * index);
-            TasksDBAdapter.getInstance(this.ctx).UpdateDailyTask(dTask);
-            View visibleItem = GetVisibleItemAtPostion(lv, pos);
-            if (visibleItem != null) {
-                Button spinBtn = (Button) visibleItem.findViewById(R.id.spinnerOptions);
-                if (spinBtn != null) {
-                    spinBtn.setBackgroundResource(index > 0
-                            ? R.drawable.bg_dropdown_selector_selected
-                            : R.drawable.bg_dropdown_selector);
-                    spinBtn.setTextColor(this.ctx.getColor(index > 0
-                            ? R.color.azkari_text_primary
-                            : R.color.azkari_text_body));
-                    Utils.setText(spinBtn, options[index].trim());
-                }
-                notifyProgressChanged();
-                return false;
-            }
-            notifyDataSetChanged();
-            notifyProgressChanged();
-            return false;
-        }
-        return false;
+        return convertView;
     }
 }

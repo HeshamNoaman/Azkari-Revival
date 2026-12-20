@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layoutDirection="ltr"
     android:orientation="vertical"
     android:background="@drawable/bg"
     android:fitsSystemWindows="true"
@@ -21,8 +22,8 @@
                 style="@style/AzkariScreenHeader"
                 android:textColor="@color/azkari_text_primary"
                 android:gravity="center"
-                android:paddingLeft="56dp"
-                android:paddingRight="56dp"
+                android:paddingStart="56dp"
+                android:paddingEnd="56dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"/>
@@ -33,10 +34,10 @@
                 android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:scaleType="centerInside"
                 android:contentDescription="@string/info_title"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_marginRight="8dp"
-                android:layout_alignParentRight="true"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="8dp"
+                android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"/>
         </RelativeLayout>
         <View
@@ -47,8 +48,8 @@
     <ListView
         android:id="@+id/ListTasksDays"
         android:background="#00000000"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
         android:paddingBottom="12dp"
         android:clipToPadding="false"
         android:layout_width="match_parent"

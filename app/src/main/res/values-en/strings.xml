@@ -124,24 +124,19 @@
     <string name="font9">Yaqoot</string>
 
     <!-- Modern UI labels -->
-    <string name="tasbeeh_tap_hint">Tap or swipe beads to count</string>
     <string name="pause_dialog_title">Session Paused</string>
-    <string name="pause_dialog_subtitle">Timer is paused — pick up where you left off</string>
     <string name="pause_dialog_resume">Resume</string>
-    <string name="pause_dialog_finish">Finish &amp; Save</string>
     <string name="pause_label_count">Count</string>
     <string name="pause_label_time">Time</string>
-    <string name="options_menu_title">Menu</string>
     <string name="setting_on">ON</string>
     <string name="setting_off">OFF</string>
     <string name="widget_tap_add">+1 Tasbeeh</string>
-    <string name="tasbeeh_input_hint">Enter your custom tasbeeha...</string>
-    <string name="add_tasbeeh_subtitle">Save a custom dhikr to your Tasabeeh list</string>
-    <string name="add_tasbeeh_label">Tasbeeh text</string>
+    <string name="widget_prev">Previous tasbeeha</string>
+    <string name="widget_next">Next tasbeeha</string>
+    <string name="tasbeeh_input_hint">Enter your custom tasbeeha…</string>
     <string name="add_tasbeeh_max_chars">Max 50 characters</string>
     <string name="add_tasbeeh_save">Save</string>
     <string name="alarm_subtitle">Choose daily reminder time</string>
-    <string name="alarm_daily_at">Daily at %1$s</string>
     <string name="alarm_set_btn">Set Alarm</string>
     <string name="about_connect_header">Connect &amp; Watch</string>
     <string name="about_watch_youtube">Watch on YouTube</string>
@@ -164,4 +159,17 @@
     <string name="help_menu_ramadan">Ramadan Tasks</string>
     <string name="help_ramadan">Ramadan Tasks helps you organize and track your daily worship across all 30 days of Ramadan.\n• Tap Ramadan tasks in the bottom bar on the Main Page to view all 30 days and each day\'s completion percentage.\n• Select any day to view worship categories (Prayers, Quran, Remembrance, Daily Tasks, and Other Tasks) with live progress bars.\n• Open any category to log your daily deeds using checkboxes and dropdown choices—your progress updates automatically.</string>
     <string name="notification_permission_required">Notification permission is required to receive Azkar reminders</string>
+    <string name="notification_channel_name">Azkari Reminders</string>
+    <string name="notification_channel_desc">Reminders for morning, evening, and daily Azkar</string>
+    <string name="exact_alarm_fallback_hint">Reminders may be slightly delayed without exact alarm permission</string>
+    <string name="unable_to_open_link">Unable to open link</string>
+    <string name="cd_options_menu">Open menu</string>
+    <string name="cd_ramadan_tasks">Ramadan tasks</string>
+    <string name="cd_pause">Pause session</string>
+    <string name="cd_share">Share</string>
+    <string name="cd_skip_next">Skip to next prayer</string>
+    <string name="cd_virtue">Virtue of supplication</string>
+    <string name="cd_previous">Previous</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_toggle_setting">Toggle setting</string>
 </resources>

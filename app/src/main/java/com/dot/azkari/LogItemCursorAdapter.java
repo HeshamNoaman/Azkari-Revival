@@ -2,6 +2,7 @@ package com.dot.azkari;
 
 import android.content.Context;
 import android.database.Cursor;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,11 +11,19 @@ import android.widget.CursorAdapter;
 import android.widget.TextView;
 import com.dot.constants.ApplicationConstants;
 
-/* JADX INFO: loaded from: classes.dex */
 public class LogItemCursorAdapter extends CursorAdapter {
     private int firstAzkarId;
     private int firstTsabeehId;
     private final LayoutInflater mInflater;
+
+    private static class ViewHolder {
+        TextView tvHeader;
+        TextView tvTitle;
+        TextView tvCountLabel;
+        TextView tvCount;
+        TextView tvPeriodLabel;
+        TextView tvPeriod;
+    }
 
     public LogItemCursorAdapter(Context context, Cursor c) {
         super(context, c, 0);
@@ -34,7 +43,7 @@ public class LogItemCursorAdapter extends CursorAdapter {
         if (c.moveToFirst()) {
             int typeCol = c.getColumnIndex("CAT_TYPE");
             do {
-                int catId = Integer.parseInt(c.getString(0));
+                int catId = c.getInt(0);
                 String catType = typeCol >= 0 ? c.getString(typeCol) : "";
                 if ("T".equals(catType)) {
                     if (this.firstTsabeehId == -1) {
@@ -56,32 +65,23 @@ public class LogItemCursorAdapter extends CursorAdapter {
 
     @Override // android.widget.CursorAdapter
     public void bindView(View rowView, Context context, Cursor cursor) {
-        rowView.setTag(cursor.getString(0));
-        TextView tvT = (TextView) rowView.findViewById(R.id.tvHeaderSep);
-        int catId = Integer.parseInt(cursor.getString(0));
+        ViewHolder holder = (ViewHolder) rowView.getTag(R.id.tvTitle);
+        int catId = cursor.getInt(0);
+        rowView.setTag(Integer.valueOf(catId));
+
         if (catId == this.firstAzkarId) {
-            tvT.setVisibility(View.VISIBLE);
-            Utils.setText(tvT, context.getResources().getString(R.string.azkar_title));
-            tvT.setLines(1);
+            holder.tvHeader.setVisibility(View.VISIBLE);
+            Utils.setText(holder.tvHeader, context.getString(R.string.azkar_title));
         } else if (catId == this.firstTsabeehId) {
-            tvT.setVisibility(View.VISIBLE);
-            Utils.setText(tvT, context.getResources().getString(R.string.tasabeh_title));
-            tvT.setLines(1);
+            holder.tvHeader.setVisibility(View.VISIBLE);
+            Utils.setText(holder.tvHeader, context.getString(R.string.tasabeh_title));
         } else {
-            tvT.setVisibility(View.GONE);
+            holder.tvHeader.setVisibility(View.GONE);
         }
+
         boolean isRtl = ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION != ApplicationConstants.Direction.LTR;
         rowView.setLayoutDirection(isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-        if (!isRtl) {
-            tvT.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        } else {
-            tvT.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        }
-        TextView tvTitle = (TextView) rowView.findViewById(R.id.tvTitle);
-        TextView tvCountLabel = (TextView) rowView.findViewById(R.id.tvCountLabel);
-        TextView tvCount = (TextView) rowView.findViewById(R.id.tvCount);
-        TextView tvPeriodLabel = (TextView) rowView.findViewById(R.id.tvPeriodLabel);
-        TextView tvPeriod = (TextView) rowView.findViewById(R.id.tvPeriod);
+        holder.tvHeader.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
 
         long periodInSeconds = 0L;
         try {
@@ -98,31 +98,36 @@ public class LogItemCursorAdapter extends CursorAdapter {
             seconds = (int) (rem % 60);
         }
 
-        Utils.setText(tvTitle, cursor.getString(1));
-        tvTitle.setLines(1);
-        Utils.setText(tvCountLabel, context.getResources().getString(R.string.count));
-        tvCountLabel.setLines(1);
-        Utils.setText(tvPeriodLabel, context.getResources().getString(R.string.period));
-        tvPeriodLabel.setLines(1);
+        Utils.setText(holder.tvTitle, cursor.getString(1));
+        holder.tvTitle.setMaxLines(2);
+        holder.tvTitle.setEllipsize(TextUtils.TruncateAt.END);
+        Utils.setText(holder.tvCountLabel, context.getString(R.string.count));
+        Utils.setText(holder.tvPeriodLabel, context.getString(R.string.period));
 
-        String sec = ApplicationConstants.WrapTwoDigits(seconds);
-        String min = ApplicationConstants.WrapTwoDigits(minute);
-        String hour = ApplicationConstants.WrapTwoDigits(hours);
-        String prd = hour + ":" + min + ":" + sec;
-        Utils.setText(tvPeriod, prd);
-        tvPeriod.setTextDirection(View.TEXT_DIRECTION_LTR);
-        tvPeriod.setLines(1);
+        String prd = ApplicationConstants.WrapTwoDigits(hours)
+                + ":" + ApplicationConstants.WrapTwoDigits(minute)
+                + ":" + ApplicationConstants.WrapTwoDigits(seconds);
+        Utils.setText(holder.tvPeriod, prd);
+        holder.tvPeriod.setTextDirection(View.TEXT_DIRECTION_LTR);
         String countStr = cursor.getString(2);
-        Utils.setText(tvCount, countStr != null ? countStr : "0");
-        tvCount.setTextDirection(View.TEXT_DIRECTION_LTR);
-        tvCount.setLines(1);
+        Utils.setText(holder.tvCount, countStr != null ? countStr : "0");
+        holder.tvCount.setTextDirection(View.TEXT_DIRECTION_LTR);
     }
 
     @Override // android.widget.CursorAdapter
     public View newView(Context context, Cursor cursor, ViewGroup parent) {
-        if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR) {
-            return this.mInflater.inflate(R.layout.english_tsbeeh_item_count, parent, false);
-        }
-        return this.mInflater.inflate(R.layout.tsbeeh_item_count, parent, false);
+        int layoutId = (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.LTR)
+                ? R.layout.english_tsbeeh_item_count
+                : R.layout.tsbeeh_item_count;
+        View view = this.mInflater.inflate(layoutId, parent, false);
+        ViewHolder holder = new ViewHolder();
+        holder.tvHeader = (TextView) view.findViewById(R.id.tvHeaderSep);
+        holder.tvTitle = (TextView) view.findViewById(R.id.tvTitle);
+        holder.tvCountLabel = (TextView) view.findViewById(R.id.tvCountLabel);
+        holder.tvCount = (TextView) view.findViewById(R.id.tvCount);
+        holder.tvPeriodLabel = (TextView) view.findViewById(R.id.tvPeriodLabel);
+        holder.tvPeriod = (TextView) view.findViewById(R.id.tvPeriod);
+        view.setTag(R.id.tvTitle, holder);
+        return view;
     }
 }

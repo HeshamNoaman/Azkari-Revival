@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:paddingLeft="12dp"
+    android:layoutDirection="ltr"
+    android:paddingStart="12dp"
     android:paddingTop="12dp"
-    android:paddingRight="12dp"
+    android:paddingEnd="12dp"
     android:paddingBottom="12dp"
     android:minHeight="56dp"
     android:layout_width="match_parent"
@@ -15,23 +16,23 @@
         android:textSize="15sp"
         android:gravity="center"
         android:minWidth="76dp"
-        android:minHeight="44dp"
+        android:minHeight="48dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:hint="0"
         android:inputType="number"
         android:layout_centerVertical="true"
-        android:layout_alignParentRight="true"/>
+        android:layout_alignParentEnd="true"/>
     <TextView
         android:id="@+id/tvTitle"
         android:textSize="16sp"
         android:textColor="@color/azkari_text_primary"
         android:textStyle="bold"
-        android:gravity="left|center_vertical"
-        android:paddingRight="12dp"
+        android:gravity="start|center_vertical"
+        android:paddingEnd="12dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_toLeftOf="@+id/etValue"
-        android:layout_alignParentLeft="true"
+        android:layout_toStartOf="@+id/etValue"
+        android:layout_alignParentStart="true"
         android:layout_centerVertical="true"/>
 </RelativeLayout>

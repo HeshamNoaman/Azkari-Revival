@@ -35,8 +35,9 @@ public class LogActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.scores);
-
         boolean isRtl = DialogHelper.isRtlLanguage();
+        getWindow().getDecorView().setLayoutDirection(
+                isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         View headerBar = findViewById(R.id.historyHeaderBar);
         if (headerBar != null) {
             headerBar.setLayoutDirection(isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);

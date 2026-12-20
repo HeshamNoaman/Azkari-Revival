@@ -30,6 +30,8 @@ public class TasksMaster extends Activity implements AdapterView.OnItemClickList
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tasks_master);
+        getWindow().getDecorView().setLayoutDirection(
+                DialogHelper.isRtlLanguage() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         SharedPreferences shared = getSharedPreferences(RamadanPreferences.AZKARI_PREFERENCES, 0);
         if (!shared.getBoolean(RamadanPreferences.PreferencesRamadanIsHintShown, false)) {
             showDialogInfo();

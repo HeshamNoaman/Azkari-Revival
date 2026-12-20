@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 15+ (API 35+) enforces edge-to-edge; omit deprecated statusBarColor / navigationBarColor -->
+    <style name="AzkariAppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/azkari_bg_navy</item>
+        <item name="android:colorBackground">@color/azkari_bg_navy</item>
+        <item name="android:colorPrimary">@color/azkari_cta_blue</item>
+        <item name="android:colorPrimaryDark">@color/azkari_bg_navy</item>
+        <item name="android:colorAccent">@color/azkari_primary</item>
+        <item name="android:textColorPrimary">@color/azkari_text_primary</item>
+        <item name="android:textColorSecondary">@color/azkari_text_secondary</item>
+        <item name="android:textColorHint">@color/azkari_text_muted</item>
+        <item name="android:textColorLink">@color/azkari_link</item>
+        <item name="android:colorControlActivated">@color/azkari_primary</item>
+        <item name="android:colorControlNormal">@color/azkari_text_secondary</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
