@@ -228,6 +228,16 @@ public class WidgetProvider extends AppWidgetProvider {
         }
     }
 
+    private static void finishSafely(PendingResult pendingResult) {
+        if (pendingResult == null) {
+            return;
+        }
+        try {
+            pendingResult.finish();
+        } catch (Exception ignored) {
+        }
+    }
+
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
@@ -236,28 +246,53 @@ public class WidgetProvider extends AppWidgetProvider {
         }
         String action = intent.getAction();
         if (ACTION_WIDGET_ADD.equals(action)) {
-            WidgetTimerService.handleAdd(context);
+            final PendingResult pendingResult = goAsync();
+            WidgetTimerService.handleAdd(context, new Runnable() {
+                @Override
+                public void run() {
+                    finishSafely(pendingResult);
+                }
+            });
         } else if (ACTION_WIDGET_COMMIT.equals(action)) {
             final PendingResult pendingResult = goAsync();
             WidgetTimerService.handleCommit(context, new Runnable() {
                 @Override
                 public void run() {
-                    pendingResult.finish();
+                    finishSafely(pendingResult);
                 }
             });
         } else if (ACTION_WIDGET_NEXT.equals(action)) {
-            handleNext(context);
+            final PendingResult pendingResult = goAsync();
+            handleNext(context, new Runnable() {
+                @Override
+                public void run() {
+                    finishSafely(pendingResult);
+                }
+            });
         } else if (ACTION_WIDGET_PREV.equals(action)) {
-            handlePrev(context);
+            final PendingResult pendingResult = goAsync();
+            handlePrev(context, new Runnable() {
+                @Override
+                public void run() {
+                    finishSafely(pendingResult);
+                }
+            });
         }
     }
 
     public static void handleNext(Context context) {
+        handleNext(context, null);
+    }
+
+    private static void handleNext(Context context, Runnable onDone) {
         if (context == null) {
+            if (onDone != null) {
+                onDone.run();
+            }
             return;
         }
         Context appContext = context.getApplicationContext();
-        WidgetTimerService.recoverOrphanedSessionIfNeeded(appContext);
+        WidgetTimerService.recoverOrphanedSessionIfNeeded(appContext, onDone);
         if (WidgetTimerService.isSessionActive(appContext)) {
             return;
         }
@@ -266,11 +301,18 @@ public class WidgetProvider extends AppWidgetProvider {
     }
 
     public static void handlePrev(Context context) {
+        handlePrev(context, null);
+    }
+
+    private static void handlePrev(Context context, Runnable onDone) {
         if (context == null) {
+            if (onDone != null) {
+                onDone.run();
+            }
             return;
         }
         Context appContext = context.getApplicationContext();
-        WidgetTimerService.recoverOrphanedSessionIfNeeded(appContext);
+        WidgetTimerService.recoverOrphanedSessionIfNeeded(appContext, onDone);
         if (WidgetTimerService.isSessionActive(appContext)) {
             return;
         }
@@ -283,8 +325,14 @@ public class WidgetProvider extends AppWidgetProvider {
         if (context == null) {
             return;
         }
+        final PendingResult pendingResult = goAsync();
         Context appContext = context.getApplicationContext();
-        WidgetTimerService.recoverOrphanedSessionIfNeeded(appContext);
+        WidgetTimerService.recoverOrphanedSessionIfNeeded(appContext, new Runnable() {
+            @Override
+            public void run() {
+                finishSafely(pendingResult);
+            }
+        });
         syncCategoryFromDb(appContext, 0);
         renderAllWidgets(appContext);
     }

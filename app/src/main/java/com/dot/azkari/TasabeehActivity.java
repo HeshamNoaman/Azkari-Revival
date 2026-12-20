@@ -44,6 +44,7 @@ public class TasabeehActivity extends Activity {
     private static final String STATE_PERSISTED_COUNT = "state_persisted_count";
     private static final String STATE_PERSISTED_SECONDS = "state_persisted_seconds";
     private static final String STATE_SHAHED_SHOWN = "state_shahed_shown";
+    private static final String STATE_TIMER_ELAPSED_MS = "state_timer_elapsed_ms";
 
     private int tasbeehId;
     private int count = 0;
@@ -100,12 +101,14 @@ public class TasabeehActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.tasabeeh);
 
+        long savedElapsedMs = 0L;
         if (savedInstanceState != null) {
             this.tasbeehId = savedInstanceState.getInt(STATE_TASBEEH_ID, 0);
             this.count = savedInstanceState.getInt(STATE_COUNT, 0);
             this.persistedCount = savedInstanceState.getInt(STATE_PERSISTED_COUNT, 0);
             this.persistedSeconds = savedInstanceState.getLong(STATE_PERSISTED_SECONDS, 0L);
             this.isShahedShown = savedInstanceState.getBoolean(STATE_SHAHED_SHOWN, false);
+            savedElapsedMs = Math.max(0L, savedInstanceState.getLong(STATE_TIMER_ELAPSED_MS, 0L));
         } else {
             String idExtra = getIntent() != null ? getIntent().getStringExtra("Tasbeeh_Id") : null;
             if (idExtra != null) {
@@ -130,6 +133,9 @@ public class TasabeehActivity extends Activity {
         if (chrono != null) {
             Utils.setTypeFace(chrono);
             this.timer = new Timer(chrono);
+            if (savedElapsedMs > 0L) {
+                this.timer.setTime(Long.valueOf(savedElapsedMs));
+            }
         }
         this.tvCounter = (TextView) findViewById(R.id.tvCounter);
         this.imgvMasbaha = (ImageView) findViewById(R.id.imgvMasbaha);
@@ -639,6 +645,7 @@ public class TasabeehActivity extends Activity {
         outState.putInt(STATE_PERSISTED_COUNT, this.persistedCount);
         outState.putLong(STATE_PERSISTED_SECONDS, this.persistedSeconds);
         outState.putBoolean(STATE_SHAHED_SHOWN, this.isShahedShown);
+        outState.putLong(STATE_TIMER_ELAPSED_MS, this.timer != null ? this.timer.getElapsedMillis() : 0L);
     }
 
     private void persistSessionDeltaAsync() {

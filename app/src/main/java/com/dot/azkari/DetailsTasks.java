@@ -88,6 +88,14 @@ public class DetailsTasks extends Activity {
     }
 
     @Override // android.app.Activity
+    protected void onPause() {
+        if (this.mTasksDetailsDBAdapter != null) {
+            this.mTasksDetailsDBAdapter.flushPendingSaves();
+        }
+        super.onPause();
+    }
+
+    @Override // android.app.Activity
     protected void onDestroy() {
         if (this.mTasksDetailsDBAdapter != null) {
             this.mTasksDetailsDBAdapter.dismissDialog();

@@ -1217,6 +1217,7 @@ public class Prayers extends Activity {
             this.pauseDialog.dismiss();
         }
         this.pauseDialog = null;
+        this.pauseDialogShown = false;
         if (this.preferDialog != null && this.preferDialog.isShowing()) {
             this.preferDialog.dismiss();
         }
