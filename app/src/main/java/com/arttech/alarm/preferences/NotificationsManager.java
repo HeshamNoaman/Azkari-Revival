@@ -20,13 +20,9 @@ import java.util.Locale;
 /* JADX INFO: loaded from: classes.dex */
 public class NotificationsManager {
     public static final String AZKAR_AL_ESTIQAD_NAOM_PREFERENCES_Days = "AZKAR_AL_ESTIQAD_NAOM_PREF_Days";
-    public static final int AZKAR_AL_ESTIQAD_NAOM_PREFERENCES_Icon = 2130837586;
     public static final String AZKAR_AL_MASAA_PREFERENCES_Days = "AZKAR_AL_MASAA_PREF_Days";
-    public static final int AZKAR_AL_MASAA_PREFERENCES_Icon = 2130837583;
     public static final String AZKAR_AL_SABAH_ALARM_PREFERENCES_Days = "AZKAR_AL_SABAH_ALARM_Days";
-    public static final int AZKAR_AL_SABAH_ALARM_PREFERENCES_Icon = 2130837584;
     public static final String AZKAR_MAQABL_AL_NAOM_PREFERENCES_Days = "AZKAR_MAQABL_AL_NAOM_PREF_Days";
-    public static final int AZKAR_MAQABL_AL_NAOM_PREFERENCES_Icon = 2130837585;
     public static final String Azkar_Notifications_Is_Set = "AZKAR_NOTIFICATIONS_IS_ENABLED";
     private static SharedPreferences.Editor editor;
     private static SharedPreferences shared;
