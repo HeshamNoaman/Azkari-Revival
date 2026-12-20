@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /* JADX INFO: loaded from: classes.dex */
 public class TasksDBAdapter extends SQLiteOpenHelper {
@@ -24,27 +26,40 @@ public class TasksDBAdapter extends SQLiteOpenHelper {
     }
 
     private static final String DB_NAME = "RamadanTasks.db";
-    private static final String DB_PATH = "/data/data/com.dot.azkari/databases/";
+    private static final ExecutorService DB_EXECUTOR = Executors.newSingleThreadExecutor();
     private static TasksDBAdapter mTasksDBAdapter = null;
     private final String TAG;
 
+    public static void runAsync(Runnable task) {
+        if (task != null) {
+            DB_EXECUTOR.execute(task);
+        }
+    }
+
     public void copyDataBase(Context Ctx) {
         File dbFile = Ctx.getDatabasePath(DB_NAME);
-        if (!dbFile.exists()) {
+        if (!dbFile.exists() || dbFile.length() == 0L) {
             File parentDir = dbFile.getParentFile();
             if (parentDir != null && !parentDir.exists()) {
                 parentDir.mkdirs();
             }
+            File tmpFile = new File(parentDir, DB_NAME + ".tmp");
             try (InputStream myInput = Ctx.getAssets().open(DB_NAME);
-                 OutputStream myOutput = new FileOutputStream(dbFile)) {
-                byte[] buffer = new byte[1024];
+                 OutputStream myOutput = new FileOutputStream(tmpFile)) {
+                byte[] buffer = new byte[4096];
                 int length;
                 while ((length = myInput.read(buffer)) > 0) {
                     myOutput.write(buffer, 0, length);
                 }
                 myOutput.flush();
+                if (!tmpFile.renameTo(dbFile)) {
+                    throw new IOException("Failed to rename temp database file");
+                }
                 Log.i("Database", "New database has been copied to device!");
             } catch (IOException e) {
+                if (tmpFile.exists()) {
+                    tmpFile.delete();
+                }
                 Log.e("Database", "Failed to copy database: " + e.getMessage(), e);
             }
         }
@@ -72,6 +87,18 @@ public class TasksDBAdapter extends SQLiteOpenHelper {
     }
 
     @Override // android.database.sqlite.SQLiteOpenHelper
+    public void onOpen(SQLiteDatabase db) {
+        super.onOpen(db);
+        if (!db.isReadOnly()) {
+            try {
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_dtp_day_task ON DailyTasksProgress(Day, TaskID)");
+            } catch (Exception e) {
+                Log.w(this.TAG, "Could not create DailyTasksProgress index", e);
+            }
+        }
+    }
+
+    @Override // android.database.sqlite.SQLiteOpenHelper
     public synchronized SQLiteDatabase getWritableDatabase() {
         return super.getWritableDatabase();
     }
@@ -89,10 +116,10 @@ public class TasksDBAdapter extends SQLiteOpenHelper {
             mCur = db.rawQuery("SELECT TypeID,TextAr,TextEn,Icon  FROM TaskTypes", null);
             if (mCur != null && mCur.moveToFirst()) {
                 do {
-                    int TypeID = mCur.getInt(mCur.getColumnIndex("TypeID"));
-                    String TextAr = mCur.getString(mCur.getColumnIndex("TextAr"));
-                    String TextEn = mCur.getString(mCur.getColumnIndex("TextEn"));
-                    String Icon = mCur.getString(mCur.getColumnIndex("Icon"));
+                    int TypeID = mCur.getInt(mCur.getColumnIndexOrThrow("TypeID"));
+                    String TextAr = mCur.getString(mCur.getColumnIndexOrThrow("TextAr"));
+                    String TextEn = mCur.getString(mCur.getColumnIndexOrThrow("TextEn"));
+                    String Icon = mCur.getString(mCur.getColumnIndexOrThrow("Icon"));
                     TaskType tType = new TaskType();
                     tType.setID(TypeID);
                     tType.setTextAr(TextAr);
@@ -119,14 +146,14 @@ public class TasksDBAdapter extends SQLiteOpenHelper {
             mCur = db.rawQuery("SELECT TypeID,TextAr,TextEn,isNumeric,TaskID ,Weight,OptionAr,OptionEn  FROM Tasks   ", null);
             if (mCur != null && mCur.moveToFirst()) {
                 do {
-                    int TypeID = mCur.getInt(mCur.getColumnIndex("TypeID"));
-                    int TaskID = mCur.getInt(mCur.getColumnIndex("TaskID"));
-                    int Weight = mCur.getInt(mCur.getColumnIndex("Weight"));
-                    String TextAr = mCur.getString(mCur.getColumnIndex("TextAr"));
-                    String TextEn = mCur.getString(mCur.getColumnIndex("TextEn"));
-                    String OptionAr = mCur.getString(mCur.getColumnIndex("OptionAr"));
-                    String OptionEn = mCur.getString(mCur.getColumnIndex("OptionEn"));
-                    Boolean isNumeric = Boolean.valueOf(mCur.getInt(mCur.getColumnIndex("isNumeric")) != 0);
+                    int TypeID = mCur.getInt(mCur.getColumnIndexOrThrow("TypeID"));
+                    int TaskID = mCur.getInt(mCur.getColumnIndexOrThrow("TaskID"));
+                    int Weight = mCur.getInt(mCur.getColumnIndexOrThrow("Weight"));
+                    String TextAr = mCur.getString(mCur.getColumnIndexOrThrow("TextAr"));
+                    String TextEn = mCur.getString(mCur.getColumnIndexOrThrow("TextEn"));
+                    String OptionAr = mCur.getString(mCur.getColumnIndexOrThrow("OptionAr"));
+                    String OptionEn = mCur.getString(mCur.getColumnIndexOrThrow("OptionEn"));
+                    Boolean isNumeric = Boolean.valueOf(mCur.getInt(mCur.getColumnIndexOrThrow("isNumeric")) != 0);
                     Task task = new Task();
                     task.setTaskID(TaskID);
                     task.setTypeID(TypeID);
@@ -152,20 +179,20 @@ public class TasksDBAdapter extends SQLiteOpenHelper {
     public ArrayList<Task> getTasks(int TypeID) {
         ArrayList<Task> list_items = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
-        String sql = "SELECT TypeID,TextAr,TextEn,isNumeric,TaskID ,Weight,OptionAr,OptionEn  FROM Tasks Where TypeID =" + TypeID;
+        String sql = "SELECT TypeID,TextAr,TextEn,isNumeric,TaskID,Weight,OptionAr,OptionEn FROM Tasks WHERE TypeID = ?";
         Cursor mCur = null;
         try {
-            mCur = db.rawQuery(sql, null);
+            mCur = db.rawQuery(sql, new String[]{String.valueOf(TypeID)});
             if (mCur != null && mCur.moveToFirst()) {
                 do {
-                    int TypeID2 = mCur.getInt(mCur.getColumnIndex("TypeID"));
-                    int TaskID = mCur.getInt(mCur.getColumnIndex("TaskID"));
-                    int Weight = mCur.getInt(mCur.getColumnIndex("Weight"));
-                    String TextAr = mCur.getString(mCur.getColumnIndex("TextAr"));
-                    String TextEn = mCur.getString(mCur.getColumnIndex("TextEn"));
-                    String OptionAr = mCur.getString(mCur.getColumnIndex("OptionAr"));
-                    String OptionEn = mCur.getString(mCur.getColumnIndex("OptionEn"));
-                    Boolean isNumeric = Boolean.valueOf(mCur.getInt(mCur.getColumnIndex("isNumeric")) != 0);
+                    int TypeID2 = mCur.getInt(mCur.getColumnIndexOrThrow("TypeID"));
+                    int TaskID = mCur.getInt(mCur.getColumnIndexOrThrow("TaskID"));
+                    int Weight = mCur.getInt(mCur.getColumnIndexOrThrow("Weight"));
+                    String TextAr = mCur.getString(mCur.getColumnIndexOrThrow("TextAr"));
+                    String TextEn = mCur.getString(mCur.getColumnIndexOrThrow("TextEn"));
+                    String OptionAr = mCur.getString(mCur.getColumnIndexOrThrow("OptionAr"));
+                    String OptionEn = mCur.getString(mCur.getColumnIndexOrThrow("OptionEn"));
+                    Boolean isNumeric = Boolean.valueOf(mCur.getInt(mCur.getColumnIndexOrThrow("isNumeric")) != 0);
                     Task task = new Task();
                     task.setTaskID(TaskID);
                     task.setTypeID(TypeID2);
@@ -191,24 +218,24 @@ public class TasksDBAdapter extends SQLiteOpenHelper {
     public ArrayList<DailyTask> getDailyTasks(int TypeID, int Day) {
         ArrayList<DailyTask> list_items = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
-        String sql = "SELECT TypeID,TextAr,TextEn,isNumeric,tasks.TaskID ,Weight,OptionAr,OptionEn,Day,WeightAnswer,DailyTaskID,CalculatedWeight  FROM Tasks  inner join dailytasksprogress on tasks.taskid = dailytasksprogress.taskid   Where day  = " + Day + " and Tasks.TypeID =" + TypeID;
+        String sql = "SELECT TypeID,TextAr,TextEn,isNumeric,tasks.TaskID,Weight,OptionAr,OptionEn,Day,WeightAnswer,DailyTaskID,CalculatedWeight FROM Tasks INNER JOIN dailytasksprogress ON tasks.taskid = dailytasksprogress.taskid WHERE day = ? AND Tasks.TypeID = ?";
         Cursor mCur = null;
         try {
-            mCur = db.rawQuery(sql, null);
+            mCur = db.rawQuery(sql, new String[]{String.valueOf(Day), String.valueOf(TypeID)});
             if (mCur != null && mCur.moveToFirst()) {
                 do {
-                    int TypeID2 = mCur.getInt(mCur.getColumnIndex("TypeID"));
-                    int TaskID = mCur.getInt(mCur.getColumnIndex("TaskID"));
-                    int Weight = mCur.getInt(mCur.getColumnIndex("Weight"));
-                    String TextAr = mCur.getString(mCur.getColumnIndex("TextAr"));
-                    String TextEn = mCur.getString(mCur.getColumnIndex("TextEn"));
-                    String OptionAr = mCur.getString(mCur.getColumnIndex("OptionAr"));
-                    String OptionEn = mCur.getString(mCur.getColumnIndex("OptionEn"));
-                    Boolean isNumeric = Boolean.valueOf(mCur.getInt(mCur.getColumnIndex("isNumeric")) != 0);
-                    int day = mCur.getInt(mCur.getColumnIndex("Day"));
-                    int answerweight = mCur.getInt(mCur.getColumnIndex("WeightAnswer"));
-                    int CalculatedWeight = mCur.getInt(mCur.getColumnIndex("CalculatedWeight"));
-                    int DailyTaskID = mCur.getInt(mCur.getColumnIndex("DailyTaskID"));
+                    int TypeID2 = mCur.getInt(mCur.getColumnIndexOrThrow("TypeID"));
+                    int TaskID = mCur.getInt(mCur.getColumnIndexOrThrow("TaskID"));
+                    int Weight = mCur.getInt(mCur.getColumnIndexOrThrow("Weight"));
+                    String TextAr = mCur.getString(mCur.getColumnIndexOrThrow("TextAr"));
+                    String TextEn = mCur.getString(mCur.getColumnIndexOrThrow("TextEn"));
+                    String OptionAr = mCur.getString(mCur.getColumnIndexOrThrow("OptionAr"));
+                    String OptionEn = mCur.getString(mCur.getColumnIndexOrThrow("OptionEn"));
+                    Boolean isNumeric = Boolean.valueOf(mCur.getInt(mCur.getColumnIndexOrThrow("isNumeric")) != 0);
+                    int day = mCur.getInt(mCur.getColumnIndexOrThrow("Day"));
+                    int answerweight = mCur.getInt(mCur.getColumnIndexOrThrow("WeightAnswer"));
+                    int CalculatedWeight = mCur.getInt(mCur.getColumnIndexOrThrow("CalculatedWeight"));
+                    int DailyTaskID = mCur.getInt(mCur.getColumnIndexOrThrow("DailyTaskID"));
                     Task task = new Task();
                     task.setTaskID(TaskID);
                     task.setTypeID(TypeID2);
@@ -301,7 +328,9 @@ public class TasksDBAdapter extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
         Cursor cursor = null;
         try {
-            cursor = db.rawQuery("Select Sum (CalculatedWeight) from DailyTasksProgress where day =" + master.getID(), null);
+            cursor = db.rawQuery(
+                    "SELECT SUM(CalculatedWeight) FROM DailyTasksProgress WHERE day = ?",
+                    new String[]{String.valueOf(master.getID())});
             if (cursor != null && cursor.moveToFirst()) {
                 sum = cursor.getInt(0);
             }
@@ -320,7 +349,9 @@ public class TasksDBAdapter extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
         Cursor cursor = null;
         try {
-            cursor = db.rawQuery("Select Count (*) from DailyTasksProgress where day =" + master.getID(), null);
+            cursor = db.rawQuery(
+                    "SELECT COUNT(*) FROM DailyTasksProgress WHERE day = ?",
+                    new String[]{String.valueOf(master.getID())});
             if (cursor != null && cursor.moveToFirst()) {
                 sum = cursor.getInt(0);
             }
@@ -342,9 +373,9 @@ public class TasksDBAdapter extends SQLiteOpenHelper {
             mCur = db.rawQuery("SELECT NameAr,NameEn,ID  FROM Days  ", null);
             if (mCur != null && mCur.moveToFirst()) {
                 do {
-                    int ID = mCur.getInt(mCur.getColumnIndex("ID"));
-                    String NameAr = mCur.getString(mCur.getColumnIndex("NameAr"));
-                    String NameEn = mCur.getString(mCur.getColumnIndex("NameEn"));
+                    int ID = mCur.getInt(mCur.getColumnIndexOrThrow("ID"));
+                    String NameAr = mCur.getString(mCur.getColumnIndexOrThrow("NameAr"));
+                    String NameEn = mCur.getString(mCur.getColumnIndexOrThrow("NameEn"));
                     Day day = new Day();
                     day.setID(ID);
                     day.setNameAr(NameAr);

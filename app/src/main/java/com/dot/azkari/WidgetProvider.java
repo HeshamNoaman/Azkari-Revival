@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.database.Cursor;
+import android.os.SystemClock;
 import android.widget.RemoteViews;
 import com.dot.adapter.database.Azkar_DB_Adapter;
 import com.dot.constants.ApplicationConstants;
@@ -19,6 +20,7 @@ public class WidgetProvider extends AppWidgetProvider {
     public static final String ACTION_WIDGET_ADD = "com.dot.azkari.WIDGET_ADD";
     public static final String ACTION_WIDGET_NEXT = "com.dot.azkari.WIDGET_NEXT";
     public static final String ACTION_WIDGET_PREV = "com.dot.azkari.WIDGET_PREV";
+    public static final String ACTION_WIDGET_COMMIT = "com.dot.azkari.WIDGET_COMMIT";
 
     public static final String PREF_WIDGET = "AZKARI_WIDGET_PREF";
     public static final String KEY_SELECTED_INDEX = "widget_selected_index";
@@ -139,10 +141,6 @@ public class WidgetProvider extends AppWidgetProvider {
                 } catch (Exception ignored) {
                 }
             }
-            try {
-                Azkar_DB_Adapter.close();
-            } catch (Exception ignored) {
-            }
         }
     }
 
@@ -160,18 +158,17 @@ public class WidgetProvider extends AppWidgetProvider {
             catName = localizedContext.getString(R.string.appNamedata);
         }
         int count = Math.max(0, prefs.getInt(KEY_COUNT, 0));
-        int elapsedSec = Math.max(0, prefs.getInt(KEY_ELAPSED_SEC, 0));
-        boolean timerRunning = prefs.getBoolean(KEY_TIMER_RUNNING, false) && WidgetTimerService.isStarted;
-
-        long minutes = elapsedSec / 60L;
-        long seconds = elapsedSec % 60L;
-        String formattedTime = ApplicationConstants.WrapTwoDigits(minutes) + ":" + ApplicationConstants.WrapTwoDigits(seconds);
+        boolean timerRunning = WidgetTimerService.isSessionActive(appContext);
 
         RemoteViews views = new RemoteViews(appContext.getPackageName(), R.layout.app_widget);
 
         views.setTextViewText(R.id.txvWTsbeeh, catName);
         views.setTextViewText(R.id.txvWCount, String.valueOf(count));
-        views.setTextViewText(R.id.txvWTime, formattedTime);
+        if (timerRunning) {
+            views.setChronometer(R.id.txvWTime, WidgetTimerService.getStartRealtime(appContext), null, true);
+        } else {
+            views.setChronometer(R.id.txvWTime, SystemClock.elapsedRealtime(), "00:00", false);
+        }
         views.setTextViewText(R.id.btnWAdd, localizedContext.getString(R.string.widget_tap_add));
 
         int navAlpha = timerRunning ? NAV_ALPHA_DISABLED : NAV_ALPHA_ENABLED;
@@ -221,7 +218,13 @@ public class WidgetProvider extends AppWidgetProvider {
     public void onDisabled(Context context) {
         super.onDisabled(context);
         if (context != null) {
-            WidgetTimerService.flushAndStop(context.getApplicationContext());
+            final PendingResult pendingResult = goAsync();
+            WidgetTimerService.flushAndStop(context.getApplicationContext(), new Runnable() {
+                @Override
+                public void run() {
+                    pendingResult.finish();
+                }
+            });
         }
     }
 
@@ -234,6 +237,14 @@ public class WidgetProvider extends AppWidgetProvider {
         String action = intent.getAction();
         if (ACTION_WIDGET_ADD.equals(action)) {
             WidgetTimerService.handleAdd(context);
+        } else if (ACTION_WIDGET_COMMIT.equals(action)) {
+            final PendingResult pendingResult = goAsync();
+            WidgetTimerService.handleCommit(context, new Runnable() {
+                @Override
+                public void run() {
+                    pendingResult.finish();
+                }
+            });
         } else if (ACTION_WIDGET_NEXT.equals(action)) {
             handleNext(context);
         } else if (ACTION_WIDGET_PREV.equals(action)) {
@@ -247,7 +258,7 @@ public class WidgetProvider extends AppWidgetProvider {
         }
         Context appContext = context.getApplicationContext();
         WidgetTimerService.recoverOrphanedSessionIfNeeded(appContext);
-        if (WidgetTimerService.isStarted) {
+        if (WidgetTimerService.isSessionActive(appContext)) {
             return;
         }
         syncCategoryFromDb(appContext, 1);
@@ -260,7 +271,7 @@ public class WidgetProvider extends AppWidgetProvider {
         }
         Context appContext = context.getApplicationContext();
         WidgetTimerService.recoverOrphanedSessionIfNeeded(appContext);
-        if (WidgetTimerService.isStarted) {
+        if (WidgetTimerService.isSessionActive(appContext)) {
             return;
         }
         syncCategoryFromDb(appContext, -1);

@@ -30,7 +30,6 @@ public class MasterCategories extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         final Bundle bundle = getIntent().getExtras();
         super.onCreate(savedInstanceState);
-        requestWindowFeature(1);
         setContentView(R.layout.activity_master_categories);
         this.lv = (ListView) findViewById(R.id.listTasksMaster);
         this.tvDayOverallProgress = (TextView) findViewById(R.id.tvDayOverallProgress);

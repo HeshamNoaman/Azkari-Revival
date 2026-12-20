@@ -39,9 +39,16 @@ public class TasabeehActivity extends Activity {
     private static final long RELEASE_ANIM_DURATION_MS = 80L;
     private static final long VIBRATION_DURATION_MS = 45L;
 
-    private static int tasbeehId;
+    private static final String STATE_TASBEEH_ID = "state_tasbeeh_id";
+    private static final String STATE_COUNT = "state_count";
+    private static final String STATE_PERSISTED_COUNT = "state_persisted_count";
+    private static final String STATE_PERSISTED_SECONDS = "state_persisted_seconds";
+    private static final String STATE_SHAHED_SHOWN = "state_shahed_shown";
 
+    private int tasbeehId;
     private int count = 0;
+    private int persistedCount = 0;
+    private long persistedSeconds = 0L;
     private boolean isMute = false;
     private boolean isBackFromPause = false;
     private boolean isTimerStarted = false;
@@ -73,7 +80,7 @@ public class TasabeehActivity extends Activity {
                 TasabeehActivity.this.shahedBanner.animate().cancel();
                 TasabeehActivity.this.shahedBanner.animate()
                         .alpha(0f)
-                        .translationY(12f)
+                        .translationY(DialogHelper.dp(TasabeehActivity.this, 12))
                         .setDuration(240L)
                         .withEndAction(new Runnable() {
                             @Override
@@ -93,18 +100,27 @@ public class TasabeehActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.tasabeeh);
 
-        String idExtra = getIntent() != null ? getIntent().getStringExtra("Tasbeeh_Id") : null;
-        if (idExtra != null) {
-            try {
-                tasbeehId = Integer.parseInt(idExtra);
-            } catch (NumberFormatException e) {
-                Log.w(TAG, "Invalid Tasbeeh_Id extra: " + idExtra, e);
+        if (savedInstanceState != null) {
+            this.tasbeehId = savedInstanceState.getInt(STATE_TASBEEH_ID, 0);
+            this.count = savedInstanceState.getInt(STATE_COUNT, 0);
+            this.persistedCount = savedInstanceState.getInt(STATE_PERSISTED_COUNT, 0);
+            this.persistedSeconds = savedInstanceState.getLong(STATE_PERSISTED_SECONDS, 0L);
+            this.isShahedShown = savedInstanceState.getBoolean(STATE_SHAHED_SHOWN, false);
+        } else {
+            String idExtra = getIntent() != null ? getIntent().getStringExtra("Tasbeeh_Id") : null;
+            if (idExtra != null) {
+                try {
+                    this.tasbeehId = Integer.parseInt(idExtra);
+                } catch (NumberFormatException e) {
+                    Log.w(TAG, "Invalid Tasbeeh_Id extra: " + idExtra, e);
+                }
             }
+            this.count = 0;
+            this.persistedCount = 0;
+            this.persistedSeconds = 0L;
+            this.isShahedShown = false;
         }
-
-        this.count = 0;
-        this.isShahedShown = false;
-        this.isTimerStarted = false;
+        this.isTimerStarted = this.count > 0;
         this.isPaused = false;
         this.isBackFromPause = false;
         this.activePointerId = MotionEvent.INVALID_POINTER_ID;
@@ -184,7 +200,7 @@ public class TasabeehActivity extends Activity {
         if (this.imgvMasbaha != null) {
             this.imgvMasbaha.setClickable(false);
             this.imgvMasbaha.setFocusable(false);
-            this.imgvMasbaha.setBackgroundResource(R.anim.move_m);
+            this.imgvMasbaha.setBackgroundResource(R.drawable.move_m);
             Drawable bg = this.imgvMasbaha.getBackground();
             if (bg instanceof AnimationDrawable) {
                 this.msbhaAnimation = (AnimationDrawable) bg;
@@ -330,7 +346,7 @@ public class TasabeehActivity extends Activity {
         this.shahedBanner.animate().cancel();
         this.shahedBanner.setVisibility(View.VISIBLE);
         this.shahedBanner.setAlpha(0f);
-        this.shahedBanner.setTranslationY(14f);
+        this.shahedBanner.setTranslationY(DialogHelper.dp(this, 14));
         this.shahedBanner.animate()
                 .alpha(1f)
                 .translationY(0f)
@@ -616,10 +632,52 @@ public class TasabeehActivity extends Activity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_TASBEEH_ID, this.tasbeehId);
+        outState.putInt(STATE_COUNT, this.count);
+        outState.putInt(STATE_PERSISTED_COUNT, this.persistedCount);
+        outState.putLong(STATE_PERSISTED_SECONDS, this.persistedSeconds);
+        outState.putBoolean(STATE_SHAHED_SHOWN, this.isShahedShown);
+    }
+
+    private void persistSessionDeltaAsync() {
+        if (!this.isTimerStarted || this.tasbeehId <= 0) {
+            return;
+        }
+        long currentSeconds = this.timer != null ? this.timer.getElapsedSeconds() : 0L;
+        final int countDelta = this.count - this.persistedCount;
+        final long secondsDelta = Math.max(0L, currentSeconds - this.persistedSeconds);
+        if (countDelta <= 0 && secondsDelta <= 0L) {
+            return;
+        }
+        this.persistedCount = this.count;
+        this.persistedSeconds = Math.max(this.persistedSeconds, currentSeconds);
+        final int targetId = this.tasbeehId;
+        final android.content.Context appContext = getApplicationContext();
+        Azkar_DB_Adapter.runAsync(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Azkar_DB_Adapter.Init(appContext);
+                    Azkar_DB_Adapter.open();
+                    Azkar_DB_Adapter.increment_Categories_Count_Time(
+                            String.valueOf(Math.max(0, countDelta)),
+                            String.valueOf(secondsDelta),
+                            String.valueOf(targetId));
+                } catch (Exception e) {
+                    Log.w(TAG, "Failed to save tasbeeh session", e);
+                }
+            }
+        });
+    }
+
+    @Override
     protected void onStop() {
         this.mainHandler.removeCallbacks(this.hideShahedRunnable);
         dismissPauseDialog();
         dismissTipDialog();
+        persistSessionDeltaAsync();
         super.onStop();
     }
 
@@ -630,32 +688,13 @@ public class TasabeehActivity extends Activity {
         dismissTipDialog();
         if (this.isTimerStarted) {
             pauseTimer();
-            if (this.endTimeString == null || this.endTimeString.isEmpty() || this.endTimeString.contains(":")) {
-                this.endTimeString = "0";
-            }
-            try {
-                Azkar_DB_Adapter.Init(this);
-                Azkar_DB_Adapter.open();
-                Azkar_DB_Adapter.increment_Categories_Count_Time(
-                        String.valueOf(this.count), this.endTimeString, String.valueOf(tasbeehId));
-                Azkar_DB_Adapter.close();
-            } catch (Exception e) {
-                Log.w(TAG, "Failed to save tasbeeh session", e);
-            }
+            persistSessionDeltaAsync();
         }
         releaseSoundPool();
         super.onDestroy();
     }
 
-    public static int getTasbeehId() {
-        return tasbeehId;
-    }
-
-    public static void setTasbeehId(int tasbeehId2) {
-        tasbeehId = tasbeehId2;
-    }
-
-    private synchronized void performTasbeehIncrement() {
+    private void performTasbeehIncrement() {
         if (this.isPaused) {
             return;
         }

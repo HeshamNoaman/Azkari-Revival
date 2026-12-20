@@ -7,12 +7,15 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.database.Cursor;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.net.ConnectivityManager;
+import android.graphics.Insets;
 import android.os.Build;
 import android.util.DisplayMetrics;
+import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowMetrics;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.Chronometer;
@@ -24,12 +27,7 @@ import android.widget.ToggleButton;
 import com.dot.adapter.database.Azkar_DB_Adapter;
 import com.dot.arabic.ArabicUtilities;
 import com.dot.constants.ApplicationConstants;
-import java.io.BufferedInputStream;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.util.Calendar;
-import java.util.List;
 import java.util.Locale;
 import org.xmlpull.v1.XmlPullParser;
 
@@ -122,73 +120,139 @@ public class Utils {
     }
 
     public static void setCurrentLocaleFromShared(Activity activity) {
-        String localeSymbol;
-        String languageDir;
+        String localeSymbol = "ar";
+        String languageDir = "RTL";
         SharedPreferences pref = activity.getSharedPreferences(ApplicationConstants.APPLICATION_PREFERENCES, 0);
         int currentLanguageID = pref.getInt(ApplicationConstants.LANGUAGE_PREFERENCES, -1);
         if (currentLanguageID != -1) {
             Azkar_DB_Adapter.Init(activity.getApplicationContext());
-            Cursor languageCursor = Azkar_DB_Adapter.select_language_information_by_languageID(currentLanguageID);
-            languageCursor.moveToPosition(0);
-            localeSymbol = languageCursor.getString(0);
-            languageDir = languageCursor.getString(1);
-            languageCursor.close();
-            Azkar_DB_Adapter.close();
+            Cursor languageCursor = null;
+            try {
+                languageCursor = Azkar_DB_Adapter.select_language_information_by_languageID(currentLanguageID);
+                if (languageCursor != null && languageCursor.moveToFirst()) {
+                    String sym = languageCursor.getString(0);
+                    String dir = languageCursor.getString(1);
+                    if (sym != null && !sym.trim().isEmpty()) {
+                        localeSymbol = sym;
+                    }
+                    if (dir != null && !dir.trim().isEmpty()) {
+                        languageDir = dir;
+                    }
+                }
+            } finally {
+                if (languageCursor != null) {
+                    languageCursor.close();
+                }
+            }
         } else {
             currentLanguageID = 1;
-            localeSymbol = "ar";
-            languageDir = "RTL";
         }
-        if (languageDir.equals("RTL")) {
-            ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION = ApplicationConstants.Direction.RTL;
-        } else if (languageDir.equals("LTR")) {
-            ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION = ApplicationConstants.Direction.LTR;
-        }
-        ApplicationConstants.APPLICATION_LANGUAGE_ID = currentLanguageID;
-        Locale locale = new Locale(localeSymbol);
-        Locale.setDefault(locale);
-        Configuration config = new Configuration(activity.getApplicationContext().getResources().getConfiguration());
-        config.setLocale(locale);
-        config.setLayoutDirection(locale);
-        activity.getApplicationContext().getResources().updateConfiguration(config, activity.getBaseContext().getResources().getDisplayMetrics());
-        ApplicationConstants.CURRENT_LOCALE = locale;
+        applyLocaleInternal(activity, currentLanguageID, localeSymbol, languageDir);
     }
 
     public static void setApplicationLocaleAndPreferences(Activity activity, int languageID) {
         SharedPreferences pref = activity.getSharedPreferences(ApplicationConstants.APPLICATION_PREFERENCES, 0);
-        SharedPreferences.Editor editor = pref.edit();
-        editor.putInt(ApplicationConstants.LANGUAGE_PREFERENCES, languageID);
-        editor.commit();
-        ApplicationConstants.APPLICATION_LANGUAGE_ID = languageID;
+        pref.edit().putInt(ApplicationConstants.LANGUAGE_PREFERENCES, languageID).apply();
         Azkar_DB_Adapter.Init(activity.getApplicationContext());
-        Cursor languageCursor = Azkar_DB_Adapter.select_language_information_by_languageID(languageID);
-        languageCursor.moveToPosition(0);
-        String localeSymbol = languageCursor.getString(0);
-        String languageDir = languageCursor.getString(1);
-        languageCursor.close();
-        Azkar_DB_Adapter.close();
-        Locale locale = new Locale(localeSymbol);
-        Locale.setDefault(locale);
-        Configuration config = new Configuration(activity.getBaseContext().getResources().getConfiguration());
-        config.setLocale(locale);
-        config.setLayoutDirection(locale);
-        activity.getBaseContext().getResources().updateConfiguration(config, activity.getBaseContext().getResources().getDisplayMetrics());
-        if (languageDir.equals("RTL")) {
+        String localeSymbol = languageID == 2 ? "en" : "ar";
+        String languageDir = languageID == 2 ? "LTR" : "RTL";
+        Cursor languageCursor = null;
+        try {
+            languageCursor = Azkar_DB_Adapter.select_language_information_by_languageID(languageID);
+            if (languageCursor != null && languageCursor.moveToFirst()) {
+                String sym = languageCursor.getString(0);
+                String dir = languageCursor.getString(1);
+                if (sym != null && !sym.trim().isEmpty()) {
+                    localeSymbol = sym;
+                }
+                if (dir != null && !dir.trim().isEmpty()) {
+                    languageDir = dir;
+                }
+            }
+        } finally {
+            if (languageCursor != null) {
+                languageCursor.close();
+            }
+        }
+        applyLocaleInternal(activity, languageID, localeSymbol, languageDir);
+    }
+
+    private static void applyLocaleInternal(Activity activity, int languageID, String localeSymbol, String languageDir) {
+        ApplicationConstants.APPLICATION_LANGUAGE_ID = languageID;
+        if ("RTL".equals(languageDir)) {
             ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION = ApplicationConstants.Direction.RTL;
-        } else if (languageDir.equals("LTR")) {
+        } else if ("LTR".equals(languageDir)) {
             ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION = ApplicationConstants.Direction.LTR;
         }
+        Locale locale = new Locale(localeSymbol);
+        Locale.setDefault(locale);
         ApplicationConstants.CURRENT_LOCALE = locale;
+        applyLocaleToResources(activity.getApplicationContext(), locale);
+        applyLocaleToResources(activity.getBaseContext(), locale);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void applyLocaleToResources(Context context, Locale locale) {
+        if (context == null || locale == null) {
+            return;
+        }
+        Resources resources = context.getResources();
+        Configuration config = new Configuration(resources.getConfiguration());
+        config.setLocale(locale);
+        config.setLayoutDirection(locale);
+        resources.updateConfiguration(config, resources.getDisplayMetrics());
     }
 
     public static void setLocale(Context baseContext) {
         if (ApplicationConstants.CURRENT_LOCALE == null) {
             return;
         }
-        Configuration config = new Configuration(baseContext.getResources().getConfiguration());
-        config.setLocale(ApplicationConstants.CURRENT_LOCALE);
-        config.setLayoutDirection(ApplicationConstants.CURRENT_LOCALE);
-        baseContext.getResources().updateConfiguration(config, baseContext.getResources().getDisplayMetrics());
+        applyLocaleToResources(baseContext, ApplicationConstants.CURRENT_LOCALE);
+    }
+
+    public static void applyEdgeToEdgeInsets(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        Window window = activity.getWindow();
+        if (window == null) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsAppearance(
+                        0,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            }
+        }
+    }
+
+    public static void applyBottomNavigationInset(View view, final int baseBottomPaddingPx) {
+        if (view == null) {
+            return;
+        }
+        view.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                int navBottom = 0;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Insets navInsets = insets.getInsets(WindowInsets.Type.navigationBars());
+                    navBottom = navInsets.bottom;
+                } else {
+                    navBottom = getLegacyBottomInset(insets);
+                }
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), baseBottomPaddingPx + navBottom);
+                return insets;
+            }
+        });
+        view.requestApplyInsets();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static int getLegacyBottomInset(WindowInsets insets) {
+        return insets.getSystemWindowInsetBottom();
     }
 
     public static void setText(CheckBox chk, String txt) {
@@ -201,6 +265,15 @@ public class Utils {
     }
 
     public static void setTypeFace(View chrone) {
+        if (chrone == null) {
+            return;
+        }
+        if (ApplicationConstants.SYSTEM_TYPE_FACES.isEmpty()) {
+            ApplicationConstants.initTypeFaces(chrone.getContext());
+        }
+        if (ApplicationConstants.SYSTEM_TYPE_FACES.isEmpty()) {
+            return;
+        }
         if (chrone instanceof Chronometer) {
             if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
                 ((Chronometer) chrone).setTypeface(ApplicationConstants.SYSTEM_TYPE_FACES.get(0));
@@ -261,7 +334,7 @@ public class Utils {
 
     public static void setNotificationPrayerCatID(Context ctx, String cat_id) {
         SharedPreferences shared = ctx.getSharedPreferences(ApplicationConstants.APPLICATION_PREFERENCES, 0);
-        shared.edit().putString(ApplicationConstants.PRAYER_CAT_ID_NOTIFICATION_BAR, cat_id).commit();
+        shared.edit().putString(ApplicationConstants.PRAYER_CAT_ID_NOTIFICATION_BAR, cat_id).apply();
     }
 
     public static String getNotificationPrayerCatID(Context ctx) {
@@ -270,13 +343,19 @@ public class Utils {
     }
 
     public static int getScreenWidth(Activity activity) {
-        int width = activity.getWindowManager().getDefaultDisplay().getWidth();
-        return width;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowMetrics metrics = activity.getWindowManager().getCurrentWindowMetrics();
+            return metrics.getBounds().width();
+        }
+        return activity.getResources().getDisplayMetrics().widthPixels;
     }
 
     public static int getScreenHeight(Activity activity) {
-        int height = activity.getWindowManager().getDefaultDisplay().getHeight();
-        return height;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowMetrics metrics = activity.getWindowManager().getCurrentWindowMetrics();
+            return metrics.getBounds().height();
+        }
+        return activity.getResources().getDisplayMetrics().heightPixels;
     }
 
     public static String getOsVersion() {
@@ -319,7 +398,8 @@ public class Utils {
     }
 
     public static String getDeviceLocale() {
-        String deviceLocale = Resources.getSystem().getConfiguration().locale.getDisplayLanguage();
+        Locale locale = Resources.getSystem().getConfiguration().getLocales().get(0);
+        String deviceLocale = locale != null ? locale.getDisplayLanguage() : null;
         if (deviceLocale == null) {
             return "English";
         }
@@ -338,13 +418,8 @@ public class Utils {
     }
 
     public static String getDevicePixelDensity(Activity activity) {
-        DisplayMetrics metrics = new DisplayMetrics();
-        activity.getWindowManager().getDefaultDisplay().getMetrics(metrics);
-        String screenDensity = new StringBuilder(String.valueOf(metrics.densityDpi)).toString();
-        if (screenDensity.equals(XmlPullParser.NO_NAMESPACE)) {
-            return "120";
-        }
-        return screenDensity;
+        DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+        return String.valueOf(metrics.densityDpi);
     }
 
     public static String getDeviceResolution(Activity activity) {
@@ -372,8 +447,8 @@ public class Utils {
         String hours;
         String minutes;
         Calendar calendar = Calendar.getInstance();
-        int _24Hours_hrs = calendar.getTime().getHours();
-        int _24Hours_min = calendar.getTime().getMinutes();
+        int _24Hours_hrs = calendar.get(Calendar.HOUR_OF_DAY);
+        int _24Hours_min = calendar.get(Calendar.MINUTE);
         if (_24Hours_hrs < 10) {
             hours = "0" + _24Hours_hrs;
         } else {
