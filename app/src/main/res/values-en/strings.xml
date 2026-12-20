@@ -161,7 +161,6 @@
     <string name="notification_permission_required">Notification permission is required to receive Azkar reminders</string>
     <string name="notification_channel_name">Azkari Reminders</string>
     <string name="notification_channel_desc">Reminders for morning, evening, and daily Azkar</string>
-    <string name="exact_alarm_fallback_hint">Reminders may be slightly delayed without exact alarm permission</string>
     <string name="unable_to_open_link">Unable to open link</string>
     <string name="cd_options_menu">Open menu</string>
     <string name="cd_ramadan_tasks">Ramadan tasks</string>
