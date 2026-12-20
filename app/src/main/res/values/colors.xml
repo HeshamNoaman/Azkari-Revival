@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Legacy colors (preserved for public.xml compatibility) -->
+    <!-- Legacy colors -->
     <color name="line_seprator_color">#111111</color>
     <color name="headers_color">#327acc</color>
     <color name="list_item_color">#f8f6f6</color>

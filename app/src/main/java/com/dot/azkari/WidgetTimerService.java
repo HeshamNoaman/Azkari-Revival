@@ -137,9 +137,10 @@ public final class WidgetTimerService {
         long now = SystemClock.elapsedRealtime();
         boolean rebooted = (lastTapRealtime > 0L && now < lastTapRealtime)
                 || (startRealtime > 0L && now < startRealtime);
+        boolean invalidRunning = persistedRunning && lastTapRealtime <= 0L;
         boolean idleExpired = persistedRunning && lastTapRealtime > 0L && (now - lastTapRealtime) >= IDLE_COMMIT_MS;
 
-        if (!persistedRunning || rebooted || idleExpired) {
+        if (!persistedRunning || rebooted || invalidRunning || idleExpired) {
             cancelIdleCommit(appContext);
             int elapsedToCommit;
             if (!rebooted && startRealtime > 0L && lastTapRealtime >= startRealtime) {
@@ -168,10 +169,13 @@ public final class WidgetTimerService {
         int countToCommit = prefs.getInt(WidgetProvider.KEY_COUNT, 0);
         int persistedElapsed = Math.max(0, prefs.getInt(WidgetProvider.KEY_ELAPSED_SEC, 0));
         long startRealtime = prefs.getLong(KEY_START_REALTIME, 0L);
+        long lastTapRealtime = prefs.getLong(KEY_LAST_TAP_REALTIME, 0L);
         long now = SystemClock.elapsedRealtime();
+        boolean rebooted = (lastTapRealtime > 0L && now < lastTapRealtime)
+                || (startRealtime > 0L && now < startRealtime);
         int elapsedToCommit;
-        if (startRealtime > 0L && now >= startRealtime) {
-            elapsedToCommit = Math.max(persistedElapsed, (int) ((now - startRealtime) / 1000L));
+        if (!rebooted && startRealtime > 0L && lastTapRealtime >= startRealtime) {
+            elapsedToCommit = Math.max(persistedElapsed, (int) ((lastTapRealtime - startRealtime) / 1000L));
         } else {
             elapsedToCommit = persistedElapsed;
         }
@@ -189,12 +193,19 @@ public final class WidgetTimerService {
     }
 
     public static void handleAdd(Context context) {
+        handleAdd(context, null);
+    }
+
+    public static void handleAdd(Context context, Runnable onDone) {
         if (context == null) {
+            if (onDone != null) {
+                onDone.run();
+            }
             return;
         }
         Context appContext = context.getApplicationContext();
         WidgetProvider.ensureCategoryLoaded(appContext);
-        recoverOrphanedSessionIfNeeded(appContext);
+        recoverOrphanedSessionIfNeeded(appContext, onDone);
 
         SharedPreferences prefs = WidgetProvider.getWidgetPrefs(appContext);
         long now = SystemClock.elapsedRealtime();

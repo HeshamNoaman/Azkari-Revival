@@ -79,12 +79,13 @@ public class TasksDetailsAdapter extends BaseAdapter {
         }
     }
 
-    private void flushPendingSaves() {
-        for (Runnable r : this.pendingSaves.values()) {
+    public void flushPendingSaves() {
+        ArrayList<Runnable> toRun = new ArrayList<>(this.pendingSaves.values());
+        this.pendingSaves.clear();
+        for (Runnable r : toRun) {
             this.debounceHandler.removeCallbacks(r);
             r.run();
         }
-        this.pendingSaves.clear();
     }
 
     private void saveTaskAsync(final DailyTask dTask) {

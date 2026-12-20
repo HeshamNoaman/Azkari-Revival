@@ -30,10 +30,6 @@ public class ListDaysAdapter extends BaseAdapter {
         TextView tvPercentage;
     }
 
-    public ListDaysAdapter(Context ctx, ArrayList<Day> list) {
-        this(ctx, list, null);
-    }
-
     public ListDaysAdapter(Context ctx, ArrayList<Day> list, Map<Integer, Integer> progressMap) {
         this.ctx = ctx;
         this.inflater = LayoutInflater.from(ctx);
