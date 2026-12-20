@@ -171,7 +171,6 @@
     <string name="notification_permission_required">إذن الإشعارات مطلوب لتلقي تنبيهات الأذكار</string>
     <string name="notification_channel_name">تنبيهات أذكاري</string>
     <string name="notification_channel_desc">تنبيهات أذكار الصباح والمساء والأذكار اليومية</string>
-    <string name="exact_alarm_fallback_hint">قد تتأخر التنبيهات قليلاً لعدم تفعيل إذن المنبهات الدقيقة</string>
     <string name="unable_to_open_link">تعذر فتح الرابط</string>
     <string name="cd_options_menu">فتح القائمة</string>
     <string name="cd_ramadan_tasks">مهام رمضان</string>

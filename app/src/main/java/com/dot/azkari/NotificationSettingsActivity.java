@@ -203,16 +203,6 @@ public class NotificationSettingsActivity extends Activity {
                 targetNotification.setNotificationTime(_12HourFormat);
                 targetNotification.setNotificationIsEnabled(true);
                 NotificationsManager.saveChanges(NotificationSettingsActivity.this, targetNotification, timePicker);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(Context.ALARM_SERVICE);
-                    if (am != null && !am.canScheduleExactAlarms()) {
-                        Utils.getToast(
-                                NotificationSettingsActivity.this,
-                                NotificationSettingsActivity.this.getString(R.string.exact_alarm_fallback_hint),
-                                R.drawable.success,
-                                1).show();
-                    }
-                }
                 ListView lv = (ListView) NotificationSettingsActivity.this.findViewById(R.id.lv_notifications);
                 ArrayList<Notifications> notifications = NotificationsManager.getNotifications(NotificationSettingsActivity.this);
                 lv.setAdapter((ListAdapter) new NotificationsAdapter(notifications, NotificationSettingsActivity.this));
