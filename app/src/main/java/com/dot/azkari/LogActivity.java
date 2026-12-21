@@ -34,6 +34,7 @@ public class LogActivity extends Activity {
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Utils.ensureLocaleAndFont(this);
         setContentView(R.layout.scores);
         boolean isRtl = DialogHelper.isRtlLanguage();
         getWindow().getDecorView().setLayoutDirection(
@@ -59,6 +60,7 @@ public class LogActivity extends Activity {
                 }
             });
         }
+        Utils.applyAppFont(headerBar != null ? headerBar : findViewById(android.R.id.content));
 
         ListView lsvAzkar = (ListView) findViewById(R.id.lsvAzkar);
         Azkar_DB_Adapter.Init(this);

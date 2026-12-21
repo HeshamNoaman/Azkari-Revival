@@ -191,6 +191,7 @@ public final class DialogHelper {
         Button btnOk = createTextButton(ctx, positiveLabel);
         actions.addView(btnOk);
         root.addView(actions);
+        Utils.applyAppFont(root);
 
         final Dialog dialog = createDialog(ctx, root, true);
         btnOk.setOnClickListener(new View.OnClickListener() {
@@ -218,6 +219,12 @@ public final class DialogHelper {
             root.addView(createTitleView(ctx, title));
         }
 
+        ScrollView scroll = new ScrollView(ctx);
+        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        scrollLp.bottomMargin = dp(ctx, 20);
+        scroll.setLayoutParams(scrollLp);
+
         TextView body = new TextView(ctx);
         body.setText(message);
         body.setTextColor(ctx.getColor(R.color.azkari_text_body));
@@ -225,11 +232,8 @@ public final class DialogHelper {
         body.setLineSpacing(0f, 1.4f);
         body.setGravity(Gravity.START);
         body.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        LinearLayout.LayoutParams bodyLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bodyLp.bottomMargin = dp(ctx, 20);
-        body.setLayoutParams(bodyLp);
-        root.addView(body);
+        scroll.addView(body);
+        root.addView(scroll);
 
         LinearLayout actions = new LinearLayout(ctx);
         actions.setOrientation(LinearLayout.HORIZONTAL);
@@ -248,6 +252,7 @@ public final class DialogHelper {
         actions.addView(btnCancel);
         actions.addView(btnOk);
         root.addView(actions);
+        Utils.applyAppFont(root);
 
         final Dialog dialog = createDialog(ctx, root, true);
         btnCancel.setOnClickListener(new View.OnClickListener() {
@@ -281,6 +286,12 @@ public final class DialogHelper {
             root.addView(createTitleView(ctx, title));
         }
 
+        ScrollView scroll = new ScrollView(ctx);
+        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        scrollLp.bottomMargin = dp(ctx, 20);
+        scroll.setLayoutParams(scrollLp);
+
         TextView body = new TextView(ctx);
         body.setText(message);
         body.setTextColor(ctx.getColor(R.color.azkari_text_body));
@@ -288,11 +299,8 @@ public final class DialogHelper {
         body.setLineSpacing(0f, 1.4f);
         body.setGravity(Gravity.START);
         body.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        LinearLayout.LayoutParams bodyLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bodyLp.bottomMargin = dp(ctx, 20);
-        body.setLayoutParams(bodyLp);
-        root.addView(body);
+        scroll.addView(body);
+        root.addView(scroll);
 
         LinearLayout actions = new LinearLayout(ctx);
         actions.setOrientation(LinearLayout.HORIZONTAL);
@@ -323,6 +331,7 @@ public final class DialogHelper {
         actions.addView(btnCancel);
         actions.addView(btnDanger);
         root.addView(actions);
+        Utils.applyAppFont(root);
 
         final Dialog dialog = createDialog(ctx, root, true);
         btnCancel.setOnClickListener(new View.OnClickListener() {
@@ -418,6 +427,7 @@ public final class DialogHelper {
             }
             if (itemTypefaces != null && i < itemTypefaces.length && itemTypefaces[i] != null) {
                 tv.setTypeface(itemTypefaces[i]);
+                tv.setTag(Utils.TAG_SKIP_APP_FONT);
             }
             tv.setLayoutParams(new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -459,6 +469,7 @@ public final class DialogHelper {
         });
         actions.addView(btnCancel);
         root.addView(actions);
+        Utils.applyAppFont(root);
 
         showCentered(dialog, ctx);
         return dialog;
@@ -549,6 +560,7 @@ public final class DialogHelper {
                 sheet.addView(sep);
             }
         }
+        Utils.applyAppFont(sheet);
 
         if (ctx instanceof Activity) {
             Activity act = (Activity) ctx;

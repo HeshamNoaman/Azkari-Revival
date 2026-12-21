@@ -16,6 +16,7 @@ public class HelpViewActivity extends Activity {
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Utils.ensureLocaleAndFont(this);
         setContentView(R.layout.help_view);
         Intent intent = getIntent();
         if (intent != null) {

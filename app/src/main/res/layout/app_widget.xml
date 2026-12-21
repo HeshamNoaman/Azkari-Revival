@@ -84,6 +84,7 @@
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
             android:textColor="@color/azkari_text_secondary"
+            android:textDirection="ltr"
             android:textSize="13sp"
             tools:text="00:00" />
     </LinearLayout>

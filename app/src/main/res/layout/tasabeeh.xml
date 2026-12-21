@@ -86,45 +86,21 @@
                     android:focusable="false"
                     android:layout_alignParentTop="true"
                     android:layout_centerHorizontal="true"/>
-                <LinearLayout
+                <ImageView
                     android:id="@+id/shahedBanner"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="@drawable/bg_dialog_card"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="156dp"
+                    android:layout_height="156dp"
                     android:layout_alignParentBottom="true"
                     android:layout_centerHorizontal="true"
-                    android:layout_marginBottom="18dp"
-                    android:paddingStart="18dp"
-                    android:paddingEnd="18dp"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp"
+                    android:layout_marginBottom="16dp"
+                    android:src="@drawable/shahed"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/show_shahed"
                     android:elevation="6dp"
                     android:visibility="gone"
                     android:alpha="0"
                     android:clickable="false"
-                    android:focusable="false">
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_marginEnd="10dp"
-                        android:src="@drawable/shahed"
-                        android:scaleType="fitCenter"
-                        android:clickable="false"
-                        android:focusable="false"/>
-                    <TextView
-                        android:id="@+id/tvShahedBanner"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/shahedShown"
-                        android:textColor="@color/azkari_text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        android:gravity="center"
-                        android:clickable="false"
-                        android:focusable="false"/>
-                </LinearLayout>
+                    android:focusable="false"/>
             </RelativeLayout>
         </RelativeLayout>
         <RelativeLayout
@@ -144,9 +120,10 @@
                 android:id="@+id/ckShahed"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="4dp"
                 android:layout_alignParentStart="true"
-                android:layout_toStartOf="@+id/btPause"
+                android:gravity="center_vertical"
                 android:layout_centerVertical="true"
                 android:minHeight="48dp"
                 android:ellipsize="end"
@@ -182,7 +159,8 @@
                 android:minHeight="48dp"
                 android:layout_marginEnd="6dp"
                 android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"/>
+                android:layout_centerVertical="true"
+                android:contentDescription="@string/cd_sound"/>
         </RelativeLayout>
     </RelativeLayout>
 </LinearLayout>

@@ -44,7 +44,7 @@
                 android:lineSpacingMultiplier="1.45"
                 android:padding="18dp"
                 android:text=""
-                android:textColor="#D0E3F7"
+                android:textColor="@color/azkari_text_body"
                 android:textSize="15.5sp" />
 
             <ImageView

@@ -28,8 +28,8 @@
         android:stateListAnimator="@null"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:minWidth="148dp"
-        android:maxWidth="205dp"
+        android:minWidth="120dp"
+        android:maxWidth="185dp"
         android:minHeight="48dp"
         android:layout_centerVertical="true"
         android:layout_alignParentEnd="true"/>

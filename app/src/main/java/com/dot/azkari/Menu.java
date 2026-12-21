@@ -27,6 +27,7 @@ import android.view.LayoutInflater;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
@@ -85,6 +86,7 @@ public class Menu extends Activity {
     @Override // android.app.Activity
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Utils.ensureLocaleAndFont(this);
         setContentView(R.layout.menu);
         Utils.setLocale(getBaseContext());
         applyLayoutDirection();
@@ -98,14 +100,29 @@ public class Menu extends Activity {
         checkNotificationPrayer();
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        checkNotificationPrayer();
+    }
+
     private void checkNotificationPrayer() {
-        String catId = Utils.getNotificationPrayerCatID(this);
-        if (catId != null && !"-1".equals(catId.trim())) {
+        // Clear any legacy pref left by older versions so it never auto-opens Azkar
+        Utils.setNotificationPrayerCatID(getApplicationContext(), "-1");
+        Intent launch = getIntent();
+        if (launch == null || !launch.hasExtra(ApplicationConstants.EXTRA_NOTIFICATION_CAT_ID)) {
+            return;
+        }
+        String catId = launch.getStringExtra(ApplicationConstants.EXTRA_NOTIFICATION_CAT_ID);
+        launch.removeExtra(ApplicationConstants.EXTRA_NOTIFICATION_CAT_ID);
+        if (catId != null && !catId.trim().isEmpty() && !"-1".equals(catId.trim())) {
             try {
                 if (Integer.parseInt(catId.trim()) != -1) {
-                    String catId2 = Category.getLocalizedCategoryID(getApplicationContext());
-                    Utils.setNotificationPrayerCatID(getApplicationContext(), "-1");
-                    startPrayersActivity(catId2);
+                    String localizedCatId = Category.getLocalizedCategoryID(getApplicationContext(), catId.trim());
+                    if (localizedCatId != null && !"-1".equals(localizedCatId)) {
+                        startPrayersActivity(localizedCatId);
+                    }
                 }
             } catch (NumberFormatException ignored) {
             }
@@ -255,10 +272,7 @@ public class Menu extends Activity {
                     Menu.this.startActivity(Intent.createChooser(sharingIntent, Menu.this.getResources().getString(R.string.azkariShareingVia)));
                     Menu.this.wasPosted = true;
                 } catch (Exception e) {
-                    if (!Utils.isOnline(Menu.this)) {
-                        Menu.this.wasPosted = false;
-                        Menu.this.applicationHandler.post(Menu.this.notificationRunnable);
-                    }
+                    Utils.getToast(Menu.this, Menu.this.getString(R.string.unable_to_open_link), R.drawable.failed, 0).show();
                 }
             }
         });
@@ -404,6 +418,27 @@ public class Menu extends Activity {
                 : View.LAYOUT_DIRECTION_LTR);
         this.host.setCurrentTabByTag("PrayerTab");
         styleTabWidget();
+        for (int i = 0; i < tb.getTabCount(); i++) {
+            final int tabIndex = i;
+            View tabView = tb.getChildTabViewAt(i);
+            if (tabView != null) {
+                tabView.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (Menu.this.host == null || Menu.this.isTabAnimating) {
+                            return;
+                        }
+                        int cur = Menu.this.host.getCurrentTab();
+                        if (cur == tabIndex) {
+                            return;
+                        }
+                        boolean isRtl = DialogHelper.isRtlLanguage();
+                        boolean fromRight = isRtl ? (tabIndex < cur) : (tabIndex > cur);
+                        Menu.this.switchTabWithSlide(tabIndex, fromRight);
+                    }
+                });
+            }
+        }
         this.host.setOnTabChangedListener(new TabHost.OnTabChangeListener() { // from class: com.dot.azkari.Menu.14
             @Override // android.widget.TabHost.OnTabChangeListener
             public void onTabChanged(String tabId) {
@@ -492,33 +527,60 @@ public class Menu extends Activity {
         }
     }
 
+    private boolean isTabAnimating = false;
+
+    private View getTabPane(int tabIndex) {
+        return findViewById(tabIndex == 0 ? R.id.rl1 : R.id.rl);
+    }
+
     private View.OnTouchListener createTabSwipeListener() {
-        final int swipeThresholdPx = DialogHelper.dp(this, 64);
         final int touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+        final float flingVelocityThreshold = DialogHelper.dp(this, 450);
         return new View.OnTouchListener() {
             private float downX;
             private float downY;
             private boolean swiping;
             private int activePointerId = MotionEvent.INVALID_POINTER_ID;
+            private VelocityTracker velocityTracker;
+            private int neighborTab = -1;
+            private int containerWidth = 0;
+
+            private void recycleVelocity() {
+                if (this.velocityTracker != null) {
+                    this.velocityTracker.recycle();
+                    this.velocityTracker = null;
+                }
+            }
 
             @Override
             public boolean onTouch(View v, MotionEvent event) {
-                if (Menu.this.host == null) {
+                if (Menu.this.host == null || Menu.this.isTabAnimating) {
                     return false;
                 }
-                switch (event.getActionMasked()) {
+                int action = event.getActionMasked();
+                switch (action) {
                     case MotionEvent.ACTION_DOWN:
+                        recycleVelocity();
+                        this.velocityTracker = VelocityTracker.obtain();
+                        this.velocityTracker.addMovement(event);
                         this.activePointerId = event.getPointerId(0);
                         this.downX = event.getRawX();
                         this.downY = event.getRawY();
                         this.swiping = false;
+                        this.neighborTab = -1;
+                        View content = Menu.this.host.getTabContentView();
+                        this.containerWidth = content != null ? content.getWidth() : v.getWidth();
                         return false;
                     case MotionEvent.ACTION_POINTER_UP: {
                         int pointerIndex = event.getActionIndex();
                         int pointerId = event.getPointerId(pointerIndex);
                         if (pointerId == this.activePointerId) {
                             this.activePointerId = MotionEvent.INVALID_POINTER_ID;
+                            if (this.swiping) {
+                                resetDragVisuals(Menu.this.host.getCurrentTab(), this.neighborTab);
+                            }
                             this.swiping = false;
+                            recycleVelocity();
                         }
                         return false;
                     }
@@ -526,89 +588,196 @@ public class Menu extends Activity {
                         if (this.activePointerId == MotionEvent.INVALID_POINTER_ID) {
                             return false;
                         }
+                        if (this.velocityTracker != null) {
+                            this.velocityTracker.addMovement(event);
+                        }
                         float dx = event.getRawX() - this.downX;
                         float dy = event.getRawY() - this.downY;
-                        if (!this.swiping && Math.abs(dx) > touchSlop && Math.abs(dx) > Math.abs(dy) * 1.4f) {
+                        if (!this.swiping && Math.abs(dx) > touchSlop && Math.abs(dx) > Math.abs(dy) * 1.25f) {
                             this.swiping = true;
                             v.cancelLongPress();
                         }
-                        return this.swiping;
+                        if (this.swiping && this.containerWidth > 0) {
+                            int currentTab = Menu.this.host.getCurrentTab();
+                            boolean isRtl = DialogHelper.isRtlLanguage();
+                            int desiredNeighbor = -1;
+                            if (isRtl) {
+                                if (dx > 0 && currentTab == 0) desiredNeighbor = 1;
+                                else if (dx < 0 && currentTab == 1) desiredNeighbor = 0;
+                            } else {
+                                if (dx < 0 && currentTab == 0) desiredNeighbor = 1;
+                                else if (dx > 0 && currentTab == 1) desiredNeighbor = 0;
+                            }
+                            View curPane = Menu.this.getTabPane(currentTab);
+                            if (desiredNeighbor != this.neighborTab) {
+                                if (this.neighborTab != -1 && this.neighborTab != currentTab) {
+                                    View oldNeighbor = Menu.this.getTabPane(this.neighborTab);
+                                    if (oldNeighbor != null) {
+                                        oldNeighbor.setTranslationX(0f);
+                                        oldNeighbor.setVisibility(View.GONE);
+                                    }
+                                }
+                                this.neighborTab = desiredNeighbor;
+                            }
+                            if (desiredNeighbor != -1) {
+                                View nxtPane = Menu.this.getTabPane(desiredNeighbor);
+                                if (curPane != null) {
+                                    curPane.setTranslationX(dx);
+                                }
+                                if (nxtPane != null) {
+                                    if (nxtPane.getVisibility() != View.VISIBLE) {
+                                        nxtPane.setVisibility(View.VISIBLE);
+                                    }
+                                    float offset = dx > 0 ? dx - this.containerWidth : dx + this.containerWidth;
+                                    nxtPane.setTranslationX(offset);
+                                }
+                            } else if (curPane != null) {
+                                // Light rubber-band resistance at edges
+                                curPane.setTranslationX(dx * 0.18f);
+                            }
+                            return true;
+                        }
+                        return false;
                     }
-                    case MotionEvent.ACTION_UP: {
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL: {
                         if (this.activePointerId == MotionEvent.INVALID_POINTER_ID) {
                             this.swiping = false;
+                            recycleVelocity();
                             return false;
                         }
+                        float vx = 0f;
+                        if (this.velocityTracker != null) {
+                            this.velocityTracker.addMovement(event);
+                            this.velocityTracker.computeCurrentVelocity(1000);
+                            vx = this.velocityTracker.getXVelocity(this.activePointerId);
+                        }
+                        recycleVelocity();
                         this.activePointerId = MotionEvent.INVALID_POINTER_ID;
                         float dx = event.getRawX() - this.downX;
-                        float dy = event.getRawY() - this.downY;
                         boolean wasSwiping = this.swiping;
+                        int currentTab = Menu.this.host.getCurrentTab();
+                        int target = this.neighborTab;
+                        int width = this.containerWidth;
                         this.swiping = false;
-                        if (Math.abs(dx) > swipeThresholdPx && Math.abs(dx) > Math.abs(dy) * 1.4f) {
-                            boolean isRtl = DialogHelper.isRtlLanguage();
-                            int currentTab = Menu.this.host.getCurrentTab();
-                            int targetTab = currentTab;
-                            if (isRtl) {
-                                if (dx > 0 && currentTab == 0) {
-                                    targetTab = 1;
-                                } else if (dx < 0 && currentTab == 1) {
-                                    targetTab = 0;
-                                }
-                            } else {
-                                if (dx < 0 && currentTab == 0) {
-                                    targetTab = 1;
-                                } else if (dx > 0 && currentTab == 1) {
-                                    targetTab = 0;
-                                }
-                            }
-                            if (targetTab != currentTab) {
-                                Menu.this.switchTabWithSlide(targetTab, dx < 0);
-                            }
-                            MotionEvent cancelEvent = MotionEvent.obtain(event);
-                            cancelEvent.setAction(MotionEvent.ACTION_CANCEL);
-                            v.onTouchEvent(cancelEvent);
-                            cancelEvent.recycle();
-                            return true;
-                        }
+                        this.neighborTab = -1;
+
                         if (wasSwiping) {
+                            boolean commit = false;
+                            if (action == MotionEvent.ACTION_UP && target != -1 && width > 0) {
+                                float distThreshold = width * 0.22f;
+                                boolean distMet = Math.abs(dx) >= distThreshold;
+                                boolean velMet = (dx > 0 && vx >= flingVelocityThreshold) || (dx < 0 && vx <= -flingVelocityThreshold);
+                                commit = distMet || velMet;
+                            }
+                            if (commit) {
+                                Menu.this.completeTabTransition(currentTab, target, dx > 0, width);
+                            } else {
+                                Menu.this.cancelTabTransition(currentTab, target, dx > 0, width);
+                            }
                             MotionEvent cancelEvent = MotionEvent.obtain(event);
                             cancelEvent.setAction(MotionEvent.ACTION_CANCEL);
                             v.onTouchEvent(cancelEvent);
                             cancelEvent.recycle();
                             return true;
                         }
-                        v.performClick();
+                        if (action == MotionEvent.ACTION_UP) {
+                            v.performClick();
+                        }
                         return false;
                     }
-                    case MotionEvent.ACTION_CANCEL:
-                        this.activePointerId = MotionEvent.INVALID_POINTER_ID;
-                        this.swiping = false;
-                        return false;
                     default:
                         return false;
+                }
+            }
+
+            private void resetDragVisuals(int currentTab, int otherTab) {
+                View cur = Menu.this.getTabPane(currentTab);
+                if (cur != null) {
+                    cur.setTranslationX(0f);
+                }
+                if (otherTab != -1 && otherTab != currentTab) {
+                    View oth = Menu.this.getTabPane(otherTab);
+                    if (oth != null) {
+                        oth.setTranslationX(0f);
+                        oth.setVisibility(View.GONE);
+                    }
                 }
             }
         };
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void switchTabWithSlide(int targetTab, boolean fromRight) {
-        if (this.host == null) {
+    private void completeTabTransition(final int fromTab, final int toTab, boolean slidingRight, int width) {
+        final View outPane = getTabPane(fromTab);
+        final View inPane = getTabPane(toTab);
+        if (outPane == null || inPane == null || width <= 0) {
+            if (this.host != null) {
+                this.host.setCurrentTab(toTab);
+            }
             return;
         }
-        this.host.setCurrentTab(targetTab);
-        View incoming = this.host.getCurrentView();
-        if (incoming != null) {
-            float fromX = fromRight ? 1.0f : -1.0f;
-            TranslateAnimation slideIn = new TranslateAnimation(
-                    Animation.RELATIVE_TO_SELF, fromX,
-                    Animation.RELATIVE_TO_SELF, 0.0f,
-                    Animation.RELATIVE_TO_SELF, 0.0f,
-                    Animation.RELATIVE_TO_SELF, 0.0f);
-            slideIn.setDuration(220L);
-            slideIn.setInterpolator(new DecelerateInterpolator());
-            incoming.startAnimation(slideIn);
+        this.isTabAnimating = true;
+        final float outTarget = slidingRight ? width : -width;
+        inPane.setVisibility(View.VISIBLE);
+        outPane.animate().cancel();
+        inPane.animate().cancel();
+        DecelerateInterpolator interp = new DecelerateInterpolator(1.5f);
+        long dur = 200L;
+        outPane.animate().translationX(outTarget).setDuration(dur).setInterpolator(interp).start();
+        inPane.animate().translationX(0f).setDuration(dur).setInterpolator(interp)
+                .withEndAction(new Runnable() {
+                    @Override
+                    public void run() {
+                        outPane.setTranslationX(0f);
+                        inPane.setTranslationX(0f);
+                        if (Menu.this.host != null) {
+                            Menu.this.host.setCurrentTab(toTab);
+                        }
+                        outPane.setVisibility(View.GONE);
+                        inPane.setVisibility(View.VISIBLE);
+                        Menu.this.isTabAnimating = false;
+                    }
+                }).start();
+    }
+
+    private void cancelTabTransition(int currentTab, int otherTab, boolean wasSlidingRight, int width) {
+        final View curPane = getTabPane(currentTab);
+        final View othPane = (otherTab != -1 && otherTab != currentTab) ? getTabPane(otherTab) : null;
+        if (curPane != null) {
+            curPane.animate().cancel();
+            curPane.animate().translationX(0f).setDuration(170L).setInterpolator(new DecelerateInterpolator(1.4f)).start();
         }
+        if (othPane != null && width > 0) {
+            othPane.animate().cancel();
+            float resetTarget = wasSlidingRight ? -width : width;
+            othPane.animate().translationX(resetTarget).setDuration(170L).setInterpolator(new DecelerateInterpolator(1.4f))
+                    .withEndAction(new Runnable() {
+                        @Override
+                        public void run() {
+                            othPane.setTranslationX(0f);
+                            othPane.setVisibility(View.GONE);
+                        }
+                    }).start();
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void switchTabWithSlide(int targetTab, boolean fromRight) {
+        if (this.host == null || this.isTabAnimating) {
+            return;
+        }
+        int currentTab = this.host.getCurrentTab();
+        if (currentTab == targetTab) {
+            return;
+        }
+        View content = this.host.getTabContentView();
+        int width = content != null ? content.getWidth() : 0;
+        View inPane = getTabPane(targetTab);
+        if (inPane != null && width > 0) {
+            inPane.setTranslationX(fromRight ? width : -width);
+            inPane.setVisibility(View.VISIBLE);
+        }
+        completeTabTransition(currentTab, targetTab, !fromRight, width);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -726,6 +895,7 @@ public class Menu extends Activity {
         }
 
         this.activeDialog = dialog;
+        Utils.applyAppFont(layout);
         DialogHelper.showCentered(dialog, this);
     }
 
@@ -795,19 +965,11 @@ public class Menu extends Activity {
         scoresItem.setIntent(new Intent(this, (Class<?>) LogActivity.class));
         MenuItem aboutItem = menu.findItem(R.id.mi_aboutUs);
         aboutItem.setIntent(new Intent(this, (Class<?>) AboutActivity.class));
-        if (ApplicationConstants.APPLICATION_LANGUAGE_DIRECTION == ApplicationConstants.Direction.RTL) {
-            helpItem.setTitle(ArabicUtilities.reshape(getString(R.string.help_Option_Item)));
-            settingsItem.setTitle(ArabicUtilities.reshape(getString(R.string.settings_Option_Item)));
-            scoresItem.setTitle(ArabicUtilities.reshape(getString(R.string.log_Option_Item)));
-            aboutItem.setTitle(ArabicUtilities.reshape(getString(R.string.about_Option_Item)));
-            notificationsSettingsItem.setTitle(ArabicUtilities.reshape(getString(R.string.notificationsSettings)));
-        } else {
-            helpItem.setTitle(getString(R.string.help_Option_Item));
-            settingsItem.setTitle(getString(R.string.settings_Option_Item));
-            scoresItem.setTitle(getString(R.string.log_Option_Item));
-            aboutItem.setTitle(getResources().getString(R.string.about_Option_Item));
-            notificationsSettingsItem.setTitle(getString(R.string.notificationsSettings));
-        }
+        helpItem.setTitle(getString(R.string.help_Option_Item));
+        settingsItem.setTitle(getString(R.string.settings_Option_Item));
+        scoresItem.setTitle(getString(R.string.log_Option_Item));
+        aboutItem.setTitle(getString(R.string.about_Option_Item));
+        notificationsSettingsItem.setTitle(getString(R.string.notificationsSettings));
         return super.onMenuOpened(featureId, menu);
     }
 
@@ -829,13 +991,6 @@ public class Menu extends Activity {
     @Override // android.app.Activity
     protected void onStop() {
         super.onStop();
-    }
-
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        checkNotificationPrayer();
     }
 
     @Override // android.app.Activity

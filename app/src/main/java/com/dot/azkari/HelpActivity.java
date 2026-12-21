@@ -21,8 +21,12 @@ public class HelpActivity extends Activity {
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Utils.ensureLocaleAndFont(this);
         setContentView(R.layout.help);
+        getWindow().getDecorView().setLayoutDirection(
+                DialogHelper.isRtlLanguage() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         initializeHelpHeader();
+        Utils.applyAppFont(findViewById(android.R.id.content));
         this.helpAdapter = new HelpMenuItemAdapter(getResources().getStringArray(R.array.help_menu));
         ListView helpLis = (ListView) findViewById(R.id.lsv_helpMenu);
         helpLis.setAdapter((ListAdapter) this.helpAdapter);

@@ -88,7 +88,7 @@
                     android:gravity="center"
                     android:lineSpacingMultiplier="1.45"
                     android:text="@string/about_us_body"
-                    android:textColor="#D0E3F7"
+                    android:textColor="@color/azkari_text_body"
                     android:textSize="15sp" />
 
                 <TextView
@@ -100,7 +100,8 @@
                     android:text="@string/about_site_url"
                     android:textColor="@color/azkari_link"
                     android:textColorLink="@color/azkari_link"
-                    android:textSize="13.5sp"
+                    android:textSize="11.5sp"
+                    android:maxLines="1"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -364,7 +365,8 @@
                     android:text="@string/about_developer_Link"
                     android:textColor="@color/azkari_link"
                     android:textColorLink="@color/azkari_link"
-                    android:textSize="13.5sp"
+                    android:textSize="11.5sp"
+                    android:maxLines="1"
                     android:textStyle="bold" />
 
                 <View

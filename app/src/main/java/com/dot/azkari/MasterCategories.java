@@ -30,9 +30,11 @@ public class MasterCategories extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         final Bundle bundle = getIntent().getExtras();
         super.onCreate(savedInstanceState);
+        Utils.ensureLocaleAndFont(this);
         setContentView(R.layout.activity_master_categories);
         getWindow().getDecorView().setLayoutDirection(
                 DialogHelper.isRtlLanguage() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        Utils.applyAppFont(findViewById(android.R.id.content));
         this.lv = (ListView) findViewById(R.id.listTasksMaster);
         this.tvDayOverallProgress = (TextView) findViewById(R.id.tvDayOverallProgress);
 

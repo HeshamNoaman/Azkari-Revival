@@ -179,6 +179,7 @@ public class TasksDetailsAdapter extends BaseAdapter {
                     holder.etValue.removeTextChangedListener(holder.watcher);
                 }
                 holder.etValue.setText(dTask.getWeightAnswer() > 0 ? String.valueOf(dTask.getWeightAnswer()) : "");
+                Utils.applyAppFont(holder.etValue);
                 TextWatcher watcher = new TextWatcher() {
                     @Override
                     public void beforeTextChanged(CharSequence s, int start, int count, int after) {

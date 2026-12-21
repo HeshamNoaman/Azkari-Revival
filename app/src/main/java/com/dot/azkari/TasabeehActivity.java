@@ -99,6 +99,7 @@ public class TasabeehActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Utils.ensureLocaleAndFont(this);
         setContentView(R.layout.tasabeeh);
 
         long savedElapsedMs = 0L;
@@ -325,7 +326,10 @@ public class TasabeehActivity extends Activity {
             return;
         }
         Utils.setText(ck, getResources().getString(R.string.show_shahed));
-        ck.setChecked(false);
+        ck.setLayoutDirection(DialogHelper.isRtlLanguage()
+                ? View.LAYOUT_DIRECTION_RTL
+                : View.LAYOUT_DIRECTION_LTR);
+        ck.setChecked(this.isShahedShown);
         ck.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
@@ -352,11 +356,15 @@ public class TasabeehActivity extends Activity {
         this.shahedBanner.animate().cancel();
         this.shahedBanner.setVisibility(View.VISIBLE);
         this.shahedBanner.setAlpha(0f);
-        this.shahedBanner.setTranslationY(DialogHelper.dp(this, 14));
+        this.shahedBanner.setScaleX(0.85f);
+        this.shahedBanner.setScaleY(0.85f);
+        this.shahedBanner.setTranslationY(DialogHelper.dp(this, 12));
         this.shahedBanner.animate()
                 .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
                 .translationY(0f)
-                .setDuration(180L)
+                .setDuration(200L)
                 .start();
         this.mainHandler.postDelayed(this.hideShahedRunnable, SHAHED_BANNER_DURATION_MS);
     }
@@ -517,6 +525,7 @@ public class TasabeehActivity extends Activity {
         }
 
         final Dialog dialog = DialogHelper.createDialog(this, layout, false);
+        Utils.applyAppFont(layout);
         dialog.setCancelable(true);
 
         if (btnResume != null) {

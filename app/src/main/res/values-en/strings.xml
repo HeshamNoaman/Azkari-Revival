@@ -20,9 +20,9 @@
     <string name="notificationsTime">Time</string>
     <string name="setAlarm">Set Notification Time</string>
     <string name="stopNotifications">Disable Notifications</string>
-    <string name="NotificationNotSet">Notifications Not Set</string>
+    <string name="NotificationNotSet">Notification Not Set</string>
     <string name="NotificationDisabled">Notification Disabled</string>
-    <string name="DoneNotificationSet">Notifications Time Set Successfully</string>
+    <string name="DoneNotificationSet">Notification Time Set Successfully</string>
     <string name="disableNotifications">Long press an item to disable its notification.</string>
     <string name="tasbeeh">Tasabeeh</string>
     <string name="azkar">Prayers</string>
@@ -38,11 +38,11 @@
     <string name="show_shahed">Show Shahed</string>
     <string name="zero_time">00:00:00</string>
     <string name="FontType">Font Style</string>
-    <string name="help_tsbeeh">Start using Al-Masbaha with the tasbeeha you selected, complete with a live counter and timer. Tap or swipe anywhere on the beads area to count. You can mute or unmute sound from the bottom bar, toggle Shahed every 11 counts, tap the (i) icon for usage tips, or pause and resume anytime. When you press Back, your counts and time are saved to the Log screen.</string>
+    <string name="help_tsbeeh">Start using Al-Masbaha with the tasbeeha you selected, complete with a live counter and timer. Tap anywhere on the beads area to count. You can mute or unmute sound from the bottom bar, toggle Shahed every 11 counts, tap the (i) icon for usage tips, or pause and resume anytime. When you press Back, your counts and time are saved to the Log screen.</string>
     <string name="help_menu_item_azkar">Al-Azkar</string>
     <string name="help_azkar">This screen shows the chosen prayers sequentially according to their repetitions.\n• Tap anywhere on the prayer text to count or advance, and swipe left or right to move between prayers.\n• Tap Start Autoplay for continuous listening, toggle sound and vibration from the top bar, pause from the bottom bar, or tap the star icon for Virtue &amp; Source.\n• You can also share a prayer or tap the (i) icon for usage tips. Completed sessions are saved automatically to the Log screen.</string>
     <string name="help_menu_addTasbeeha">Add Tasbeeha</string>
-    <string name="help_addTasbeeha">You can add a new Tasbeeha by tapping Add Tasbeeha at the bottom of the Tasabeeh tab. Enter your custom text and tap Save to start using it in Al-Masbaha.</string>
+    <string name="help_addTasbeeha">You can add a new Tasbeeha by tapping the add tasbeeha (+) icon button at the bottom of the Tasabeeh tab. Enter your custom text and tap Save to start using it in Al-Masbaha.</string>
     <string name="help_notifications">In this screen you can schedule daily notifications for Morning Prayers, Evening Prayers, Remembrance before sleeping, and Remembrance when waking up.\n\nLong press any item to disable its notification.</string>
     <string name="help_menu_deleteTasbeeha">Delete Tasbeeha</string>
     <string name="help_deleteTasbeeha">You can delete custom tasbeehat that you added. Long press the item you want to remove and confirm in the dialog.</string>
@@ -106,7 +106,6 @@
     <string name="about_us_body">With Azkari, you can read authentic daily prayers and supplications from the Prophet (PBUH) alongside an interactive Masbaha and Ramadan Tasks tracker. For more information, visit:</string>
     <string name="about_Option_Item">About Azkari</string>
     <string name="about_developer">Originally developed by Art Technologies — modernized for Android.</string>
-    <string name="shahedShown">Shahed Marker</string>
     <string name="startAutoPlay">Start Autoplay</string>
     <string name="stopAutoPlay">Stop Autoplay</string>
     <string name="help_menu_item_main">Main Page</string>
@@ -143,7 +142,7 @@
     <string name="about_official_site">Official Website</string>
     <string name="about_github_repo">GitHub Repository</string>
     <string name="about_youtube_url">https://www.youtube.com/watch?v=59vJJOiJ6xQ</string>
-    <string name="about_site_url">https://heshamnoaman.github.io/Azkari-Revival/</string>
+    <string name="about_site_url">https://heshamnoaman.github.io/Azkari-Revival/en/</string>
     <string name="about_github_url">https://github.com/HeshamNoaman/Azkari-Revival</string>
     <string name="history_title">History</string>
     <string name="reset_all">Reset All</string>
@@ -153,7 +152,7 @@
     <string name="ramadan_day_progress">Day Progress: %1$d%%</string>
     <string name="ramadan_tasks_summary">%1$d of %2$d started</string>
     <string name="tasbeeh_tip_title">How to Use</string>
-    <string name="tasbeeh_tip_body">Tap or swipe anywhere on the beads area to count. You can also toggle Shahed every 11 counts, mute sound, or pause your session from the bottom bar.</string>
+    <string name="tasbeeh_tip_body">Tap anywhere on the beads area to count. You can also toggle Shahed every 11 counts, mute sound, or pause your session from the bottom bar.</string>
     <string name="prayers_tip_title">How to Use</string>
     <string name="prayers_tip_body">Tap anywhere on the prayer area to count or advance. Swipe left or right to move between prayers, or tap Start Autoplay to listen continuously.</string>
     <string name="help_menu_ramadan">Ramadan Tasks</string>
@@ -171,4 +170,7 @@
     <string name="cd_previous">Previous</string>
     <string name="cd_next">Next</string>
     <string name="cd_toggle_setting">Toggle setting</string>
+    <string name="cd_sound">Toggle sound</string>
+    <string name="cd_vibrate">Toggle vibration</string>
+    <string name="cd_reset">Reset counter</string>
 </resources>

@@ -29,9 +29,11 @@ public class TasksMaster extends Activity implements AdapterView.OnItemClickList
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Utils.ensureLocaleAndFont(this);
         setContentView(R.layout.activity_tasks_master);
         getWindow().getDecorView().setLayoutDirection(
                 DialogHelper.isRtlLanguage() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        Utils.applyAppFont(findViewById(android.R.id.content));
         SharedPreferences shared = getSharedPreferences(RamadanPreferences.AZKARI_PREFERENCES, 0);
         if (!shared.getBoolean(RamadanPreferences.PreferencesRamadanIsHintShown, false)) {
             showDialogInfo();
