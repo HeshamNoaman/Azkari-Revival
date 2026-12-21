@@ -206,7 +206,7 @@ public class SchedulingPattern {
             ValueMatcher dayOfMonthMatcher = this.dayOfMonthMatchers.get(i);
             ValueMatcher monthMatcher = this.monthMatchers.get(i);
             ValueMatcher dayOfWeekMatcher = this.dayOfWeekMatchers.get(i);
-            boolean eval = minuteMatcher.match(minute) && hourMatcher.match(hour) && (!(dayOfMonthMatcher instanceof DayOfMonthValueMatcher) ? !dayOfMonthMatcher.match(dayOfMonth) : !((DayOfMonthValueMatcher) dayOfMonthMatcher).match(dayOfMonth, month, gc.isLeapYear(year))) && monthMatcher.match(month) && dayOfWeekMatcher.match(dayOfWeek);
+            boolean eval = minuteMatcher.match(minute) && hourMatcher.match(hour) && (!(dayOfMonthMatcher instanceof DayOfMonthValueMatcher) ? dayOfMonthMatcher.match(dayOfMonth) : ((DayOfMonthValueMatcher) dayOfMonthMatcher).match(dayOfMonth, month, gc.isLeapYear(year))) && monthMatcher.match(month) && dayOfWeekMatcher.match(dayOfWeek);
             if (eval) {
                 return true;
             }

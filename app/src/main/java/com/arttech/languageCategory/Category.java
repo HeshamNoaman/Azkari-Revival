@@ -20,9 +20,23 @@ public class Category {
     }
 
     public static String getLocalizedCategoryID(Context ctx) {
+        String catID = ctx.getSharedPreferences(ApplicationConstants.APPLICATION_PREFERENCES, 0)
+                .getString(ApplicationConstants.PRAYER_CAT_ID_NOTIFICATION_BAR, "-1");
+        return getLocalizedCategoryID(ctx, catID);
+    }
+
+    public static String getLocalizedCategoryID(Context ctx, String catID) {
+        if (catID == null || catID.trim().isEmpty()) {
+            return "-1";
+        }
+        String trimmed = catID.trim();
         hashtableAdabter();
-        int id = ctx.getSharedPreferences(ApplicationConstants.APPLICATION_PREFERENCES, 0).getInt(ApplicationConstants.LANGUAGE_PREFERENCES, -1);
-        String catID = ctx.getSharedPreferences(ApplicationConstants.APPLICATION_PREFERENCES, 0).getString(ApplicationConstants.PRAYER_CAT_ID_NOTIFICATION_BAR, "-1");
-        return id == 2 ? cat.get(catID) : catID;
+        int id = ctx.getSharedPreferences(ApplicationConstants.APPLICATION_PREFERENCES, 0)
+                .getInt(ApplicationConstants.LANGUAGE_PREFERENCES, -1);
+        if (id == 2) {
+            String mapped = cat.get(trimmed);
+            return mapped != null ? mapped : trimmed;
+        }
+        return trimmed;
     }
 }

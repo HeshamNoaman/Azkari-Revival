@@ -30,8 +30,10 @@ public class SplashActivity extends Activity {
             shared.edit().putBoolean(RamadanPreferences.PreferencesRamadanDBCreated, true).apply();
         }
 
-        String catId = Utils.getNotificationPrayerCatID(this);
-        if (catId != null && !"-1".equals(catId.trim())) {
+        String catId = getIntent() != null
+                ? getIntent().getStringExtra(ApplicationConstants.EXTRA_NOTIFICATION_CAT_ID)
+                : null;
+        if (catId != null && !catId.trim().isEmpty() && !"-1".equals(catId.trim())) {
             startMenu();
             return;
         }
@@ -51,7 +53,12 @@ public class SplashActivity extends Activity {
         if (!this.isMenuStarted) {
             this.isMenuStarted = true;
             this.splashHandler.removeCallbacks(this.menuLaunchRunnable);
-            startActivity(new Intent(this, Menu.class));
+            Intent menuIntent = new Intent(this, Menu.class);
+            if (getIntent() != null && getIntent().hasExtra(ApplicationConstants.EXTRA_NOTIFICATION_CAT_ID)) {
+                menuIntent.putExtra(ApplicationConstants.EXTRA_NOTIFICATION_CAT_ID,
+                        getIntent().getStringExtra(ApplicationConstants.EXTRA_NOTIFICATION_CAT_ID));
+            }
+            startActivity(menuIntent);
             finish();
         }
     }

@@ -24,8 +24,6 @@ public class NotificationsManager {
     public static final String AZKAR_AL_SABAH_ALARM_PREFERENCES_Days = "AZKAR_AL_SABAH_ALARM_Days";
     public static final String AZKAR_MAQABL_AL_NAOM_PREFERENCES_Days = "AZKAR_MAQABL_AL_NAOM_PREF_Days";
     public static final String Azkar_Notifications_Is_Set = "AZKAR_NOTIFICATIONS_IS_ENABLED";
-    private static SharedPreferences.Editor editor;
-    private static SharedPreferences shared;
     public static final String AZKARI_PREFERENCES = ApplicationConstants.APPLICATION_PREFERENCES;
     public static final String AZKAR_AL_SABAH_ALARM_PREFERENCES = "AZKAR_AL_SABAH_ALARM_PREF";
     public static final String AZKAR_AL_MASAA_PREFERENCES = "AZKAR_AL_MASAA_PREF";
@@ -60,10 +58,8 @@ public class NotificationsManager {
 
     public static void init(Context ctx) {
         ensureNotificationChannel(ctx);
-        shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
-        editor = shared.edit();
-        shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
-        editor = shared.edit();
+        SharedPreferences shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
+        SharedPreferences.Editor editor = shared.edit();
         editor.putString(AZKAR_AL_SABAH_ALARM_PREFERENCES, "12:00 am");
         editor.putString(AZKAR_AL_MASAA_PREFERENCES, "12:00 am");
         editor.putString(AZKAR_MAQABL_AL_NAOM_PREFERENCES, "12:00 am");
@@ -77,53 +73,58 @@ public class NotificationsManager {
         editor.putBoolean(AZKAR_MAQABL_AL_NAOM_PREFERENCES_Is_Enabled, false);
         editor.putBoolean(AZKAR_AL_ESTIQAD_NAOM_PREFERENCES_Is_Enabled, false);
         editor.putBoolean(Azkar_Notifications_Is_Set, true);
-        editor.commit();
+        editor.apply();
     }
 
     public static void saveChanges(Context ctx, Notifications notification, TimePicker tp) {
+        int hour24;
+        int minute;
+        if (tp != null) {
+            hour24 = tp.getHour();
+            minute = tp.getMinute();
+        } else {
+            String[] date = Utils.convertTo24Hour(notification.getNotificationTime()).split(",");
+            hour24 = Integer.parseInt(date[0].trim());
+            minute = Integer.parseInt(date[1].trim());
+        }
+        saveChanges(ctx, notification, hour24, minute);
+    }
+
+    public static void saveChanges(Context ctx, Notifications notification, int hour24, int minute) {
         ensureNotificationChannel(ctx);
-        shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
+        SharedPreferences shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
         SharedPreferences.Editor editor2 = shared.edit();
-        notification.getNotificationTime();
         int idx = notification.getIndex();
         editor2.putBoolean(Alarm_Enabled_Preferences[idx], notification.getNotificationIsEnabled().booleanValue());
         editor2.putString(Alarm_Time_Preferences[idx], notification.getNotificationTime());
         if (notification.getNotificationIsEnabled().booleanValue()) {
             SchedulerManager smn = SchedulerManager.getInstance();
-            String Cronn;
-            if (tp != null) {
-                Cronn = tp.getCurrentMinute() + " " + tp.getCurrentHour() + " * * *";
-            } else {
-                String[] date = Utils.convertTo24Hour(notification.getNotificationTime()).split(",");
-                Cronn = Integer.parseInt(date[1].trim()) + " " + Integer.parseInt(date[0].trim()) + " * * *";
-            }
-            smn.saveTask(ctx, Cronn, Tasks[notification.getIndex()]);
-            smn.restart(ctx, Tasks[notification.getIndex()]);
+            String cron = minute + " " + hour24 + " * * *";
+            smn.saveTask(ctx, cron, Tasks[idx]);
+            smn.restart(ctx, Tasks[idx]);
         } else {
-            SchedulerManager.getInstance().stop(ctx, Tasks[notification.getIndex()]);
+            SchedulerManager.getInstance().stop(ctx, Tasks[idx]);
         }
-        editor2.commit();
+        editor2.apply();
     }
 
     private static String getStringPref(Context ctx, String PrefToGet) {
-        shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
+        SharedPreferences shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
         return shared.getString(PrefToGet, "-1");
     }
 
     private static Boolean getBoolPref(Context ctx, String PrefName) {
-        shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
+        SharedPreferences shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
         return Boolean.valueOf(shared.getBoolean(PrefName, false));
     }
 
     public static void setNotificationsPreferencesStatus(Context ctx, Boolean Value) {
-        shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
-        SharedPreferences.Editor editor2 = shared.edit();
-        editor2.putBoolean(Azkar_Notifications_Is_Set, Value.booleanValue());
-        editor2.commit();
+        SharedPreferences shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
+        shared.edit().putBoolean(Azkar_Notifications_Is_Set, Value.booleanValue()).apply();
     }
 
     public static boolean getNotificationsPreferencesStatus(Context ctx) {
-        shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
+        SharedPreferences shared = ctx.getSharedPreferences(AZKARI_PREFERENCES, 0);
         return shared.getBoolean(Azkar_Notifications_Is_Set, false);
     }
 
@@ -143,23 +144,12 @@ public class NotificationsManager {
     }
 
     public static Notifications getNotifications(Context ctx, int NotificationIndex) {
-        String[] N_Names;
-        String[] Notification_description;
-        if (Utils.getLanguageIDFromPreferences(ctx) == 1) {
-            Configuration conf = ctx.getResources().getConfiguration();
-            conf.locale = new Locale("ar");
-            DisplayMetrics metrics = new DisplayMetrics();
-            Resources resources = new Resources(ctx.getAssets(), metrics, conf);
-            N_Names = resources.getStringArray(R.array.notifications_items);
-            Notification_description = resources.getStringArray(R.array.notifications_items_description);
-        } else {
-            Configuration conf2 = ctx.getResources().getConfiguration();
-            conf2.locale = new Locale("en");
-            DisplayMetrics metrics2 = new DisplayMetrics();
-            Resources resources2 = new Resources(ctx.getAssets(), metrics2, conf2);
-            N_Names = resources2.getStringArray(R.array.notifications_items);
-            Notification_description = resources2.getStringArray(R.array.notifications_items_description);
-        }
+        Locale targetLocale = Utils.getLanguageIDFromPreferences(ctx) == 1 ? new Locale("ar") : new Locale("en");
+        Configuration conf = new Configuration(ctx.getResources().getConfiguration());
+        conf.setLocale(targetLocale);
+        Resources resources = ctx.createConfigurationContext(conf).getResources();
+        String[] N_Names = resources.getStringArray(R.array.notifications_items);
+        String[] Notification_description = resources.getStringArray(R.array.notifications_items_description);
         Notifications not = new Notifications();
         not.setNotificationDescription(Notification_description[NotificationIndex]);
         not.setNotificationIcon(Alarm_Icons[NotificationIndex]);

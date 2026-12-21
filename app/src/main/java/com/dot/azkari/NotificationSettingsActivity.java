@@ -38,12 +38,20 @@ public class NotificationSettingsActivity extends Activity {
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Utils.ensureLocaleAndFont(this);
         setContentView(R.layout.notification_settings);
         getWindow().getDecorView().setLayoutDirection(
                 DialogHelper.isRtlLanguage() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         NotificationsManager.ensureNotificationChannel(this);
         checkNotificationPermission();
         setListViewProperties();
+        Utils.applyAppFont(findViewById(android.R.id.content));
+    }
+
+    @Override // android.app.Activity
+    protected void onResume() {
+        super.onResume();
+        Utils.setLocale(getBaseContext());
     }
 
     @Override // android.app.Activity
@@ -202,16 +210,19 @@ public class NotificationSettingsActivity extends Activity {
                 String _12HourFormat = Utils.convertTo12Hour(hour, Integer.valueOf(minute));
                 targetNotification.setNotificationTime(_12HourFormat);
                 targetNotification.setNotificationIsEnabled(true);
-                NotificationsManager.saveChanges(NotificationSettingsActivity.this, targetNotification, timePicker);
+                NotificationsManager.saveChanges(NotificationSettingsActivity.this, targetNotification, hour, minute);
                 ListView lv = (ListView) NotificationSettingsActivity.this.findViewById(R.id.lv_notifications);
                 ArrayList<Notifications> notifications = NotificationsManager.getNotifications(NotificationSettingsActivity.this);
                 lv.setAdapter((ListAdapter) new NotificationsAdapter(notifications, NotificationSettingsActivity.this));
-                Utils.getToast(NotificationSettingsActivity.this, NotificationSettingsActivity.this.getString(R.string.DoneNotificationSet), R.drawable.success, 0).show();
+                Utils.getToast(NotificationSettingsActivity.this,
+                        NotificationSettingsActivity.this.getString(R.string.DoneNotificationSet) + " (" + _12HourFormat + ")",
+                        R.drawable.success, 0).show();
                 NotificationSettingsActivity.this.SelectedNotification = null;
             }
         });
 
         this.timePickerDialog = dialog;
+        Utils.applyAppFont(timePickerDialogLayout);
         DialogHelper.showCentered(dialog, this);
         Window window = dialog.getWindow();
         if (window != null) {

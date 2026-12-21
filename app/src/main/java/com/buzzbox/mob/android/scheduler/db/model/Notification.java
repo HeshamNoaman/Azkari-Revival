@@ -245,14 +245,22 @@ public class Notification {
 
     public static byte[] intentToByteArray(Intent i) {
         Parcel p = Parcel.obtain();
-        p.writeValue(i);
-        return p.marshall();
+        try {
+            p.writeValue(i);
+            return p.marshall();
+        } finally {
+            p.recycle();
+        }
     }
 
     public static Intent byteArrayToIntent(byte[] a) {
         Parcel p = Parcel.obtain();
-        p.unmarshall(a, 0, a.length);
-        p.setDataPosition(0);
-        return (Intent) p.readValue(Intent.class.getClassLoader());
+        try {
+            p.unmarshall(a, 0, a.length);
+            p.setDataPosition(0);
+            return (Intent) p.readValue(Intent.class.getClassLoader());
+        } finally {
+            p.recycle();
+        }
     }
 }
