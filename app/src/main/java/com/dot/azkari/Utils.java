@@ -8,10 +8,12 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.graphics.Insets;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -34,31 +36,52 @@ import org.xmlpull.v1.XmlPullParser;
 /* JADX INFO: loaded from: classes.dex */
 public class Utils {
     public static void setText(TextView tv, String txt) {
+        if (tv == null) {
+            return;
+        }
+        int style = tv.getTypeface() != null ? tv.getTypeface().getStyle() : Typeface.NORMAL;
         if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
-            tv.setTypeface(ApplicationConstants.ARABIC_TYPE_FACE);
+            if (ApplicationConstants.ARABIC_TYPE_FACE != null) {
+                tv.setTypeface(ApplicationConstants.ARABIC_TYPE_FACE, style);
+            }
             tv.setText(ArabicUtilities.reshape(txt));
         } else {
+            tv.setTypeface(Typeface.DEFAULT, style);
             tv.setText(txt);
         }
     }
 
     public static void setText(Button btn, String txt) {
+        if (btn == null) {
+            return;
+        }
+        int style = btn.getTypeface() != null ? btn.getTypeface().getStyle() : Typeface.NORMAL;
         if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
-            btn.setTypeface(ApplicationConstants.ARABIC_TYPE_FACE);
+            if (ApplicationConstants.ARABIC_TYPE_FACE != null) {
+                btn.setTypeface(ApplicationConstants.ARABIC_TYPE_FACE, style);
+            }
             btn.setText(ArabicUtilities.reshape(txt));
         } else {
+            btn.setTypeface(Typeface.DEFAULT, style);
             btn.setText(txt);
         }
     }
 
     public static void setText(ToggleButton tglBtn, String txtOn, String txtOff) {
+        if (tglBtn == null) {
+            return;
+        }
+        int style = tglBtn.getTypeface() != null ? tglBtn.getTypeface().getStyle() : Typeface.NORMAL;
         if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
-            tglBtn.setTypeface(ApplicationConstants.ARABIC_TYPE_FACE);
+            if (ApplicationConstants.ARABIC_TYPE_FACE != null) {
+                tglBtn.setTypeface(ApplicationConstants.ARABIC_TYPE_FACE, style);
+            }
             tglBtn.setTextOn(ArabicUtilities.reshape(txtOn));
             tglBtn.setTextOff(ArabicUtilities.reshape(txtOff));
             tglBtn.setText(ArabicUtilities.reshape(txtOff));
             return;
         }
+        tglBtn.setTypeface(Typeface.DEFAULT, style);
         tglBtn.setTextOn(txtOn);
         tglBtn.setTextOff(txtOff);
         tglBtn.setText(txtOff);
@@ -255,11 +278,71 @@ public class Utils {
         return insets.getSystemWindowInsetBottom();
     }
 
+    public static void ensureLocaleAndFont(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        ApplicationConstants.initTypeFaces(activity.getApplicationContext());
+        if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 0 || ApplicationConstants.CURRENT_LOCALE == null) {
+            setCurrentLocaleFromShared(activity);
+        } else {
+            setLocale(activity.getBaseContext());
+        }
+        if (ApplicationConstants.ARABIC_TYPE_FACE == null) {
+            ApplicationConstants.SetTypeFace(activity.getAssets(), activity);
+        }
+    }
+
+    public static final Object TAG_SKIP_APP_FONT = "skip_app_font";
+
+    public static void applyAppFont(View root) {
+        if (root == null) {
+            return;
+        }
+        if (TAG_SKIP_APP_FONT.equals(root.getTag())) {
+            return;
+        }
+        if (root instanceof TextView) {
+            TextView tv = (TextView) root;
+            int style = tv.getTypeface() != null ? tv.getTypeface().getStyle() : Typeface.NORMAL;
+            if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
+                Typeface tf = ApplicationConstants.ARABIC_TYPE_FACE;
+                if (tf == null) {
+                    if (ApplicationConstants.SYSTEM_TYPE_FACES.isEmpty()) {
+                        ApplicationConstants.initTypeFaces(root.getContext());
+                    }
+                    if (!ApplicationConstants.SYSTEM_TYPE_FACES.isEmpty()) {
+                        tf = ApplicationConstants.SYSTEM_TYPE_FACES.get(0);
+                    }
+                }
+                if (tf != null) {
+                    tv.setTypeface(tf, style);
+                }
+            } else {
+                tv.setTypeface(Typeface.DEFAULT, style);
+            }
+            return;
+        }
+        if (root instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) root;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                applyAppFont(vg.getChildAt(i));
+            }
+        }
+    }
+
     public static void setText(CheckBox chk, String txt) {
+        if (chk == null) {
+            return;
+        }
+        int style = chk.getTypeface() != null ? chk.getTypeface().getStyle() : Typeface.NORMAL;
         if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
-            chk.setTypeface(ApplicationConstants.ARABIC_TYPE_FACE);
+            if (ApplicationConstants.ARABIC_TYPE_FACE != null) {
+                chk.setTypeface(ApplicationConstants.ARABIC_TYPE_FACE, style);
+            }
             chk.setText(ArabicUtilities.reshape(txt));
         } else {
+            chk.setTypeface(Typeface.DEFAULT, style);
             chk.setText(txt);
         }
     }
@@ -274,12 +357,25 @@ public class Utils {
         if (ApplicationConstants.SYSTEM_TYPE_FACES.isEmpty()) {
             return;
         }
+        Typeface tf = ApplicationConstants.ARABIC_TYPE_FACE != null
+                ? ApplicationConstants.ARABIC_TYPE_FACE
+                : ApplicationConstants.SYSTEM_TYPE_FACES.get(0);
         if (chrone instanceof Chronometer) {
+            Chronometer c = (Chronometer) chrone;
+            int style = c.getTypeface() != null ? c.getTypeface().getStyle() : Typeface.NORMAL;
             if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
-                ((Chronometer) chrone).setTypeface(ApplicationConstants.SYSTEM_TYPE_FACES.get(0));
+                c.setTypeface(tf, style);
+            } else {
+                c.setTypeface(Typeface.DEFAULT, style);
             }
         } else if (chrone instanceof TextView) {
-            ((TextView) chrone).setTypeface(ApplicationConstants.SYSTEM_TYPE_FACES.get(0));
+            TextView tv = (TextView) chrone;
+            int style = tv.getTypeface() != null ? tv.getTypeface().getStyle() : Typeface.NORMAL;
+            if (ApplicationConstants.APPLICATION_LANGUAGE_ID == 1) {
+                tv.setTypeface(tf, style);
+            } else {
+                tv.setTypeface(Typeface.DEFAULT, style);
+            }
         }
     }
 

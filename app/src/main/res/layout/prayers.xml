@@ -39,7 +39,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="6dp"
                     android:layout_marginTop="3dp"
-                    android:src="@drawable/mute" />
+                    android:contentDescription="@string/cd_sound" />
 
                 <Button
                     android:id="@+id/btnVibtate"
@@ -51,7 +51,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginTop="3dp"
                     android:layout_marginEnd="6dp"
-                    android:src="@drawable/vibrate_off" />
+                    android:contentDescription="@string/cd_vibrate" />
 
                 <TextView
                     android:id="@+id/tvPrayerTitle"
@@ -103,6 +103,7 @@
             android:shadowColor="#AA000000"
             android:shadowRadius="2"
             android:text="1/1"
+            android:textDirection="ltr"
             android:textColor="@color/azkari_text_primary"
             android:textSize="13sp"
             android:textStyle="bold" />

@@ -40,11 +40,12 @@ public class SettingsActivity extends Activity {
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.settings);
         Utils.setCurrentLocaleFromShared(this);
+        setContentView(R.layout.settings);
         getWindow().getDecorView().setLayoutDirection(
                 DialogHelper.isRtlLanguage() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         ApplicationConstants.initTypeFaces(this);
+        ApplicationConstants.SetTypeFace(getAssets(), this);
         initializeLanguages();
         initializeSelectedLanguage();
         initializeSettingsHeader();
@@ -397,6 +398,7 @@ public class SettingsActivity extends Activity {
             ApplicationConstants.REFILL_GRIDS = true;
             initializeSettingsHeader();
             settingItems();
+            WidgetProvider.renderAllWidgets(getApplicationContext());
         }
     }
 
@@ -429,6 +431,7 @@ public class SettingsActivity extends Activity {
                     DialogHelper.isRtlLanguage() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
             initializeSettingsHeader();
             settingItems();
+            WidgetProvider.renderAllWidgets(getApplicationContext());
         }
     }
 

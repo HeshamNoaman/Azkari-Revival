@@ -63,6 +63,7 @@
                 android:layout_marginTop="4dp"
                 android:gravity="center"
                 android:text="0"
+                android:textDirection="ltr"
                 android:textColor="@color/azkari_text_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -109,7 +110,7 @@
         android:id="@+id/btnPauseResume"
         style="@style/AzkariButtonPrimary"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
+        android:layout_height="48dp"
         android:drawableStart="@drawable/ic_play_white"
         android:drawablePadding="8dp"
         android:text="@string/pause_dialog_resume" />

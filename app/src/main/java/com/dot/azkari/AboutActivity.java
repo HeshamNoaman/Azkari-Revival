@@ -14,6 +14,7 @@ public class AboutActivity extends Activity {
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Utils.ensureLocaleAndFont(this);
         setContentView(R.layout.about_us);
 
         boolean isRtl = DialogHelper.isRtlLanguage();
@@ -104,6 +105,7 @@ public class AboutActivity extends Activity {
 
         TextView txvCopy = (TextView) findViewById(R.id.txvRights);
         txvCopy.setText(getString(R.string.copy_rights));
+        Utils.applyAppFont(root != null ? root : findViewById(android.R.id.content));
     }
 
     private void configureConnectRowText(int titleId, int subtitleId, String title, int gravity) {

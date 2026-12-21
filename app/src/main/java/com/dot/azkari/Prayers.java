@@ -130,6 +130,7 @@ public class Prayers extends Activity {
     @Override // android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Utils.ensureLocaleAndFont(this);
         Azkar_DB_Adapter.Init(this);
         String catId = getIntent() != null ? getIntent().getStringExtra("CAT_ID") : null;
         if (catId == null || catId.trim().isEmpty()) {
@@ -722,9 +723,7 @@ public class Prayers extends Activity {
                     playSound(Sounds.PAGEFLIP);
                 }
                 vibrateDevice();
-                this.mFlipper.setInAnimation(AnimationUtils.loadAnimation(this, android.R.anim.fade_in));
-                this.mFlipper.startFlipping();
-                this.mFlipper.stopFlipping();
+                animatePrayerTransition(true);
             } else {
                 this.isAutoPlayEnabled = false;
                 if (this.tbtAutoPlay != null) {
@@ -762,7 +761,6 @@ public class Prayers extends Activity {
     private void initializeTextViews() {
         this.txvPrayers = (TextView) findViewById(R.id.tvPrayerTxt);
         this.txvPrayerTitle = (TextView) findViewById(R.id.tvPrayerTitle);
-        this.txvPrayers.setAnimation(AnimationUtils.loadAnimation(this, android.R.anim.slide_in_left));
         SharedPreferences pref = getSharedPreferences(ApplicationConstants.APPLICATION_PREFERENCES, 0);
         int prayerFontSize = pref.getInt(ApplicationConstants.PRAYERS_TEXT_FONT_SIZE, 17);
         this.txvPrayers.setTextSize(prayerFontSize);
@@ -790,7 +788,7 @@ public class Prayers extends Activity {
                 float dy = e2.getY() - e1.getY();
                 int minSwipe = DialogHelper.dp(Prayers.this, 48);
                 if (Math.abs(dx) > minSwipe && Math.abs(dx) > Math.abs(dy) * 1.25f) {
-                    boolean swipeNext = DialogHelper.isRtlLanguage() ? (dx > 0.0f) : (dx < 0.0f);
+                    boolean swipeNext = (dx < 0.0f);
                     if (swipeNext) {
                         Prayers.this.loadNextPrayer(false);
                     } else {
@@ -840,7 +838,7 @@ public class Prayers extends Activity {
                         float dy = event.getY() - this.downY;
                         int minDrag = DialogHelper.dp(Prayers.this, 64);
                         if (Math.abs(dx) > minDrag && Math.abs(dx) > Math.abs(dy) * 1.4f) {
-                            boolean swipeNext = DialogHelper.isRtlLanguage() ? (dx > 0.0f) : (dx < 0.0f);
+                            boolean swipeNext = (dx < 0.0f);
                             if (swipeNext) {
                                 Prayers.this.loadNextPrayer(false);
                             } else {
@@ -864,9 +862,7 @@ public class Prayers extends Activity {
         if (this.tbtAutoPlay != null) {
             String stopLabel = getString(R.string.stopAutoPlay);
             String startLabel = getString(R.string.startAutoPlay);
-            this.tbtAutoPlay.setTextOn(stopLabel);
-            this.tbtAutoPlay.setTextOff(startLabel);
-            this.tbtAutoPlay.setText(startLabel);
+            Utils.setText(this.tbtAutoPlay, stopLabel, startLabel);
             updateAutoPlayButtonVisual(this.tbtAutoPlay, false);
         }
     }
@@ -923,10 +919,7 @@ public class Prayers extends Activity {
                     Prayers.this.startActivity(Intent.createChooser(sharingIntent, Prayers.this.getResources().getString(R.string.shareingVia)));
                     Prayers.this.wasPosted = true;
                 } catch (Exception e) {
-                    if (!Utils.isOnline(Prayers.this)) {
-                        Prayers.this.wasPosted = false;
-                        Prayers.this.applicationHandler.post(Prayers.this.notificationRunnable);
-                    }
+                    Utils.getToast(Prayers.this, Prayers.this.getString(R.string.unable_to_open_link), R.drawable.failed, 0).show();
                 }
             }
         });
@@ -1095,6 +1088,7 @@ public class Prayers extends Activity {
             }
         });
         this.pauseDialog = dialog;
+        Utils.applyAppFont(layout);
         DialogHelper.showCentered(dialog, this);
     }
 
@@ -1151,7 +1145,24 @@ public class Prayers extends Activity {
             }
         });
         this.preferDialog = dialog;
+        Utils.applyAppFont(layout);
         DialogHelper.showCentered(dialog, this);
+    }
+
+    private void animatePrayerTransition(boolean forward) {
+        if (this.txvPrayers == null) {
+            return;
+        }
+        this.txvPrayers.animate().cancel();
+        float offsetPx = DialogHelper.dp(this, forward ? 36 : -36);
+        this.txvPrayers.setTranslationX(offsetPx);
+        this.txvPrayers.setAlpha(0.25f);
+        this.txvPrayers.animate()
+                .translationX(0f)
+                .alpha(1.0f)
+                .setDuration(200L)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                .start();
     }
 
     private void startTimer() {
@@ -1189,6 +1200,7 @@ public class Prayers extends Activity {
                 if (this.isAutoPlayEnabled) {
                     playAudio();
                 }
+                animatePrayerTransition(false);
             }
             if (!this.isAutoPlayEnabled) {
                 playSound(Sounds.PAGEFLIP);

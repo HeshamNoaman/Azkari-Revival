@@ -19,8 +19,8 @@
             android:textSize="20sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
         <TextView
@@ -29,8 +29,8 @@
             android:textSize="13.5sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:layout_marginTop="4dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
@@ -43,9 +43,9 @@
     <ListView
         android:id="@+id/listTasksMaster"
         android:background="#00000000"
-        android:paddingLeft="12dp"
+        android:paddingStart="12dp"
         android:paddingTop="10dp"
-        android:paddingRight="12dp"
+        android:paddingEnd="12dp"
         android:paddingBottom="14dp"
         android:clipToPadding="false"
         android:layout_width="match_parent"
