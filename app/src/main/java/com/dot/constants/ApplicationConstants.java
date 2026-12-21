@@ -21,6 +21,7 @@ public class ApplicationConstants {
     public static final String FONT_TYPE_FACE_PREFERENCES = "FontType";
     public static final String LANGUAGE_PREFERENCES = "Language";
     public static final String PRAYER_CAT_ID_NOTIFICATION_BAR = "PRAYER_CAT_ID_FROM_NOTIFICATION";
+    public static final String EXTRA_NOTIFICATION_CAT_ID = "extra_notification_cat_id";
     public static final String SOUND_PREFERENCES = "Sound";
     public static final String VIBRATE_PREFERENCES = "Vibration";
     public static Boolean isCheckApplicationUpdate = true;

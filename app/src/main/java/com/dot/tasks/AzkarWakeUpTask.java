@@ -8,7 +8,6 @@ import com.buzzbox.mob.android.scheduler.NotificationMessage;
 import com.buzzbox.mob.android.scheduler.Task;
 import com.buzzbox.mob.android.scheduler.TaskResult;
 import com.dot.azkari.StartupActivity;
-import com.dot.azkari.Utils;
 import com.dot.constants.ApplicationConstants;
 
 /* JADX INFO: loaded from: classes.dex */
@@ -30,11 +29,10 @@ public class AzkarWakeUpTask implements Task {
         NotificationMessage notification = new NotificationMessage(c_notification.getNotificationName(), c_notification.getNotificationDescription());
         notification.setNotificationIconResource(c_notification.getNotificationIcon());
         notification.setNotificationSettings(true, true, false);
-        Intent sabahIntent = new Intent();
-        sabahIntent.setClass(ctx, StartupActivity.class);
-        ApplicationConstants.CATEGORY_ID = "6";
-        notification.setIntent(sabahIntent);
-        Utils.setNotificationPrayerCatID(ctx, ApplicationConstants.CATEGORY_ID);
+        Intent wakeUpIntent = new Intent(ctx, StartupActivity.class);
+        wakeUpIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        wakeUpIntent.putExtra(ApplicationConstants.EXTRA_NOTIFICATION_CAT_ID, "6");
+        notification.setIntent(wakeUpIntent);
         res.addMessage(notification);
         return res;
     }

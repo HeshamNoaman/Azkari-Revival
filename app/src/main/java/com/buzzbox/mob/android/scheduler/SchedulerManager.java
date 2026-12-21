@@ -381,11 +381,6 @@ public class SchedulerManager {
         i.putExtra("cron", task.cron);
         PendingIntent pi = PendingIntent.getBroadcast(context, task.taskClassName.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         long matchingTime = predictor.nextMatchingTime() + delay;
-        int randomness = prefs.getInt(RANDOMNESS_PREFERENCE_KEY, 60000);
-        if (randomness > 0 && matchingTime - now > randomness) {
-            int addingMillis = random.nextInt(randomness);
-            matchingTime += (long) addingMillis;
-        }
         setAlarmSafe(mgr, AlarmManager.RTC_WAKEUP, matchingTime, pi);
         Log.i(BUZZBOX_SCHEDULER, "Alarm Set for Task [" + task.taskClassName + "] with Schedule [" + task.cron + "] in [" + ((matchingTime - now) / MILLISECS_PER_MINUTE) + "] minutes");
     }

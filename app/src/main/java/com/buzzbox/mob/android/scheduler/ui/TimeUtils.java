@@ -4,11 +4,12 @@ import android.content.Context;
 import android.text.format.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Locale;
 
 /* JADX INFO: loaded from: classes.dex */
 public class TimeUtils {
     private static final String M12 = "h:mm aa";
-    static final String M24 = "kk:mm";
+    static final String M24 = "HH:mm";
 
     static Calendar getCalendar(int hour, int minute) {
         Calendar c = Calendar.getInstance();
@@ -35,6 +36,6 @@ public class TimeUtils {
         if (DateFormat.is24HourFormat(ctx)) {
             format = M24;
         }
-        return new SimpleDateFormat(format).format(Long.valueOf(time));
+        return new SimpleDateFormat(format, Locale.US).format(Long.valueOf(time));
     }
 }

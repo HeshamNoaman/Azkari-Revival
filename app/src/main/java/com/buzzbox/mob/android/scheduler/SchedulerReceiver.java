@@ -4,9 +4,13 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /* JADX INFO: loaded from: classes.dex */
 public class SchedulerReceiver extends BroadcastReceiver {
+    private static final ExecutorService RECEIVER_EXECUTOR = Executors.newSingleThreadExecutor();
+
     @Override // android.content.BroadcastReceiver
     public void onReceive(Context context, Intent intent) {
         if (intent == null) {
@@ -46,7 +50,24 @@ public class SchedulerReceiver extends BroadcastReceiver {
         String taskClass = intent.getStringExtra("taskClass");
         if (taskClass != null) {
             Log.i("buzzbox-scheduler", "Time to run the Scheduler Service:" + taskClass);
-            ScheduledService.processIntent(context, intent);
+            final PendingResult pendingResult = goAsync();
+            final Context appContext = context.getApplicationContext();
+            final Intent intentCopy = new Intent(intent);
+            RECEIVER_EXECUTOR.execute(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        ScheduledService.processIntent(appContext, intentCopy);
+                    } catch (Throwable t) {
+                        Log.e("buzzbox-scheduler", "Background scheduler task failed", t);
+                    } finally {
+                        try {
+                            pendingResult.finish();
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            });
         }
     }
 }

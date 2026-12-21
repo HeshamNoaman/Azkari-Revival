@@ -87,10 +87,10 @@ public class ScheduledService extends WakefulIntentService {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && mNotificationManager != null) {
                         NotificationChannel channel = new NotificationChannel(
                             NOTIFICATION_CHANNEL_ID,
-                            "Azkari Reminders",
+                            context.getString(com.dot.azkari.R.string.notification_channel_name),
                             NotificationManager.IMPORTANCE_DEFAULT
                         );
-                        channel.setDescription("Reminders for morning, evening, and daily Azkar");
+                        channel.setDescription(context.getString(com.dot.azkari.R.string.notification_channel_desc));
                         mNotificationManager.createNotificationChannel(channel);
                     }
                     for (NotificationMessage message : result.getMessages()) {
@@ -176,30 +176,6 @@ public class ScheduledService extends WakefulIntentService {
 
                             if (message.number > 0) {
                                 builder.setNumber(message.number);
-                            }
-
-                            int customLayout = context.getResources().getIdentifier("buzzbox_notification", "layout", context.getPackageName());
-                            if (customLayout > 0) {
-                                RemoteViews contentView = new RemoteViews(context.getPackageName(), customLayout);
-                                contentView.setImageViewResource(context.getResources().getIdentifier("icon", "id", context.getPackageName()), icon);
-                                contentView.setTextViewText(context.getResources().getIdentifier(CustomSpinnerDialogExtras.TITLE, "id", context.getPackageName()), message.getNotificationPanelTitle());
-                                contentView.setTextViewText(context.getResources().getIdentifier("text", "id", context.getPackageName()), message.getNotificationPanelText());
-                                contentView.setTextViewText(context.getResources().getIdentifier("time", "id", context.getPackageName()), TimeUtils.formatTime(message.getTime(), context));
-                                if (message.bgColor != null) {
-                                    if (!message.bgColor.startsWith("#")) {
-                                        message.bgColor = "#" + message.bgColor;
-                                    }
-                                    int bgNotColorRes = Color.parseColor(message.bgColor);
-                                    if (bgNotColorRes > 0) {
-                                        contentView.setInt(context.getResources().getIdentifier("notification_container", "id", context.getPackageName()), "setBackgroundColor", bgNotColorRes);
-                                    }
-                                }
-                                if (message.flagResource > 0) {
-                                    contentView.setImageViewResource(context.getResources().getIdentifier("notification_flag", "id", context.getPackageName()), message.flagResource);
-                                } else {
-                                    contentView.setViewVisibility(context.getResources().getIdentifier("notification_flag", "id", context.getPackageName()), 8);
-                                }
-                                builder.setContent(contentView);
                             }
 
                             Notification notification = builder.build();
