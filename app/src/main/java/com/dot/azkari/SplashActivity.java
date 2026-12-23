@@ -54,6 +54,7 @@ public class SplashActivity extends Activity {
             this.isMenuStarted = true;
             this.splashHandler.removeCallbacks(this.menuLaunchRunnable);
             Intent menuIntent = new Intent(this, Menu.class);
+            menuIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             if (getIntent() != null && getIntent().hasExtra(ApplicationConstants.EXTRA_NOTIFICATION_CAT_ID)) {
                 menuIntent.putExtra(ApplicationConstants.EXTRA_NOTIFICATION_CAT_ID,
                         getIntent().getStringExtra(ApplicationConstants.EXTRA_NOTIFICATION_CAT_ID));

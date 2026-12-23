@@ -102,6 +102,7 @@
                     android:textColorLink="@color/azkari_link"
                     android:textSize="11.5sp"
                     android:maxLines="1"
+                    android:ellipsize="end"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -367,6 +368,7 @@
                     android:textColorLink="@color/azkari_link"
                     android:textSize="11.5sp"
                     android:maxLines="1"
+                    android:ellipsize="end"
                     android:textStyle="bold" />
 
                 <View

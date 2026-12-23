@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.util.DisplayMetrics;
 import android.widget.TimePicker;
 import com.buzzbox.mob.android.scheduler.SchedulerManager;
 import com.dot.azkari.R;

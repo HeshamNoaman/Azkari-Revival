@@ -375,6 +375,9 @@ public class TasabeehActivity extends Activity {
             this.shahedBanner.animate().cancel();
             this.shahedBanner.setVisibility(View.GONE);
             this.shahedBanner.setAlpha(0f);
+            this.shahedBanner.setScaleX(1f);
+            this.shahedBanner.setScaleY(1f);
+            this.shahedBanner.setTranslationY(0f);
         }
     }
 
