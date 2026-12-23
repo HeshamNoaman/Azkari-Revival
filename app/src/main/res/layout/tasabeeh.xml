@@ -112,23 +112,29 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_alignParentBottom="true">
-            <CheckBox
-                android:textSize="13.5sp"
-                android:textColor="@color/azkari_text_primary"
-                android:textStyle="bold"
-                android:buttonTint="@color/azkari_primary"
-                android:id="@+id/ckShahed"
+            <FrameLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="4dp"
                 android:layout_alignParentStart="true"
-                android:gravity="center_vertical"
+                android:layout_toStartOf="@+id/btPause"
                 android:layout_centerVertical="true"
-                android:minHeight="48dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/show_shahed"/>
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="4dp">
+                <CheckBox
+                    android:textSize="13.5sp"
+                    android:textColor="@color/azkari_text_primary"
+                    android:textStyle="bold"
+                    android:buttonTint="@color/azkari_primary"
+                    android:id="@+id/ckShahed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="start|center_vertical"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/show_shahed"/>
+            </FrameLayout>
             <Button
                 android:id="@+id/btPause"
                 android:background="@drawable/pause"

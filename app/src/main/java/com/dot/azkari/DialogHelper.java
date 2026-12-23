@@ -168,7 +168,7 @@ public final class DialogHelper {
 
         ScrollView scroll = new ScrollView(ctx);
         LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         scrollLp.bottomMargin = dp(ctx, 18);
         scroll.setLayoutParams(scrollLp);
 
@@ -221,7 +221,7 @@ public final class DialogHelper {
 
         ScrollView scroll = new ScrollView(ctx);
         LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         scrollLp.bottomMargin = dp(ctx, 20);
         scroll.setLayoutParams(scrollLp);
 
@@ -288,7 +288,7 @@ public final class DialogHelper {
 
         ScrollView scroll = new ScrollView(ctx);
         LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         scrollLp.bottomMargin = dp(ctx, 20);
         scroll.setLayoutParams(scrollLp);
 

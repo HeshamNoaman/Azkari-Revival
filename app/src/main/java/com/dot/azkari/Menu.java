@@ -555,11 +555,13 @@ public class Menu extends Activity {
             @Override
             public boolean onTouch(View v, MotionEvent event) {
                 if (Menu.this.host == null || Menu.this.isTabAnimating) {
+                    recycleVelocity();
                     return false;
                 }
                 int action = event.getActionMasked();
                 switch (action) {
                     case MotionEvent.ACTION_DOWN:
+                        Menu.this.cancelIdlePaneAnimators();
                         recycleVelocity();
                         this.velocityTracker = VelocityTracker.obtain();
                         this.velocityTracker.addMovement(event);
@@ -580,6 +582,7 @@ public class Menu extends Activity {
                                 resetDragVisuals(Menu.this.host.getCurrentTab(), this.neighborTab);
                             }
                             this.swiping = false;
+                            this.neighborTab = -1;
                             recycleVelocity();
                         }
                         return false;
@@ -670,10 +673,14 @@ public class Menu extends Activity {
                                 boolean velMet = (dx > 0 && vx >= flingVelocityThreshold) || (dx < 0 && vx <= -flingVelocityThreshold);
                                 commit = distMet || velMet;
                             }
+                            boolean isRtl = DialogHelper.isRtlLanguage();
+                            boolean slidingRight = target != -1
+                                    ? (isRtl ? (target > currentTab) : (target < currentTab))
+                                    : (dx > 0);
                             if (commit) {
-                                Menu.this.completeTabTransition(currentTab, target, dx > 0, width);
+                                Menu.this.completeTabTransition(currentTab, target, slidingRight, width);
                             } else {
-                                Menu.this.cancelTabTransition(currentTab, target, dx > 0, width);
+                                Menu.this.cancelTabTransition(currentTab, target, slidingRight, width);
                             }
                             MotionEvent cancelEvent = MotionEvent.obtain(event);
                             cancelEvent.setAction(MotionEvent.ACTION_CANCEL);
@@ -707,6 +714,28 @@ public class Menu extends Activity {
         };
     }
 
+    private void cancelIdlePaneAnimators() {
+        View p0 = getTabPane(0);
+        View p1 = getTabPane(1);
+        if (p0 != null) {
+            p0.animate().setListener(null).cancel();
+            p0.setTranslationX(0f);
+        }
+        if (p1 != null) {
+            p1.animate().setListener(null).cancel();
+            p1.setTranslationX(0f);
+        }
+        if (this.host != null) {
+            int cur = this.host.getCurrentTab();
+            if (p0 != null) {
+                p0.setVisibility(cur == 0 ? View.VISIBLE : View.GONE);
+            }
+            if (p1 != null) {
+                p1.setVisibility(cur == 1 ? View.VISIBLE : View.GONE);
+            }
+        }
+    }
+
     private void completeTabTransition(final int fromTab, final int toTab, boolean slidingRight, int width) {
         final View outPane = getTabPane(fromTab);
         final View inPane = getTabPane(toTab);
@@ -714,28 +743,46 @@ public class Menu extends Activity {
             if (this.host != null) {
                 this.host.setCurrentTab(toTab);
             }
+            this.isTabAnimating = false;
             return;
         }
         this.isTabAnimating = true;
         final float outTarget = slidingRight ? width : -width;
         inPane.setVisibility(View.VISIBLE);
-        outPane.animate().cancel();
-        inPane.animate().cancel();
+        outPane.animate().setListener(null).cancel();
+        inPane.animate().setListener(null).cancel();
         DecelerateInterpolator interp = new DecelerateInterpolator(1.5f);
         long dur = 200L;
+        final boolean[] finished = new boolean[]{false};
+        final Runnable finishTransition = new Runnable() {
+            @Override
+            public void run() {
+                if (finished[0]) {
+                    return;
+                }
+                finished[0] = true;
+                inPane.animate().setListener(null);
+                outPane.setTranslationX(0f);
+                inPane.setTranslationX(0f);
+                if (Menu.this.host != null) {
+                    Menu.this.host.setCurrentTab(toTab);
+                }
+                outPane.setVisibility(View.GONE);
+                inPane.setVisibility(View.VISIBLE);
+                Menu.this.isTabAnimating = false;
+            }
+        };
         outPane.animate().translationX(outTarget).setDuration(dur).setInterpolator(interp).start();
         inPane.animate().translationX(0f).setDuration(dur).setInterpolator(interp)
-                .withEndAction(new Runnable() {
+                .setListener(new android.animation.AnimatorListenerAdapter() {
                     @Override
-                    public void run() {
-                        outPane.setTranslationX(0f);
-                        inPane.setTranslationX(0f);
-                        if (Menu.this.host != null) {
-                            Menu.this.host.setCurrentTab(toTab);
-                        }
-                        outPane.setVisibility(View.GONE);
-                        inPane.setVisibility(View.VISIBLE);
-                        Menu.this.isTabAnimating = false;
+                    public void onAnimationEnd(android.animation.Animator animation) {
+                        finishTransition.run();
+                    }
+
+                    @Override
+                    public void onAnimationCancel(android.animation.Animator animation) {
+                        finishTransition.run();
                     }
                 }).start();
     }
@@ -744,18 +791,24 @@ public class Menu extends Activity {
         final View curPane = getTabPane(currentTab);
         final View othPane = (otherTab != -1 && otherTab != currentTab) ? getTabPane(otherTab) : null;
         if (curPane != null) {
-            curPane.animate().cancel();
+            curPane.animate().setListener(null).cancel();
             curPane.animate().translationX(0f).setDuration(170L).setInterpolator(new DecelerateInterpolator(1.4f)).start();
         }
         if (othPane != null && width > 0) {
-            othPane.animate().cancel();
+            othPane.animate().setListener(null).cancel();
             float resetTarget = wasSlidingRight ? -width : width;
             othPane.animate().translationX(resetTarget).setDuration(170L).setInterpolator(new DecelerateInterpolator(1.4f))
-                    .withEndAction(new Runnable() {
+                    .setListener(new android.animation.AnimatorListenerAdapter() {
                         @Override
-                        public void run() {
+                        public void onAnimationEnd(android.animation.Animator animation) {
+                            othPane.animate().setListener(null);
                             othPane.setTranslationX(0f);
                             othPane.setVisibility(View.GONE);
+                        }
+
+                        @Override
+                        public void onAnimationCancel(android.animation.Animator animation) {
+                            othPane.animate().setListener(null);
                         }
                     }).start();
         }
@@ -985,6 +1038,8 @@ public class Menu extends Activity {
 
     @Override // android.app.Activity
     protected void onPause() {
+        cancelIdlePaneAnimators();
+        this.isTabAnimating = false;
         super.onPause();
     }
 

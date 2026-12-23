@@ -222,6 +222,7 @@ public class NotificationSettingsActivity extends Activity {
         });
 
         this.timePickerDialog = dialog;
+        timePicker.setTag(Utils.TAG_SKIP_APP_FONT);
         Utils.applyAppFont(timePickerDialogLayout);
         DialogHelper.showCentered(dialog, this);
         Window window = dialog.getWindow();
