@@ -83,6 +83,7 @@ If you arrived here searching for the original **Azkari (أذكاري)** Android
 ## 🌟 Key Highlights & Architecture
 
 - **Modern Android Architecture (minSdk 26, targetSdk 36):** Designed and built to support Android 8.0 Oreo through Android 16 (API 36).
+- **Material 3 Oceanic Blue UI & Refined RTL/LTR:** Restrained Material 3 dark-oceanic visual refresh featuring crisp tabs, emerald active status pills, restored Masbaha Shahed medallion, live Ramadan progress bars, and polished Arabic RTL / English LTR layouts.
 - **100% Offline & Zero Telemetry:** Privacy-first design with zero network calls, zero tracking, and zero advertising. The application operates entirely locally and does not request or require the `INTERNET` permission.
 - **Comprehensive Ramadan Tasks & Deed Tracker:** Built-in Ramadan planner and daily deed tracker backed by an offline SQLite database (`assets/RamadanTasks.db`), available free and offline for all users.
 - **Modern Notification System:** Uses Android 8.0+ `NotificationChannel` (`azkari_reminders`), Android 13+ `POST_NOTIFICATIONS` runtime permission handling, and `FLAG_IMMUTABLE` PendingIntents for secure and exact reminder alarms.
